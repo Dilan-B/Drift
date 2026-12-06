@@ -774,8 +774,17 @@ serve(async (req: Request) => {
     // on the strength of a specific written account, and a vague one still
     // fails.
     //
+    // A third answer, "sensitive", covers tasks that DO leave a trace but
+    // where recording it means filming other people who can't consent or
+    // whose privacy is protected: children at work (teaching, coaching,
+    // babysitting, youth work), patients, care clients, therapy sessions. A
+    // user who works with minors was told to send a video of the minors —
+    // something they must not do. Those tasks take the written-account
+    // rubric, and PEOPLE'S PRIVACY in the judge prompt stops it ever asking
+    // for footage of people.
+    //
     // Fails toward "capturable" (the stricter branch) on any error.
-    async function isUncapturable(): Promise<boolean> {
+    async function classifyCapture(): Promise<"capturable" | "uncapturable" | "sensitive"> {
       const raw = await chat(MODEL_TEXT, [{
         role: "user",
         content:
@@ -787,20 +796,31 @@ serve(async (req: Request) => {
           `Answer "uncapturable" ONLY if completion is entirely private, conversational, or mental, ` +
           `leaving nothing a camera could show or contradict — phoning a relative, a private ` +
           `conversation, thinking something through, praying, meditating with no setup.\n` +
-          `When in doubt, answer "capturable".\n` +
+          `Answer "sensitive" if the task's work would mainly be shown by recording OTHER PEOPLE whose ` +
+          `privacy is protected or who cannot consent — children or students (teaching, tutoring, ` +
+          `coaching kids, babysitting, childcare, youth work, a shift working with minors), patients, care ` +
+          `or therapy clients, vulnerable adults — or confidential workplace settings.\n` +
+          `When in doubt between capturable and uncapturable, answer "capturable".\n` +
           `Task: "${taskTitle.replace(/"/g, "'")}"\n` +
-          `Reply with exactly one word: capturable or uncapturable.`,
+          `Reply with exactly one word: capturable, uncapturable or sensitive.`,
       }], { maxTokens: 8, timeoutMs: Math.max(4_000, Math.min(8_000, budgetLeft() - 30_000)) });
 
-      return String(raw || "").trim().toLowerCase().startsWith("uncapturable");
+      const word = String(raw || "").trim().toLowerCase();
+      if (word.startsWith("sensitive")) return "sensitive";
+      if (word.startsWith("uncapturable")) return "uncapturable";
+      return "capturable";
     }
 
     // Skipped when answering: this classifies the TASK, which hasn't changed
     // since the request that asked the question, so re-running it is a model
     // call for an answer we already acted on.
-    const uncapturable = answering
-      ? String(taskRow.proof_kind) === "assisted"
-      : await isUncapturable();
+    // Sensitive tasks share the uncapturable rubric (and its "assisted"
+    // proof_kind, which is how an answering request recovers the branch).
+    const captureClass = answering
+      ? (String(taskRow.proof_kind) === "assisted" ? "uncapturable" : "capturable")
+      : await classifyCapture();
+    const sensitive = captureClass === "sensitive";
+    const uncapturable = captureClass !== "capturable";
 
     // ── 6. PASS ONE — transcribe the media, task-blind ────────
     // This is the "turn the photo into text" step. The prompt deliberately
@@ -934,7 +954,7 @@ serve(async (req: Request) => {
     // note handed the judge "(none given)" as the only thing it was permitted to
     // weigh, with a perfect transcript sitting unused directly above it. That is
     // a guaranteed rejection however good the photo is, and because
-    // isUncapturable() runs at temperature 0 the same title takes the same
+    // classifyCapture() runs at temperature 0 the same title takes the same
     // branch every time — so the failure is total, not intermittent.
     //
     // "Learn integrals" was rejected three times on a photographed page of
@@ -948,7 +968,11 @@ serve(async (req: Request) => {
     // carries it), no trace BUT media anyway (evidence leads, note corroborates),
     // and a physical trace (unchanged).
     const rubric = uncapturable && !transcript
-      ? `This task leaves no physical trace a camera could record, so it is judged on the written account alone.\n` +
+      ? (sensitive
+          ? `This task involves people who must not be photographed or filmed (for example children, students, ` +
+            `patients or clients), so it is judged on the written account, or on a non-identifying artefact if one ` +
+            `was given (a lesson plan, timesheet, session notes with names hidden, the empty room afterwards).\n`
+          : `This task leaves no physical trace a camera could record, so it is judged on the written account alone.\n`) +
         `Require a SPECIFIC account describing the work in concrete detail — who, where, what was said or ` +
         `thought, what changed, roughly when. Two or more concrete specifics. Ask whether the account ` +
         `describes real work, NOT whether it proves this user is the one who did it.\n` +
@@ -1035,6 +1059,12 @@ If NO photo or video was submitted, reject and say what to capture.`);
         `whether the evidence shows the WORK ITSELF, or only the setting the work would happen in — a ` +
         `setting alone proves nothing and you must reject.\n\n` +
 
+        `PEOPLE'S PRIVACY. Never ask for, or suggest, a photo or video that shows other people — above all ` +
+        `children or students, and also patients, clients or anyone at the user's workplace — even when it ` +
+        `would settle a count. When a task's work is done with or for such people, what settles it is a ` +
+        `specific written account or a non-identifying artefact (a plan, a log, a timesheet, notes with names ` +
+        `hidden, the space afterwards). Say that instead. This overrides every other instruction to ask for a ` +
+        `photo or video.\n\n` +
         `AUTHORSHIP IS OUT OF SCOPE. You cannot tell from a photograph who held the pen, and you must not ` +
         `try. Do not ask yourself whether this particular user did the work, whether they might be showing ` +
         `someone else's book, page, meal or screen, or whether they could have had help. Nothing in the ` +
@@ -1157,7 +1187,9 @@ If NO photo or video was submitted, reject and say what to capture.`);
     // Which branch ran, what channel it came in on, and what came back.
     console.log(JSON.stringify({
       at: "verdict",
-      rubric: uncapturable ? (transcript ? "uncapturable_with_media" : "uncapturable") : "capturable",
+      rubric: uncapturable
+        ? (sensitive ? "sensitive" : "uncapturable") + (transcript ? "_with_media" : "")
+        : "capturable",
       evidence: evidenceKind,
       hasNote: !!sanitizedProof,
       retroactive,
