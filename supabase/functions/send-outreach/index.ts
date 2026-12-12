@@ -35,7 +35,7 @@ serve(async (req: Request) => {
     // Generate personalized email via OpenAI
     const prompt = `You are writing a cold outreach email on behalf of Riaan, the founder of Drift.
 
-Drift is an iOS app built by two teens (Riaan and Dilan) to solve their own generation's screen time problem. It uses Apple's Screen Time API to block distracting apps (TikTok, Instagram, games, etc.) until the user completes real-world tasks — homework, chores, exercise, or custom goals set by parents or the user themselves. Once tasks are verified, they earn minutes of screen time that unlock their blocked apps. It's live on the App Store and growing organically.
+Drift is an iOS app that helps teens and young adults build better screen habits. It uses Apple's Screen Time API to block distracting apps (TikTok, Instagram, games, etc.) until the user completes real-world tasks — homework, chores, exercise, or custom goals set by parents or the user themselves. Once tasks are verified, they earn minutes of screen time that unlock their blocked apps. It's live on the App Store and growing organically.
 
 Recipient: ${recipientName}
 Context about them: ${recipientContext || "none provided"}
@@ -46,7 +46,7 @@ RULES (follow strictly):
 - Body: plain text ONLY. Under 120 words total. No HTML, no bullet points, no bold.
 - Structure: one personalized observation referencing their specific work → 2-3 sentences explaining what Drift is and why it's relevant to them → one clear low-friction CTA (e.g. "would a 15-min call next week work?" or "happy to send a 2-min demo").
 - Tone: professional but warm. Slightly formal — you're a founder reaching out, not a friend texting. Confident but not arrogant.
-- Sign off as "Riaan Sanghani" with "Co-Founder, Drift" on the next line.
+- Sign off as "Riaan Sanghani" with "Founder, Drift" on the next line.
 - Do NOT use exclamation marks in the subject line.
 
 Return ONLY valid JSON with two fields:

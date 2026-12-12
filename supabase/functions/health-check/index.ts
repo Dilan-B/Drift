@@ -34,8 +34,8 @@ import { DEFAULT_MODEL, chatBody } from "../_shared/openai.ts";
 const MODEL_VISION = Deno.env.get("OPENAI_MODEL") || DEFAULT_MODEL;
 const MODEL_TEXT = Deno.env.get("OPENAI_MODEL_TEXT") || MODEL_VISION;
 // Models used outside verify/evaluate that the deprecation watch should also
-// cover. send-outreach hardcodes gpt-4o-mini (shutdown 2027-01-14).
-const EXTRA_WATCH = ["gpt-4o-mini"]; // send-outreach, until its fix is deployed
+// cover. None today: send-outreach uses OPENAI_MODEL_TEXT like everything else.
+const EXTRA_WATCH: string[] = [];
 const ALERT_EMAIL = Deno.env.get("ALERT_EMAIL") || "driftappcontact@gmail.com";
 const FROM_EMAIL = "Drift Monitor <alerts@getdriftapp.org>";
 
