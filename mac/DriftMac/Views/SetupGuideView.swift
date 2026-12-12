@@ -10,17 +10,26 @@ struct SetupGuideView: View {
     @State private var screenAccess = ActivitySensor.hasScreenAccess
     @State private var askedForScreen = false
     @State private var blockedSite = ""
+    @State private var browserPerms: [String: BrowserAccess.Permission] = [:]
+    @State private var askingBrowsers = false
     private let poll = Timer.publish(every: 2, on: .main, in: .common).autoconnect()
 
     private var aiReady: Bool { model.judgeAvailability == .available }
     private var filterReady: Bool { model.webFilter.state == .ready }
-    private var allDone: Bool { aiReady && screenAccess && filterReady }
+    /// Download build only: can Drift show its block page in the browsers?
+    private var browsersReady: Bool {
+        AppConfig.isAppStore || BrowserAccess.installedBrowsers.allSatisfy {
+            let p = browserPerms[$0]
+            return p == .granted || p == .browserNotRunning && $0 != BrowserAccess.defaultBrowser
+        }
+    }
+    private var allDone: Bool { aiReady && screenAccess && filterReady && browsersReady }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Set up Drift").font(.system(size: 26, weight: .semibold, design: .serif))
-                Text("Three permissions, about two minutes. macOS asks for each one itself. Drift can't click Allow for you.")
+                Text("A few permissions, about two minutes. macOS asks for each one itself. Drift can't click Allow for you.")
                     .foregroundStyle(.secondary)
             }
             .padding(24)
@@ -93,8 +102,48 @@ struct SetupGuideView: View {
                         }
                     }
 
+                    if !AppConfig.isAppStore {
+                        step(4, "Block screen in your browser", done: browsersReady) {
+                            Text("Lets Drift replace a blocked site with its block page, right in the tab. Drift only reads and sets the front tab's address.")
+                            ForEach(BrowserAccess.installedBrowsers, id: \.self) { id in
+                                HStack {
+                                    Text(AppConfig.browsers[id] ?? id)
+                                    Spacer()
+                                    switch browserPerms[id] {
+                                    case .granted: Label("Allowed", systemImage: "checkmark").foregroundStyle(DriftColor.sage)
+                                    case .denied: Text("Turned off").foregroundStyle(DriftColor.clay)
+                                    default: Text("Not set").foregroundStyle(.secondary)
+                                    }
+                                }
+                            }
+                            if !browsersReady {
+                                instructions([
+                                    "Click the button. Drift asks each browser in turn; a browser that isn't open opens in the background.",
+                                    "macOS asks **“Drift” wants access to control “Google Chrome”** (and Safari). Click **Allow**.",
+                                    "If one says **Turned off**, open the settings below and switch Drift on under that browser.",
+                                ])
+                                HStack {
+                                    Button(askingBrowsers ? "Asking…" : "Allow browser access") {
+                                        askingBrowsers = true
+                                        Task {
+                                            for id in BrowserAccess.installedBrowsers where browserPerms[id] != .granted {
+                                                browserPerms[id] = await BrowserAccess.requestPermission(for: id)
+                                            }
+                                            askingBrowsers = false
+                                        }
+                                    }
+                                    .buttonStyle(.borderedProminent)
+                                    .disabled(askingBrowsers)
+                                    Button("Open Automation settings") {
+                                        open("x-apple.systempreferences:com.apple.preference.security?Privacy_Automation")
+                                    }
+                                }
+                            }
+                        }
+                    }
+
                     if allDone {
-                        step(4, "Block something (optional)", done: !model.blocklist.isEmpty) {
+                        step(AppConfig.isAppStore ? 4 : 5, "Block something (optional)", done: !model.blocklist.isEmpty) {
                             Text("Pick a site that steals your time. It stays blocked until you've earned screen time.")
                             HStack {
                                 TextField("e.g. youtube.com", text: $blockedSite).textFieldStyle(.roundedBorder)
@@ -124,6 +173,13 @@ struct SetupGuideView: View {
         .frame(width: 560, height: 500)
         .onReceive(poll) { _ in
             screenAccess = ActivitySensor.hasScreenAccess
+            if !askingBrowsers {
+                Task {
+                    let ids = BrowserAccess.installedBrowsers
+                    let perms = await Task.detached { ids.map { ($0, BrowserAccess.permission(for: $0)) } }.value
+                    for (id, p) in perms where p != .browserNotRunning || browserPerms[id] == nil { browserPerms[id] = p }
+                }
+            }
             Task { await model.webFilter.refresh() }
         }
     }

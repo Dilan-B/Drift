@@ -61,6 +61,9 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSApplicationCategoryType: public.app-category.productivity
+        CFBundleURLTypes:
+          - CFBundleURLName: com.sanghani.drift.mac
+            CFBundleURLSchemes: [driftmac]
         LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
         DriftSupabaseURL: $(DRIFT_SUPABASE_URL)
         DriftSupabaseAnonKey: $(DRIFT_SUPABASE_ANON_KEY)

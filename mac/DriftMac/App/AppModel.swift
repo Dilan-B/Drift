@@ -40,6 +40,8 @@ final class AppModel {
     private var gateTimer: Timer?
     private var lastServerSync = Date.distantPast
     private var lastHostRead = Date.distantPast
+    /// The site whose tab is being redirected to the block page right now.
+    private var redirectingHost: String?
     private var observers: [NSObjectProtocol] = []
 
     var judgeAvailability: OnDeviceJudge.Availability { OnDeviceJudge.availability }
@@ -48,6 +50,14 @@ final class AppModel {
     /// Any permission still missing (Apple Intelligence, Screen Recording, filter).
     var needsSetup: Bool {
         judgeAvailability != .available || !ActivitySensor.hasScreenAccess || webFilter.state != .ready
+            || browserAccessMissing
+    }
+
+    /// Download build: the default browser is open and Drift may not drive it.
+    var browserAccessMissing: Bool {
+        guard !AppConfig.isAppStore, let id = BrowserAccess.defaultBrowser else { return false }
+        let p = BrowserAccess.permission(for: id)
+        return p == .notAsked || p == .denied
     }
     var canAddBlockItem: Bool { isPro || blocklist.count < FreeTier.blockLimit }
 
@@ -266,13 +276,14 @@ final class AppModel {
         // Browsers: re-read the tab's host every few seconds (tabs change
         // without an app switch).
         if let front = sensor.frontmostApp?.bundleIdentifier, AppConfig.browsers[front] != nil,
-           Date.now.timeIntervalSince(lastHostRead) > 4 {
+           Date.now.timeIntervalSince(lastHostRead) > 2 {
             lastHostRead = .now
             Task {
                 let host = await sensor.quickSample()?.host
                 if host != currentHost {
                     currentHost = host
                     if let host { checkRelevance(of: BlockItem(kind: .site, key: host, name: host)) }
+                    evaluateFront()
                 }
             }
         }
@@ -314,6 +325,31 @@ final class AppModel {
             return
         }
         let isAI = aiBlocked.contains(target)
+        // Sites in a browser we can drive: show Drift's block page in the tab
+        // itself. The overlay below is the fallback (App Store build, no
+        // permission, or a browser that refused).
+        if target.kind == .site, !AppConfig.isAppStore,
+           let browser = sensor.frontmostApp?.bundleIdentifier, AppConfig.browsers[browser] != nil {
+            if redirectingHost == target.key { return }
+            if let page = BrowserAccess.blockPageURL(site: target.key, offTaskFor: isAI ? focus?.task.title : nil) {
+                redirectingHost = target.key
+                Task {
+                    let ok = await BrowserAccess.redirectFrontTab(of: browser, to: page)
+                    redirectingHost = nil
+                    if ok {
+                        currentHost = nil
+                        shield.hide()
+                    } else {
+                        showShield(for: target, isAI: isAI)
+                    }
+                }
+                return
+            }
+        }
+        showShield(for: target, isAI: isAI)
+    }
+
+    private func showShield(for target: BlockItem, isAI: Bool) {
         let reason: ShieldReason = isAI ? .offTask(task: focus?.task.title ?? "") : .listed
         shield.show(target: target, reason: reason, actions: ShieldActions(
             backToWork: { [weak self] in self?.leaveBlocked(target) },
@@ -328,6 +364,20 @@ final class AppModel {
             NSRunningApplication.runningApplications(withBundleIdentifier: target.key).forEach { $0.hide() }
         }
         NSApp.activate()
+    }
+
+    /// driftmac:// links from the in-browser block page.
+    func handle(url: URL) {
+        NSApp.activate()
+        guard url.host == "allow",
+              let raw = URLComponents(url: url, resolvingAgainstBaseURL: false)?
+                .queryItems?.first(where: { $0.name == "site" })?.value,
+              let host = FilterShared.normalizedHost(raw),
+              let target = aiBlocked.first(where: { $0.kind == .site && $0.key == host })
+        else { return }
+        // Only model-flagged sites can be cleared this way; the user's own
+        // list is never unblocked by a link.
+        allowForTask(target)
     }
 
     private func allowForTask(_ target: BlockItem) {

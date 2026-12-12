@@ -38,6 +38,7 @@ struct RootView: View {
             }
         }
         .sheet(isPresented: $showGuide) { SetupGuideView() }
+        .onOpenURL { model.handle(url: $0) }
         .task(id: model.auth == .signedIn) {
             // Read the filter's real state before deciding, or an installed,
             // enabled filter looks missing and the guide reopens every launch.
