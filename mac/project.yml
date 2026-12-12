@@ -72,8 +72,10 @@ targets:
         PRODUCT_NAME: Drift
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
       configs:
+        # Development profiles only grant plain content-filter-provider; the
+        # -systemextension value exists only in Developer ID profiles.
         Debug:
-          CODE_SIGN_ENTITLEMENTS: DriftMac/Resources/DriftMac-Direct.entitlements
+          CODE_SIGN_ENTITLEMENTS: DriftMac/Resources/DriftMac-Dev.entitlements
         Release:
           CODE_SIGN_ENTITLEMENTS: DriftMac/Resources/DriftMac-Direct.entitlements
           CODE_SIGN_IDENTITY: "Developer ID Application"
@@ -107,7 +109,7 @@ targets:
         SKIP_INSTALL: YES
       configs:
         Debug:
-          CODE_SIGN_ENTITLEMENTS: DriftMacFilter/DriftMacFilter-Direct.entitlements
+          CODE_SIGN_ENTITLEMENTS: DriftMacFilter/DriftMacFilter-Dev.entitlements
         Release:
           CODE_SIGN_ENTITLEMENTS: DriftMacFilter/DriftMacFilter-Direct.entitlements
           CODE_SIGN_IDENTITY: "Developer ID Application"
