@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { DEFAULT_MODEL, chatBody } from "../_shared/openai.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY")!;
 const OPENAI_API_KEY = Deno.env.get("OPENAI_API_KEY")!;
@@ -58,10 +59,11 @@ Return ONLY valid JSON with two fields:
         "Authorization": `Bearer ${OPENAI_API_KEY}`,
         "Content-Type": "application/json",
       },
+      // gpt-4o-mini shuts down 2027-01-14. Same model and request shaping as
+      // the other edge functions, so a model change is one secret, not a hunt.
       body: JSON.stringify({
-        model: "gpt-4o-mini",
-        messages: [{ role: "user", content: prompt }],
-        temperature: 0.7,
+        ...chatBody(Deno.env.get("OPENAI_MODEL_TEXT") || DEFAULT_MODEL,
+          [{ role: "user", content: prompt }], { maxTokens: 900, temperature: 0.7 }),
         response_format: { type: "json_object" },
       }),
     });
