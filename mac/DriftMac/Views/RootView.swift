@@ -1,0 +1,64 @@
+import SwiftUI
+
+struct RootView: View {
+    @Environment(AppModel.self) private var model
+    @State private var section: Section? = .today
+
+    enum Section: String, CaseIterable, Identifiable {
+        case today = "Today", blocked = "Blocked", setup = "Setup"
+        var id: String { rawValue }
+        var icon: String {
+            switch self { case .today: "checklist"; case .blocked: "hand.raised"; case .setup: "gearshape.2" }
+        }
+    }
+
+    var body: some View {
+        @Bindable var model = model
+        Group {
+            switch model.auth {
+            case .loading:
+                ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+            case .signedOut:
+                SignInView()
+            case .signedIn:
+                NavigationSplitView {
+                    List(Section.allCases, selection: $section) { s in
+                        Label(s.rawValue, systemImage: s.icon).tag(s)
+                    }
+                    .navigationSplitViewColumnWidth(min: 170, ideal: 190)
+                    .safeAreaInset(edge: .bottom) { BalanceCard().padding(12) }
+                } detail: {
+                    switch section ?? .today {
+                    case .today: TodayView()
+                    case .blocked: BlocklistView()
+                    case .setup: SetupView()
+                    }
+                }
+            }
+        }
+        .alert("Drift", isPresented: Binding(get: { model.errorMessage != nil },
+                                              set: { if !$0 { model.errorMessage = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(model.errorMessage ?? "")
+        }
+    }
+}
+
+struct BalanceCard: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("SCREEN TIME").font(.caption2.weight(.semibold)).tracking(1).foregroundStyle(.secondary)
+            Text(Format.minutes(model.balanceSeconds))
+                .font(.system(size: 28, weight: .semibold, design: .serif))
+                .foregroundStyle(model.balanceSeconds > 0 ? DriftColor.sage : .secondary)
+            Text(model.balanceSeconds > 0 ? "Available now" : "Finish a task to earn time")
+                .font(.caption).foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .background(DriftColor.sageLo.opacity(0.5), in: RoundedRectangle(cornerRadius: 12))
+    }
+}

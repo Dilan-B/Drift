@@ -59,6 +59,15 @@ Expo / React Native productivity app. You earn screen-time by completing tasks; 
   push output. schema_v7 was reported as run and had not applied; a PostgREST
   probe (`?select=<col>&limit=0`, 42703 = missing column) is what caught it.
 
+## Drift for Mac (`mac/`)
+Native SwiftUI app, separate from the Expo app; see `mac/README.md`. Generated
+with XcodeGen (`cd mac && xcodegen`; the .xcodeproj is gitignored). Verifies
+tasks by watching the work with Apple's on-device Foundation Models, never
+OpenAI. The server side is `supabase/functions/mac-focus` + `schema_v28`. The
+Mac blocklist is local until iPhone's `syncBlockedApps()` stops soft-removing
+rows it doesn't own. Two schemes: `DriftMac` (Developer ID) and
+`DriftMac-AppStore` (sandboxed).
+
 ## Local dev (Mac)
 Primary dev machine is a Mac (Apple Silicon) as of 2026-09-17. Toolchain: Xcode 27
 (iOS 27 simulators), Homebrew at `/opt/homebrew`, Node + CocoaPods + Watchman from
