@@ -97,12 +97,10 @@
 99	Allow calendar access to import events as tasks.
 100	Allow camera in Settings.
 101	Allow photo access in Settings.
-102	Allowed
 103	Allowed apps
 104	Almost out of time
 105	Almost there
 106	Already have an account? Sign in
-107	Always allow for {{display_name}}
 108	Always-on location needed
 109	An account with that email already exists — switch to Sign in to log in.
 110	An account with that email already exists. Try signing in.
@@ -151,7 +149,6 @@
 153	Bike trail
 154	Block error
 155	Block every app, unlimited tasks, Lockbox and your full plant.
-156	Blocked
 157	Blocked apps
 158	Blocked hours
 159	Blocked.
@@ -194,7 +191,6 @@
 196	Calendar sync
 197	Calendars & places
 198	Call a friend
-199	Camera
 200	Camp chores
 201	Campground
 202	Campus
@@ -526,7 +522,6 @@
 528	I SPEND ABOUT
 529	I agree
 530	I just earned {{earnedText}} of screen time by doing "{{title}}" for {{timeText}} on Drift.
-531	I use Drift to earn my screen time — join with my code {{code}} for 15 bonus minutes: {{link}}
 532	I'll come back later
 533	I'm a kid
 534	I'm a parent
@@ -618,7 +613,6 @@
 620	Make your bed
 621	Mall
 622	Manage app access
-623	Maps
 624	Marina
 625	Martial arts class
 626	Matching your contacts privately…{{p}}Emails are hashed on your device.
@@ -626,7 +620,6 @@
 628	Meal out
 629	Meditate
 630	Meditation center
-631	Messages
 632	Minutes
 633	Miss the deadline and you lose {{penaltyMins}} minutes of screen time.
 634	Missing the deadline costs {{penaltyMins}} minutes of screen time.
@@ -642,7 +635,6 @@
 644	Mountain
 645	Move slowly over a table or desk
 646	Museum
-647	Music
 648	Music school
 649	NEW TASK
 650	NEW TASK · AI VALUED
@@ -759,7 +751,6 @@
 761	Past challenges
 762	Permission denied
 763	Pharmacy
-764	Phone
 765	Phone in the box
 766	Photo failed
 767	Photo too large
@@ -903,7 +894,6 @@
 906	Saving…
 907	Scan a different tag
 908	Schedule
-909	School apps
 910	School pickup
 911	School run
 912	Science center
@@ -948,7 +938,6 @@
 951	Share & Invite
 952	Share Stats
 953	Share code
-954	Share your stats, earn bonus time
 955	Share your win
 956	Shift tasks
 957	Shopping trip
@@ -1106,7 +1095,6 @@
 1109	Therapist
 1110	Therapy session
 1111	These contacts are on Drift. Add them to your grove.
-1112	These stay open even when {{display_name}} runs out of screen time.
 1113	They'll be removed from your grove. You can add them again later.
 1114	This can't be undone.
 1115	This code is for a research study. Enter the participant ID your study team gave you.
@@ -1445,3 +1433,21 @@
 1453	Personal Drift accounts are for people 13 and older. A parent can set up Drift Family, then you join with their code.
 1454	We ask everyone. It isn't saved or shown to anyone.
 1455	When were you born?
+1456	That's today's free task
+1457	The free plan earns from 1 task a day. Go Pro for unlimited tasks, or come back tomorrow.
+1458	The free plan earns screen time from 1 focus session a day. Go Pro to earn from every session.
+1459	You've earned from today's free focus session. This one still grows your plant. Go Pro to earn from every session.
+1460	screen time (used today)
+1461	Apple only lets apps be chosen on the phone being managed. To pick which apps get blocked, or to keep one open:
+1462	Apps on {{display_name}}'s phone
+1463	Enter your parent PIN. Apple's app picker opens.
+1464	Open Drift on {{display_name}}'s phone and tap Manage app access.
+1465	Select the apps to block. Anything you leave out stays open.
+1466	Share your stats, invite friends
+1467	That PIN isn't right. 1 try left before it locks.
+1468	That PIN isn't right. {{n}} tries left before it locks.
+1469	Too many wrong tries. The PIN is locked for now.
+1470	Too many wrong tries. Try again in about {{n}} hours.
+1471	Too many wrong tries. Try again in {{n}} min.
+1472	When {{display_name}} runs out of time, social and entertainment apps get blocked automatically.
+1473	When {{display_name}} runs out of time, the apps you picked on their phone get blocked.

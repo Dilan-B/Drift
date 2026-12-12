@@ -87,7 +87,7 @@ final class ScreenTimeSelectionStore: ObservableObject {
 
 /// How many apps + categories + websites a free user may block. Mirrors
 /// FREE_BLOCK_LIMIT in freeTier.js — change both together.
-let DRIFT_FREE_BLOCK_LIMIT = 3
+let DRIFT_FREE_BLOCK_LIMIT = 2
 
 /// The picker edits a DRAFT and only writes it to the store on Done.
 ///

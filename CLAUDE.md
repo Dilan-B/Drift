@@ -14,8 +14,10 @@ Expo / React Native productivity app. You earn screen-time by completing tasks; 
   `pro_overrides` grant (manual or redeemed cohort code), a beta unlock, and a
   child's seat under a paying parent. Add new entitlement sources there, never by
   hand-rolling the OR in an edge function — that is how they drifted apart before.
-- Personal accounts have a **free tier** (`freeTier.js` lists the limits): up to 3
-  blocked picks, 3 photo-verified tasks a day, plant stages 1–3. It is not an
+- Personal accounts have a **free tier** (`freeTier.js` lists the limits): up to 2
+  blocked picks, 1 photo-verified task a day (3 until `schema_v25`), plant
+  stages 1–2, and the Drift In timer only (Lockbox is Pro), which pays screen
+  time for 1 session a day (device-local, `FREE_FOCUS_SESSIONS_KEY`). It is not an
   entitlement source — it is what a "no" from `is_pro()` means for a personal
   account. The task allowance is enforced in `verify-task` (approved rows in
   `ai_check_usage` since the caller's local midnight, limit in
@@ -114,6 +116,18 @@ and returns an empty reply. Build request bodies with `chatBody()` from that
 file, never by hand. It picks the shape from the model name, so either family
 works from the secret alone. Verify current prices before switching, because
 they change.
+
+## Health monitor
+`supabase/functions/health-check` runs hourly from pg_cron (`drift_health_check`,
+`schema_v24`) and emails `ALERT_EMAIL` (secret; driftappcontact@gmail.com) via
+Resend when: verify-task errors outnumber verdicts over 3h; a real test call to
+the configured OpenAI models fails (every 6h); or OpenAI's deprecations page
+lists a model we use (daily). Mondays ~9am ET it sends a summary — if that
+stops arriving, the monitor itself is down. State lives in
+`public.ops_alert_state`. Add any new hardcoded OpenAI model to `EXTRA_WATCH`.
+Manual run (SQL editor): `select net.http_post(url := '<project>/functions/v1/health-check',
+headers := jsonb_build_object('Content-Type','application/json','x-health-secret',
+public.health_check_secret()), body := '{"test":true,"force":true}'::jsonb);`
 
 ## Changelog
 `Drift-changelog.xlsx` (repo root) is the running log of shipped work — one row

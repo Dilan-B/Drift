@@ -1445,3 +1445,21 @@
 1453	Persönliche Drift-Konten sind ab 13 Jahren. Deine Eltern können Drift Family einrichten, dann trittst du mit ihrem Code bei.
 1454	Wir fragen alle. Es wird nicht gespeichert und niemandem gezeigt.
 1455	Wann bist du geboren?
+1456	Das war die heutige Gratis-Aufgabe
+1457	Im Gratis-Tarif zählt eine Aufgabe pro Tag. Hol dir Pro für unbegrenzte Aufgaben oder komm morgen wieder.
+1458	Im Gratis-Tarif bringt eine Fokus-Session pro Tag Bildschirmzeit. Hol dir Pro, um mit jeder Session zu verdienen.
+1459	Du hast heute schon mit deiner Gratis-Fokus-Session verdient. Diese lässt deine Pflanze trotzdem wachsen. Hol dir Pro, um mit jeder Session zu verdienen.
+1460	Bildschirmzeit (heute genutzt)
+1461	Apple lässt Apps nur auf dem verwalteten Handy auswählen. So wählst du, welche Apps gesperrt werden, oder lässt eine offen:
+1462	Apps auf dem Handy von {{display_name}}
+1463	Gib deine Eltern-PIN ein. Apples App-Auswahl öffnet sich.
+1464	Öffne Drift auf dem Handy von {{display_name}} und tippe auf „App-Zugriff verwalten“.
+1465	Wähle die Apps aus, die gesperrt werden sollen. Alles, was du weglässt, bleibt offen.
+1466	Teile deine Statistik, lade Freunde ein
+1467	Diese PIN ist falsch. Noch 1 Versuch, bevor sie gesperrt wird.
+1468	Diese PIN ist falsch. Noch {{n}} Versuche, bevor sie gesperrt wird.
+1469	Zu viele falsche Versuche. Die PIN ist vorerst gesperrt.
+1470	Zu viele falsche Versuche. Versuch es in etwa {{n}} Stunden erneut.
+1471	Zu viele falsche Versuche. Versuch es in {{n}} Min. erneut.
+1472	Wenn {{display_name}} keine Zeit mehr hat, werden Social-Media- und Unterhaltungs-Apps automatisch gesperrt.
+1473	Wenn {{display_name}} keine Zeit mehr hat, werden die Apps gesperrt, die du auf dem Handy ausgewählt hast.

@@ -1445,3 +1445,21 @@
 1453	Osobiste konta Drift są dla osób od 13 lat. Rodzic może skonfigurować Drift Family, a ty dołączysz z jego kodem.
 1454	Pytamy wszystkich. Nie jest to zapisywane ani nikomu pokazywane.
 1455	Kiedy się urodziłeś(-aś)?
+1456	To było dzisiejsze darmowe zadanie
+1457	Darmowy plan zarabia na 1 zadaniu dziennie. Przejdź na Pro po nielimitowane zadania albo wróć jutro.
+1458	Darmowy plan daje czas przed ekranem za 1 sesję skupienia dziennie. Przejdź na Pro, by zarabiać na każdej sesji.
+1459	Dzisiejsza darmowa sesja skupienia już zarobiła. Ta nadal pomaga rosnąć twojej roślinie. Przejdź na Pro, by zarabiać na każdej sesji.
+1460	czasu przed ekranem (wykorzystano dziś)
+1461	Apple pozwala wybierać aplikacje tylko na zarządzanym telefonie. Aby wybrać, które aplikacje będą blokowane, albo zostawić jedną otwartą:
+1462	Aplikacje na telefonie {{display_name}}
+1463	Wpisz PIN rodzica. Otworzy się selektor aplikacji Apple.
+1464	Otwórz Drift na telefonie {{display_name}} i stuknij Zarządzaj dostępem aplikacji.
+1465	Zaznacz aplikacje do zablokowania. Wszystko, czego nie zaznaczysz, pozostanie otwarte.
+1466	Udostępnij statystyki, zaproś znajomych
+1467	Ten PIN jest nieprawidłowy. Została 1 próba przed zablokowaniem.
+1468	Ten PIN jest nieprawidłowy. Pozostałe próby przed zablokowaniem: {{n}}.
+1469	Za dużo błędnych prób. PIN jest na razie zablokowany.
+1470	Za dużo błędnych prób. Spróbuj ponownie za około {{n}} godz.
+1471	Za dużo błędnych prób. Spróbuj ponownie za {{n}} min.
+1472	Gdy {{display_name}} wykorzysta cały czas, aplikacje społecznościowe i rozrywkowe zostaną automatycznie zablokowane.
+1473	Gdy {{display_name}} wykorzysta cały czas, aplikacje wybrane przez ciebie na tym telefonie zostaną zablokowane.

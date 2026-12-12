@@ -29,6 +29,7 @@ import {
 } from "./proofMedia";
 
 import { tr, getLanguage } from "./i18n";
+import { freeLimitCopy } from "./freeTier";
 // Remapped onto the organic-editorial system — see theme.js FF.
 const FO  = FF.bodyBold;
 const FOM = FF.kicker;
@@ -356,9 +357,16 @@ export default function AICheckModal({ visible, task, onVerified, onCancel, onUp
       // (subscription_required). Either way the way forward is Pro or
       // tomorrow — never a direct OpenAI fallback.
       if (body?.error === "free_limit" || body?.error === "subscription_required" || status === 402) {
+        // free_limit carries the allowance, so the copy can be the app's own
+        // translated text rather than the server's English message.
+        const limit = Number(body?.limit);
+        const [title, msg] = body?.error === "free_limit" && Number.isFinite(limit)
+          ? freeLimitCopy(limit)
+          : [body?.error === "free_limit" ? tr("That's today's free tasks") : tr("Pro feature"),
+             body?.message || tr("You've used today's free verified tasks. Go Pro for unlimited tasks, or come back tomorrow.")];
         Alert.alert(
-          body?.error === "free_limit" ? tr("That's today's free tasks") : tr("Pro feature"),
-          body?.message || tr("You've used today's free verified tasks. Go Pro for unlimited tasks, or come back tomorrow."),
+          title,
+          msg,
           onUpgrade
             ? [{ text: tr("Not now"), style: "cancel", onPress: onCancel },
                { text: tr("See Pro"), onPress: () => { onCancel?.(); onUpgrade(); } }]

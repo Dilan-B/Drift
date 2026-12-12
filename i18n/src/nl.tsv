@@ -1445,3 +1445,21 @@
 1453	Persoonlijke Drift-accounts zijn voor mensen van 13 jaar en ouder. Een ouder kan Drift Family instellen; daarna doe je mee met zijn of haar code.
 1454	We vragen het iedereen. Het wordt niet opgeslagen en aan niemand getoond.
 1455	Wanneer ben je geboren?
+1456	Dat was de gratis taak van vandaag
+1457	Met het gratis abonnement verdien je met 1 taak per dag. Neem Pro voor onbeperkte taken of kom morgen terug.
+1458	Met het gratis abonnement verdien je schermtijd met 1 focussessie per dag. Neem Pro om met elke sessie te verdienen.
+1459	Je hebt al verdiend met de gratis focussessie van vandaag. Deze laat je plant nog steeds groeien. Neem Pro om met elke sessie te verdienen.
+1460	schermtijd (vandaag gebruikt)
+1461	Apple laat apps alleen kiezen op de telefoon die wordt beheerd. Om te kiezen welke apps worden geblokkeerd, of er één open te laten:
+1462	Apps op de telefoon van {{display_name}}
+1463	Voer je ouderpincode in. De app-kiezer van Apple gaat open.
+1464	Open Drift op de telefoon van {{display_name}} en tik op App-toegang beheren.
+1465	Selecteer de apps die je wilt blokkeren. Alles wat je niet selecteert, blijft open.
+1466	Deel je statistieken, nodig vrienden uit
+1467	Die pincode klopt niet. Nog 1 poging voordat hij wordt vergrendeld.
+1468	Die pincode klopt niet. Nog {{n}} pogingen voordat hij wordt vergrendeld.
+1469	Te veel foute pogingen. De pincode is voorlopig vergrendeld.
+1470	Te veel foute pogingen. Probeer het over ongeveer {{n}} uur opnieuw.
+1471	Te veel foute pogingen. Probeer het over {{n}} min. opnieuw.
+1472	Als {{display_name}} geen tijd meer heeft, worden sociale en entertainment-apps automatisch geblokkeerd.
+1473	Als {{display_name}} geen tijd meer heeft, worden de apps geblokkeerd die je op die telefoon hebt gekozen.

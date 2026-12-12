@@ -1445,3 +1445,21 @@
 1453	Kişisel Drift hesapları 13 yaş ve üzeri içindir. Bir ebeveyn Drift Family'yi kurabilir, sonra sen onların koduyla katılırsın.
 1454	Bunu herkese soruyoruz. Kaydedilmez ve kimseye gösterilmez.
 1455	Ne zaman doğdun?
+1456	Bugünün ücretsiz görevi bu kadar
+1457	Ücretsiz plan günde 1 görevden kazanır. Sınırsız görev için Pro'ya geç ya da yarın gel.
+1458	Ücretsiz plan günde 1 odak oturumundan ekran süresi kazanır. Her oturumdan kazanmak için Pro'ya geç.
+1459	Bugünün ücretsiz odak oturumundan zaten kazandın. Bu oturum yine de bitkini büyütür. Her oturumdan kazanmak için Pro'ya geç.
+1460	ekran süresi (bugün kullanıldı)
+1461	Apple, uygulamaların yalnızca yönetilen telefonda seçilmesine izin veriyor. Hangi uygulamaların engelleneceğini seçmek ya da birini açık bırakmak için:
+1462	Telefondaki uygulamalar: {{display_name}}
+1463	Ebeveyn PIN'ini gir. Apple'ın uygulama seçicisi açılır.
+1464	{{display_name}} adlı kişinin telefonunda Drift'i aç ve Uygulama erişimini yönet'e dokun.
+1465	Engellenecek uygulamaları seç. Dışarıda bıraktıkların açık kalır.
+1466	İstatistiklerini paylaş, arkadaşlarını davet et
+1467	Bu PIN doğru değil. Kilitlenmeden önce 1 deneme hakkın kaldı.
+1468	Bu PIN doğru değil. Kilitlenmeden önce {{n}} deneme hakkın kaldı.
+1469	Çok fazla yanlış deneme. PIN şimdilik kilitli.
+1470	Çok fazla yanlış deneme. Yaklaşık {{n}} saat sonra tekrar dene.
+1471	Çok fazla yanlış deneme. {{n}} dk sonra tekrar dene.
+1472	{{display_name}} için süre bittiğinde sosyal medya ve eğlence uygulamaları otomatik olarak engellenir.
+1473	{{display_name}} için süre bittiğinde, o telefonda seçtiğin uygulamalar engellenir.

@@ -1445,3 +1445,21 @@
 1453	Tài khoản Drift cá nhân dành cho người từ 13 tuổi. Bố mẹ có thể thiết lập Drift Family, rồi con tham gia bằng mã của bố mẹ.
 1454	Chúng tôi hỏi tất cả mọi người. Thông tin không được lưu hay hiển thị cho ai.
 1455	Bạn sinh khi nào?
+1456	Đó là việc miễn phí hôm nay
+1457	Gói miễn phí kiếm được từ 1 việc mỗi ngày. Lên Pro để không giới hạn việc, hoặc quay lại vào ngày mai.
+1458	Gói miễn phí kiếm thời gian màn hình từ 1 phiên tập trung mỗi ngày. Lên Pro để kiếm từ mọi phiên.
+1459	Bạn đã kiếm từ phiên tập trung miễn phí hôm nay. Phiên này vẫn giúp cây của bạn lớn lên. Lên Pro để kiếm từ mọi phiên.
+1460	thời gian màn hình (đã dùng hôm nay)
+1461	Apple chỉ cho phép chọn ứng dụng trên chính điện thoại được quản lý. Để chọn ứng dụng nào bị chặn, hoặc giữ một ứng dụng luôn mở:
+1462	Ứng dụng trên điện thoại của {{display_name}}
+1463	Nhập mã PIN phụ huynh. Trình chọn ứng dụng của Apple sẽ mở ra.
+1464	Mở Drift trên điện thoại của {{display_name}} và chạm Quản lý quyền ứng dụng.
+1465	Chọn các ứng dụng cần chặn. Những ứng dụng bạn không chọn vẫn mở.
+1466	Chia sẻ thống kê, mời bạn bè
+1467	Mã PIN không đúng. Còn 1 lần thử trước khi bị khóa.
+1468	Mã PIN không đúng. Còn {{n}} lần thử trước khi bị khóa.
+1469	Nhập sai quá nhiều lần. Mã PIN tạm thời bị khóa.
+1470	Nhập sai quá nhiều lần. Hãy thử lại sau khoảng {{n}} giờ.
+1471	Nhập sai quá nhiều lần. Hãy thử lại sau {{n}} phút.
+1472	Khi {{display_name}} hết thời gian, các ứng dụng mạng xã hội và giải trí sẽ tự động bị chặn.
+1473	Khi {{display_name}} hết thời gian, các ứng dụng bạn đã chọn trên điện thoại đó sẽ bị chặn.

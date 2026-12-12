@@ -25,6 +25,8 @@ import LockboxScreen from "./LockboxScreen";
 import PlantSlider from "./PlantSlider";
 
 import { tr } from "./i18n";
+import { todayKey } from "./screenTimeStats";
+import { FREE_FOCUS_SESSIONS_KEY } from "./freeTier";
 // Persisted in-progress session so the countdown survives backgrounding and even
 // an app kill — the timer is wall-clock based (an end timestamp), not a ticking
 // counter, so it keeps progressing while Drift is closed.
@@ -80,11 +82,14 @@ const MAX_EARN_MINS = 60;
 //
 // `lockboxLocked` is true for free accounts: Lockbox is a Pro feature (see
 // freeTier.js), so its tab stays visible but sends the user to `onUpgrade`
-// instead of opening. The timer is free for everyone.
+// instead of opening. The timer is free for everyone, but on the free plan
+// (`freeEarnLimited`) only the first session collected each day pays screen
+// time — later ones still count for focus and XP. Without that, the timer was
+// an unmetered way around the one-task-a-day allowance.
 //
 // `presetMinutes` / `presetNonce` come from Siri's "Start a Drift In session"
 // (StartDriftInIntent); see the effect below.
-function DriftInScreen({ onSessionComplete, onSessionStart, onSessionTick, onSessionEnd, onImmersiveChange, lockboxLocked = false, onUpgrade, dark = false, presetMinutes, presetNonce }) {
+function DriftInScreen({ onSessionComplete, onSessionStart, onSessionTick, onSessionEnd, onImmersiveChange, lockboxLocked = false, freeEarnLimited = false, onUpgrade, dark = false, presetMinutes, presetNonce }) {
   const theme = getTheme(dark);
   // Setup-phase colors follow the app theme; active/done always use dark forest
   const [phase,   setPhase]   = useState("setup"); // setup | active | done
@@ -117,6 +122,14 @@ function DriftInScreen({ onSessionComplete, onSessionStart, onSessionTick, onSes
     setMode(m => (m === "lockbox" ? m : "timer"));
     setDur(snapped);
   }, [presetNonce, presetMinutes]);
+
+  // Local day the free plan's paying session was last collected. Device-local
+  // like the balance itself; the server never sees timer earnings.
+  const [freePaidDay, setFreePaidDay] = useState(null);
+  useEffect(() => {
+    AsyncStorage.getItem(FREE_FOCUS_SESSIONS_KEY).then(setFreePaidDay).catch(() => {});
+  }, []);
+  const earnsScreenTime = !freeEarnLimited || freePaidDay !== todayKey();
 
   const persistSession = (data) => { AsyncStorage.setItem(SESSION_KEY, JSON.stringify(data)).catch(() => {}); };
   const clearPersisted = () => { AsyncStorage.removeItem(SESSION_KEY).catch(() => {}); };
@@ -259,7 +272,7 @@ function DriftInScreen({ onSessionComplete, onSessionStart, onSessionTick, onSes
   // Screen time = HALF the time drifted in, capped at MAX_EARN_MINS. A 5h
   // session earns the same hour a 2h session does — long sessions are still
   // worth doing for the XP, which is uncapped.
-  const creditsEarned = Math.min(MAX_EARN_MINS, Math.floor(focusMins / 2));
+  const creditsEarned = earnsScreenTime ? Math.min(MAX_EARN_MINS, Math.floor(focusMins / 2)) : 0;
   const xpEarned      = focusMins > 0 ? Math.round(focusMins * 1.5 * 0.45 + 8) : 0;
   const progress      = secTotal > 0 ? elapsed / secTotal : 0;
 
@@ -465,10 +478,11 @@ function DriftInScreen({ onSessionComplete, onSessionStart, onSessionTick, onSes
             <View style={{ flexDirection: "row", alignItems: "center" }}>
               <View style={{ flex: 1 }}>
                 <Text style={{ fontFamily: FF.display, fontSize: 26, color: earn.sage, letterSpacing: -0.4 }}>
-                  {Math.min(MAX_EARN_MINS, Math.floor(dur / 2))}m
+                  {earnsScreenTime ? Math.min(MAX_EARN_MINS, Math.floor(dur / 2)) : 0}m
                 </Text>
                 <Text style={{ fontFamily: FF.body, fontSize: 11, color: ink.mid, marginTop: 2 }}>
-                  {Math.floor(dur / 2) > MAX_EARN_MINS ? tr("screen time (max)") : tr("screen time")}
+                  {!earnsScreenTime ? tr("screen time (used today)")
+                    : Math.floor(dur / 2) > MAX_EARN_MINS ? tr("screen time (max)") : tr("screen time")}
                 </Text>
               </View>
               <View style={{ width: 1, height: 36, backgroundColor: ink.hairline, marginHorizontal: 16 }} />
@@ -481,6 +495,15 @@ function DriftInScreen({ onSessionComplete, onSessionStart, onSessionTick, onSes
                 </Text>
               </View>
             </View>
+            {freeEarnLimited && (
+              <TouchableOpacity onPress={() => { selectionTick(); onUpgrade?.(); }} activeOpacity={0.7}>
+                <Text style={{ fontFamily: FF.body, fontSize: 12, lineHeight: 17, color: ink.mid, marginTop: 12 }}>
+                  {earnsScreenTime
+                    ? tr("The free plan earns screen time from 1 focus session a day. Go Pro to earn from every session.")
+                    : tr("You've earned from today's free focus session. This one still grows your plant. Go Pro to earn from every session.")}
+                </Text>
+              </TouchableOpacity>
+            )}
           </View>
         </ScrollView>
 
@@ -679,6 +702,12 @@ function DriftInScreen({ onSessionComplete, onSessionStart, onSessionTick, onSes
       <TouchableOpacity
         onPress={() => {
           onSessionComplete({ credits: creditsEarned, xp: xpEarned, task });
+          // Spend the free plan's paying session only when it actually paid.
+          if (freeEarnLimited && creditsEarned > 0) {
+            const day = todayKey();
+            setFreePaidDay(day);
+            AsyncStorage.setItem(FREE_FOCUS_SESSIONS_KEY, day).catch(() => {});
+          }
           onSessionEnd?.();
           setPhase("setup");
           setTask("");

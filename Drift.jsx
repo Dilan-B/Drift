@@ -94,7 +94,7 @@ import { LOYALTY_LADDER, fetchLoyaltyEnabled, fetchLoyaltyStep, shouldOfferStep,
 import ReviewPromptScreen from "./ReviewPromptScreen";
 import { claimReviewPrompt } from "./reviewPrompt";
 import {
-  FREE_BLOCK_LIMIT, FREE_DAILY_TASKS, FREE_MAX_LEVEL_IDX, displayLevelIdx, tasksDoneOn, fetchFreeDailyTasks,
+  FREE_BLOCK_LIMIT, FREE_DAILY_TASKS, FREE_MAX_LEVEL_IDX, displayLevelIdx, tasksDoneOn, fetchFreeDailyTasks, freeLimitCopy,
 } from "./freeTier";
 import TutorialOverlay from "./TutorialOverlay";
 import ParentShell from "./ParentShell";
@@ -1878,8 +1878,7 @@ function TodayView({ tasks, credits, totalXp, onComplete, onDelete, onAdd, heroR
     // covers the onboarding starter tasks that complete without a check.
     if (!isPro && freeTasksLeft != null && freeTasksLeft <= 0) {
       Alert.alert(
-        tr("That's today's free tasks"),
-        tr("The free plan earns from {{freeDailyTasks}} tasks a day. Go Pro for unlimited tasks, or come back tomorrow.", { freeDailyTasks }),
+        ...freeLimitCopy(freeDailyTasks),
         onUpgrade
           ? [{ text: tr("Not now"), style: "cancel" }, { text: tr("See Pro"), onPress: onUpgrade }]
           : [{ text: tr("OK") }],
@@ -3754,7 +3753,7 @@ export default function App() {
     // celebrating that would be a "level up" for opening the app.
     if (idx > levelIdxRef.current && xpRose) {
       setLevelUp(LEVELS[idx]);
-      // Reaching Sapling (stage 3) is a success moment worth a review ask;
+      // Reaching the free plan's last stage is a success moment worth a review ask;
       // reviewPrompt.js decides whether one is actually due.
       if (idx === FREE_MAX_LEVEL_IDX) setTimeout(askForReviewIfDue, 3000);
     }
@@ -5678,8 +5677,7 @@ export default function App() {
     // than after the user has written it and taken the photo.
     if (freeTasksLeft != null && freeTasksLeft <= 0) {
       Alert.alert(
-        tr("That's today's free tasks"),
-        tr("The free plan earns from {{freeDailyTasks}} tasks a day. Go Pro for unlimited tasks, or come back tomorrow.", { freeDailyTasks }),
+        ...freeLimitCopy(freeDailyTasks),
         [{ text: tr("Not now"), style: "cancel" }, { text: tr("See Pro"), onPress: () => openPaywall("task_limit") }],
       );
       return;
@@ -6585,6 +6583,7 @@ export default function App() {
               onSessionEnd={stableDriftInEnd}
               onImmersiveChange={setLockboxFull}
               lockboxLocked={!proAccess}
+              freeEarnLimited={!proAccess}
               onUpgrade={openLockboxPaywall}
               totalXp={totalXp}
               dark={darkMode}

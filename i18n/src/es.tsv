@@ -1445,3 +1445,21 @@
 1453	Las cuentas personales de Drift son para mayores de 13 años. Tu padre o madre puede configurar Drift Family y luego te unes con su código.
 1454	Lo preguntamos a todo el mundo. No se guarda ni se muestra a nadie.
 1455	¿Cuándo naciste?
+1456	Esa es la tarea gratis de hoy
+1457	El plan gratuito gana con 1 tarea al día. Hazte Pro para tareas ilimitadas o vuelve mañana.
+1458	El plan gratuito gana tiempo de pantalla con 1 sesión de enfoque al día. Hazte Pro para ganar con cada sesión.
+1459	Ya ganaste con la sesión de enfoque gratis de hoy. Esta sigue haciendo crecer tu planta. Hazte Pro para ganar con cada sesión.
+1460	tiempo de pantalla (usado hoy)
+1461	Apple solo permite elegir apps en el teléfono que se gestiona. Para elegir qué apps se bloquean, o dejar una abierta:
+1462	Apps en el teléfono de {{display_name}}
+1463	Introduce tu PIN parental. Se abrirá el selector de apps de Apple.
+1464	Abre Drift en el teléfono de {{display_name}} y toca Gestionar acceso a apps.
+1465	Selecciona las apps que quieres bloquear. Lo que no marques seguirá abierto.
+1466	Comparte tus estadísticas, invita a amigos
+1467	Ese PIN no es correcto. Te queda 1 intento antes de que se bloquee.
+1468	Ese PIN no es correcto. Te quedan {{n}} intentos antes de que se bloquee.
+1469	Demasiados intentos fallidos. El PIN está bloqueado por ahora.
+1470	Demasiados intentos fallidos. Vuelve a intentarlo en unas {{n}} horas.
+1471	Demasiados intentos fallidos. Vuelve a intentarlo en {{n}} min.
+1472	Cuando a {{display_name}} se le acabe el tiempo, las apps sociales y de entretenimiento se bloquearán automáticamente.
+1473	Cuando a {{display_name}} se le acabe el tiempo, se bloquearán las apps que elegiste en su teléfono.
