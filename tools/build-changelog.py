@@ -499,19 +499,39 @@ ROWS = [
      "Server", "Edge deploy"),
     ("2026-11-20", "259fc4b", "Bug Fix", "Profile", "Share card always showed 0 tasks and 0 minutes earned",
      "ProfileScreen filtered tasks on a 'completed' column that doesn't exist; the column is 'done' (schema_v3).",
-     "Unreleased", "\u2014"),
+     "1.3.1", "\u2014"),
     ("2026-11-20", "259fc4b", "Bug Fix", "Siri", "Siri task and Drift In shortcuts ignored what was said",
      "'Create a task' opened an empty add sheet without the spoken name, and 'Start a Drift In session' never read driftInMinutes, so it only opened the app. The name now fills in the title, and the minutes set the Drift In length, rounded to the slider's 15-minute steps. Neither saves or starts anything without a tap. Not yet tested on a device.",
-     "Unreleased", "\u2014"),
+     "1.3.1", "\u2014"),
     ("2026-11-20", "259fc4b", "Bug Fix", "Family", "Parent 'Always allow' toggles did nothing",
      "They saved family_members.app_policy.allow, which nothing on the child's phone ever read. iOS only identifies an app by tokens from Apple's picker on the phone being managed, so a name like 'Messages' can't be exempted remotely. The sheet now shows the actual steps instead: Manage app access on the kid's phone, the parent PIN, then the picker.",
-     "Unreleased", "\u2014"),
+     "1.3.1", "\u2014"),
     ("2026-11-20", "259fc4b", "Bug Fix", "Growth", "Invites promised 15 bonus minutes that never arrived",
      "No screen calls applyReferralCode, and the bonus apply_referral_code records in profiles.bonus_minutes is never added to a balance. The share text and the Profile row no longer promise a bonus; the ?ref= link still attributes installs.",
-     "Unreleased", "\u2014"),
+     "1.3.1", "\u2014"),
     ("2026-11-20", "259fc4b", "Chore", "Screen Time", "Steps shortcut payout capped",
      "DriftEarnFromStepsIntent takes its step goal and payout as user-editable Shortcut parameters and could be re-run. Claims are now capped at 15 min, once per local day. The intent isn't in any Xcode target, so this guards a feature that doesn't ship yet.",
-     "Unreleased", "\u2014"),
+     "1.3.1", "\u2014"),
+
+    # ── 2026-12-12 ────────────────────────────────────────────
+    ("2026-12-12", "4721d43", "Bug Fix", "AI Check", "Verification asked for photos or video of the minors a user works with",
+     "A user whose task was a shift working with kids was told to send a video of them. The capturability pre-flight only knew capturable vs uncapturable, so the task took the photo rubric, and the count rule told the judge a video would settle it. A third class, 'sensitive' (children, students, patients, clients, confidential workplaces), now takes the written-account rubric and accepts non-identifying artefacts, and a PEOPLE'S PRIVACY rule forbids the judge from asking for footage of people on any task.",
+     "Server", "Edge deploy"),
+    ("2026-12-12", "4721d43", "Bug Fix", "AI Check", "A stale verify-task deploy dropped the evaluate-row exclusion",
+     "The Dec 5 deploy of the privacy fix was made from a checkout behind main, so production lost the Nov 20 change that keeps task evaluations out of verify's hourly limit. Redeployed from main plus the fix.",
+     "Server", "Edge deploy"),
+    ("2026-12-12", "fb85341", "Bug Fix", "Monitor", "False 'verification is failing' and 'gpt-5.6-luna shutting down' alerts",
+     "health_stats() counted evaluate-task's rows (verified NULL by design) as AI errors, so three people adding tasks read as an outage; schema_v29 excludes them. The deprecation matcher read the page's replacement column, so luna matched as gpt-4.1-nano's replacement; it now skips columns by header.",
+     "Server", "SQL migration, Edge deploy"),
+    ("2026-12-12", "fb85341", "Chore", "Growth", "send-outreach moved off gpt-4o-mini (shuts down 2027-01-14)",
+     "Now uses DEFAULT_MODEL through chatBody(). Not deployed: the production copy has prompt edits that were never committed, so it has to be reconciled first. The monitor keeps watching gpt-4o-mini until then.",
+     "Unreleased", "Edge deploy"),
+    ("2026-12-12", "537112e", "Feature", "Free tier", "Free plan: 2 blocked apps, 1 verified task, 1 paying focus session a day",
+     "The server already allowed 1 task a day (schema_v25); the app now matches it. Drift In pays screen time for the first collected session each local day on the free plan, so the timer is no longer an unmetered way around the task allowance; later sessions still grow the plant. Plant stages capped at 1–2, terms and site copy updated.",
+     "1.3.1", "\u2014"),
+    ("2026-12-12", "537112e", "Chore", "i18n", "Translations for the family PIN lockout and app-access copy",
+     "Thirteen strings from the Nov 20 family fixes were never added to the translation tables, so they showed in English in every language.",
+     "1.3.1", "\u2014"),
 ]
 
 HEADERS = ["Date", "Commit", "Type", "Area", "Change", "Details", "Release", "Needs"]
@@ -580,7 +600,7 @@ for i, a in enumerate(areas, start=8):
 
 s["G6"] = "By release"
 s["G6"].font = Font(name=FONT, bold=True, size=12, color="1F3A2A")
-rels = ["1.1.2", "1.1.3", "1.1.4", "1.1.6", "1.1.7", "1.1.8", "1.2.0", "1.3.0", "Server", "Unreleased"]
+rels = ["1.1.2", "1.1.3", "1.1.4", "1.1.6", "1.1.7", "1.1.8", "1.2.0", "1.3.0", "1.3.1", "Server", "Unreleased"]
 s["G7"], s["H7"] = "Release", "Count"
 for c in ("G7", "H7"):
     s[c].font = HDR_FONT
@@ -666,5 +686,5 @@ assert sum(t.values()) == len(ROWS) and sum(r.values()) == len(ROWS)
 for k in t:
     assert k in ("Feature", "Bug Fix", "UI", "Infra", "Security", "Chore", "Docs"), f"unlisted type {k}"
 for k in r:
-    assert k in ("1.1.2", "1.1.3", "1.1.4", "1.1.6", "1.1.7", "1.1.8", "1.2.0", "1.3.0", "Server", "Unreleased"), f"unlisted release {k}"
+    assert k in ("1.1.2", "1.1.3", "1.1.4", "1.1.6", "1.1.7", "1.1.8", "1.2.0", "1.3.0", "1.3.1", "Server", "Unreleased"), f"unlisted release {k}"
 print("\nAll type/release values are covered by a summary row - no change is uncounted.")
