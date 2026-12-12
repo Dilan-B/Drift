@@ -57,6 +57,7 @@ targets:
       path: DriftMac/Resources/Info.plist
       properties:
         CFBundleDisplayName: Drift
+        CFBundlePackageType: $(PRODUCT_BUNDLE_PACKAGE_TYPE)
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSApplicationCategoryType: public.app-category.productivity
@@ -94,6 +95,7 @@ targets:
       path: DriftMacFilter/Info.plist
       properties:
         CFBundleDisplayName: Drift Site Filter
+        CFBundlePackageType: $(PRODUCT_BUNDLE_PACKAGE_TYPE)
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)

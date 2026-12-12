@@ -10,5 +10,7 @@
 	<array><string>content-filter-provider</string></array>
 	<key>com.apple.security.automation.apple-events</key>
 	<true/>
+	<key>com.apple.security.application-groups</key>
+	<array><string>$(TeamIdentifierPrefix)com.sanghani.drift.mac</string></array>
 </dict>
 </plist>
