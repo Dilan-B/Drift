@@ -39,9 +39,10 @@ struct RootView: View {
         }
         .sheet(isPresented: $showGuide) { SetupGuideView() }
         .task(id: model.auth == .signedIn) {
-            // Give the filter state a moment to load before deciding.
+            // Read the filter's real state before deciding, or an installed,
+            // enabled filter looks missing and the guide reopens every launch.
             guard model.auth == .signedIn else { return }
-            try? await Task.sleep(for: .seconds(1.5))
+            await model.webFilter.refresh()
             if model.needsSetup { showGuide = true }
         }
         .onReceive(NotificationCenter.default.publisher(for: .driftShowSetupGuide)) { _ in showGuide = true }

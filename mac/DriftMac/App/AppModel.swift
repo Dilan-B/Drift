@@ -52,6 +52,7 @@ final class AppModel {
     var canAddBlockItem: Bool { isPro || blocklist.count < FreeTier.blockLimit }
 
     init() {
+        webFilter.onReady = { [weak self] in Task { await self?.pushFilterRules() } }
         Task { await bootstrap() }
     }
 
@@ -286,7 +287,12 @@ final class AppModel {
 
         if Date.now.timeIntervalSince(lastServerSync) > 30 {
             lastServerSync = .now
-            Task { await syncBalance() }
+            Task {
+                await syncBalance()
+                // Reconcile: a no-op unless the filter's rules have drifted.
+                await webFilter.refresh()
+                await pushFilterRules()
+            }
         }
     }
 

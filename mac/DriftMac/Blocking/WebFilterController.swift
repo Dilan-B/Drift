@@ -19,6 +19,10 @@ final class WebFilterController: NSObject {
 
     @ObservationIgnored private let log = Logger(subsystem: "com.sanghani.drift.mac", category: "filter")
     @ObservationIgnored private var lastApplied: (hosts: [String], enforce: Bool)?
+    /// Called whenever the filter becomes ready, however that happened (this
+    /// launch's activation, or approval finished in System Settings and seen
+    /// by refresh()). The owner pushes the real rules from here.
+    @ObservationIgnored var onReady: (() -> Void)?
 
     func install() {
         state = .installing
@@ -32,7 +36,11 @@ final class WebFilterController: NSObject {
     func refresh() async {
         let manager = NEFilterManager.shared()
         try? await manager.loadFromPreferences()
-        if manager.providerConfiguration != nil && manager.isEnabled { state = .ready }
+        if manager.providerConfiguration != nil && manager.isEnabled, state != .ready {
+            state = .ready
+            lastApplied = nil
+            onReady?()
+        }
     }
 
     /// Pushes the blocked hosts and whether to enforce them. No-op if unchanged.
@@ -62,11 +70,27 @@ final class WebFilterController: NSObject {
         }
     }
 
+    /// First activation: save an enabled configuration (this is what makes
+    /// macOS ask "Allow Drift to filter network content?"), then hand over to
+    /// the owner for the real rules. Never leave the empty rules standing.
     private func enableFilter() {
         Task {
-            lastApplied = nil
-            state = .ready
-            await apply(hosts: [], enforce: false)
+            let manager = NEFilterManager.shared()
+            do {
+                try await manager.loadFromPreferences()
+                if manager.providerConfiguration == nil {
+                    let config = NEFilterProviderConfiguration()
+                    config.filterSockets = true
+                    config.filterPackets = false
+                    manager.providerConfiguration = config
+                }
+                manager.localizedDescription = "Drift"
+                manager.isEnabled = true
+                try await manager.saveToPreferences()
+            } catch {
+                log.error("filter enable failed: \(error.localizedDescription, privacy: .public)")
+            }
+            await refresh()
         }
     }
 }
