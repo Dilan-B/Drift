@@ -3,6 +3,7 @@ import SwiftUI
 struct RootView: View {
     @Environment(AppModel.self) private var model
     @State private var section: Section? = .today
+    @State private var showGuide = false
 
     enum Section: String, CaseIterable, Identifiable {
         case today = "Today", blocked = "Blocked", setup = "Setup"
@@ -36,6 +37,14 @@ struct RootView: View {
                 }
             }
         }
+        .sheet(isPresented: $showGuide) { SetupGuideView() }
+        .task(id: model.auth == .signedIn) {
+            // Give the filter state a moment to load before deciding.
+            guard model.auth == .signedIn else { return }
+            try? await Task.sleep(for: .seconds(1.5))
+            if model.needsSetup { showGuide = true }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .driftShowSetupGuide)) { _ in showGuide = true }
         .alert("Drift", isPresented: Binding(get: { model.errorMessage != nil },
                                               set: { if !$0 { model.errorMessage = nil } })) {
             Button("OK", role: .cancel) {}

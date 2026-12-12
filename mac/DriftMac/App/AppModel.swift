@@ -45,6 +45,10 @@ final class AppModel {
     var judgeAvailability: OnDeviceJudge.Availability { OnDeviceJudge.availability }
     var tasksDoneToday: Int { tasks.filter(\.done).count }
     var freeTasksLeft: Int? { isPro ? nil : max(0, freeDailyTasks - tasksDoneToday) }
+    /// Any permission still missing (Apple Intelligence, Screen Recording, filter).
+    var needsSetup: Bool {
+        judgeAvailability != .available || !ActivitySensor.hasScreenAccess || webFilter.state != .ready
+    }
     var canAddBlockItem: Bool { isPro || blocklist.count < FreeTier.blockLimit }
 
     init() {
@@ -352,4 +356,8 @@ final class AppModel {
     }
 
     private func flushDrain() async { await syncBalance() }
+}
+
+extension Notification.Name {
+    static let driftShowSetupGuide = Notification.Name("driftShowSetupGuide")
 }

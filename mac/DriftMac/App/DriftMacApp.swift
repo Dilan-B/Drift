@@ -8,7 +8,7 @@ struct DriftMacApp: App {
         Window("Drift", id: "main") {
             RootView()
                 .environment(model)
-                .frame(minWidth: 720, minHeight: 520)
+                .frame(minWidth: 720, minHeight: 580)
                 .tint(DriftColor.sage)
         }
         .windowResizability(.contentMinSize)

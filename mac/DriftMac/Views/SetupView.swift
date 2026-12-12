@@ -7,6 +7,11 @@ struct SetupView: View {
 
     var body: some View {
         Form {
+            Section {
+                Button("Open setup guide") {
+                    NotificationCenter.default.post(name: .driftShowSetupGuide, object: nil)
+                }
+            }
             Section("Apple Intelligence") {
                 switch model.judgeAvailability {
                 case .available:
