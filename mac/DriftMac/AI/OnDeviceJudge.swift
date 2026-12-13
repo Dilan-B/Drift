@@ -40,12 +40,20 @@ actor OnDeviceJudge {
         case unavailable(String)
     }
 
+    /// False on Macs that can never run Apple Intelligence (Intel, or an
+    /// unsupported model). Drift still blocks there and spends time earned on
+    /// iPhone; it just can't verify tasks, so setup shouldn't nag about it.
+    static var deviceEligible: Bool {
+        if case .unavailable(.deviceNotEligible) = SystemLanguageModel.default.availability { return false }
+        return true
+    }
+
     static var availability: Availability {
         switch SystemLanguageModel.default.availability {
         case .available:
             return .available
         case .unavailable(.deviceNotEligible):
-            return .unavailable("This Mac doesn't support Apple Intelligence, which Drift uses to check your work.")
+            return .unavailable("This Mac can't run Apple Intelligence, which Drift uses to check your work. Earn time on your iPhone; Drift on this Mac still blocks and spends it.")
         case .unavailable(.appleIntelligenceNotEnabled):
             return .unavailable("Turn on Apple Intelligence in System Settings so Drift can check your work.")
         case .unavailable(.modelNotReady):

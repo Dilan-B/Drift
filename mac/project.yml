@@ -80,10 +80,13 @@ targets:
         # -systemextension value exists only in Developer ID profiles.
         Debug:
           CODE_SIGN_ENTITLEMENTS: DriftMac/Resources/DriftMac-Dev.entitlements
+        # Developer ID: profiles made by hand in the developer portal (Xcode
+        # can't create Developer ID profiles for this team automatically).
         Release:
           CODE_SIGN_ENTITLEMENTS: DriftMac/Resources/DriftMac-Direct.entitlements
           CODE_SIGN_IDENTITY: "Developer ID Application"
           CODE_SIGN_STYLE: Manual
+          PROVISIONING_PROFILE_SPECIFIER: "Drift Mac Developer ID"
         StoreDebug:
           CODE_SIGN_ENTITLEMENTS: DriftMac/Resources/DriftMac-Store.entitlements
         StoreRelease:
@@ -115,10 +118,13 @@ targets:
       configs:
         Debug:
           CODE_SIGN_ENTITLEMENTS: DriftMacFilter/DriftMacFilter-Dev.entitlements
+        # Developer ID: profiles made by hand in the developer portal (Xcode
+        # can't create Developer ID profiles for this team automatically).
         Release:
           CODE_SIGN_ENTITLEMENTS: DriftMacFilter/DriftMacFilter-Direct.entitlements
           CODE_SIGN_IDENTITY: "Developer ID Application"
           CODE_SIGN_STYLE: Manual
+          PROVISIONING_PROFILE_SPECIFIER: "Drift Mac Filter Developer ID"
         StoreDebug:
           CODE_SIGN_ENTITLEMENTS: DriftMacFilter/DriftMacFilter-Store.entitlements
         StoreRelease:

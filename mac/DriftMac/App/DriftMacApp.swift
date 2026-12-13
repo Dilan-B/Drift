@@ -12,6 +12,16 @@ struct DriftMacApp: App {
                 .tint(DriftColor.sage)
         }
         .windowResizability(.contentMinSize)
+        .commands {
+            CommandGroup(after: .appInfo) {
+                // The App Store updates its own apps; only the download needs this.
+                if !AppConfig.isAppStore {
+                    Button("Check for Updates…") {
+                        Task { await DirectDistribution.checkForUpdate(userInitiated: true) }
+                    }
+                }
+            }
+        }
 
         MenuBarExtra {
             MenuBarView().environment(model)

@@ -39,11 +39,20 @@ struct RootView: View {
         }
         .sheet(isPresented: $showGuide) { SetupGuideView() }
         .onOpenURL { model.handle(url: $0) }
+        .task { RootView.runLaunchChecksOnce() }
         .task(id: model.auth == .signedIn) {
             // Read the filter's real state before deciding, or an installed,
             // enabled filter looks missing and the guide reopens every launch.
             guard model.auth == .signedIn else { return }
             await model.webFilter.refresh()
+            // Some checks (the on-device model above all) report "not ready"
+            // for a moment after launch. Only open the guide if something is
+            // still missing after a few seconds.
+            for _ in 0..<6 {
+                if !model.needsSetup { return }
+                try? await Task.sleep(for: .seconds(1))
+                await model.webFilter.refresh()
+            }
             if model.needsSetup { showGuide = true }
         }
         .onReceive(NotificationCenter.default.publisher(for: .driftShowSetupGuide)) { _ in showGuide = true }
@@ -71,5 +80,14 @@ struct BalanceCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
         .background(DriftColor.sageLo.opacity(0.5), in: RoundedRectangle(cornerRadius: 12))
+    }
+}
+
+extension RootView {
+    @MainActor private static var launchChecksDone = false
+    @MainActor static func runLaunchChecksOnce() {
+        guard !launchChecksDone else { return }
+        launchChecksDone = true
+        DirectDistribution.launchChecks()
     }
 }

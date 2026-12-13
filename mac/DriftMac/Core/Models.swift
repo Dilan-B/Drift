@@ -51,8 +51,11 @@ struct BlockItem: Codable, Identifiable, Hashable, Sendable {
     var id: String { "\(kind.rawValue):\(key)" }
 }
 
+/// The same set as the iPhone app (Drift.jsx CATS, evaluate-task).
 enum TaskCategory: String, CaseIterable, Identifiable, Sendable {
-    case work, learning, health, life, creative
+    case work, learning, life, social, physical, outdoor
+    /// What a Mac can actually watch you do: screen work.
+    static let onMac: [TaskCategory] = [.work, .learning, .life, .social]
     var id: String { rawValue }
     var label: String { rawValue.capitalized }
 }

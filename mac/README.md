@@ -42,8 +42,20 @@ Unsigned compile check: `xcodebuild -project DriftMac.xcodeproj -scheme DriftMac
   `content-filter-provider-systemextension` entitlement value, and the App Store
   uses `content-filter-provider`. The entitlement files are split that way.
 - Supabase Auth → Apple client IDs include `com.sanghani.drift.mac`.
-- Still to do: Developer ID provisioning profiles for the manual-signed
-  Release config, and an App Store Connect app record for the Store build.
+- Developer ID profiles "Drift Mac Developer ID" and "Drift Mac Filter
+  Developer ID" are made by hand in the developer portal: Xcode can't create
+  Developer ID profiles for this team automatically.
+
+## Releasing the website download
+
+`scripts/release.sh` archives the Release config, signs with Developer ID,
+notarizes through Xcode's account, and writes `build/release/Drift.dmg`,
+`Drift-<version>.dmg` and `latest.json`. Copy those into the website repo
+(`DriftLandingPage/public/mac/`), deploy it, then `rm -rf mac/build`. The app
+checks `https://driftproductivity.com/mac/latest.json` at launch and from
+Drift → Check for Updates…, and offers to move itself into Applications
+(the website filter only installs from there). Bump `MARKETING_VERSION` in
+`project.yml` for each release.
 
 Keep builds small: pass `-derivedDataPath build/dd` (gitignored) and
 `rm -rf mac/build` when done.
@@ -64,8 +76,13 @@ task pays.
 - Blocklist is stored on the Mac, not in `blocked_apps`. iPhone's
   `syncBlockedApps()` soft-removes rows it doesn't know, so it must learn to
   skip Mac rows before the lists can share the table.
-- Pro AI valuation (`evaluate-task`) isn't called yet; Mac tasks are priced
-  with the flat free-tier formula (Pro still gets unlimited tasks/picks).
+- Pro tasks are priced by `evaluate-task` when added (falls back to the flat
+  formula if it fails); free tasks use the flat formula, as on iPhone.
+- Macs that can't run Apple Intelligence can't verify tasks; they still block
+  and spend time earned on iPhone.
+- Mac App Store: needs StoreKit purchases (RevenueCat) before review, since
+  Pro can't only be bought elsewhere. The sandboxed build can't read or
+  redirect browser tabs, so it uses the overlay and OCR for site names.
 - Balance sync is last-write-wins with the phone, same as iPhone ↔ server today.
 - Family/child accounts are refused by `mac-focus`.
 - Strings aren't wrapped in the i18n pipeline yet.

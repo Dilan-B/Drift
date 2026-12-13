@@ -49,7 +49,7 @@ final class AppModel {
     var freeTasksLeft: Int? { isPro ? nil : max(0, freeDailyTasks - tasksDoneToday) }
     /// Any permission still missing (Apple Intelligence, Screen Recording, filter).
     var needsSetup: Bool {
-        judgeAvailability != .available || !ActivitySensor.hasScreenAccess || webFilter.state != .ready
+        (judgeAvailability != .available && OnDeviceJudge.deviceEligible) || !ActivitySensor.hasScreenAccess || webFilter.state != .ready
             || browserAccessMissing
     }
 
@@ -127,7 +127,7 @@ final class AppModel {
         if let problem = TaskTitleRules.problem(with: title) { errorMessage = problem; return false }
         do {
             let task = try await backend.addTask(title: title.trimmingCharacters(in: .whitespacesAndNewlines),
-                                                 category: category, minutes: minutes)
+                                                 category: category, minutes: minutes, pro: isPro)
             tasks.insert(task, at: 0)
             return true
         } catch {

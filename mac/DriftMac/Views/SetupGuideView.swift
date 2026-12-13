@@ -23,7 +23,7 @@ struct SetupGuideView: View {
             return p == .granted || p == .browserNotRunning && $0 != BrowserAccess.defaultBrowser
         }
     }
-    private var allDone: Bool { aiReady && screenAccess && filterReady && browsersReady }
+    private var allDone: Bool { (aiReady || !OnDeviceJudge.deviceEligible) && screenAccess && filterReady && browsersReady }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {

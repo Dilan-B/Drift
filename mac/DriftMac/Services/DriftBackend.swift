@@ -61,11 +61,32 @@ final class DriftBackend {
             .execute().value
     }
 
-    func addTask(title: String, category: TaskCategory, minutes: Int) async throws -> DriftTask {
+    /// Pro: the AI values the task (evaluate-task, same as iPhone). Its credits
+    /// are capped again by mac-focus at payout, so this only sets the price.
+    struct Valuation: Decodable, Sendable {
+        let credits: Int
+        let xp: Int
+        let category: String?
+    }
+    private struct ValuationBody: Encodable, Sendable { let title: String; let mins: Int; let locale: String }
+
+    func valueTask(title: String, minutes: Int) async -> Valuation? {
+        let locale = Locale.current.language.languageCode?.identifier ?? "en"
+        let v: Valuation? = try? await invoke("evaluate-task",
+                                             body: ValuationBody(title: title, mins: minutes, locale: locale))
+        guard let v, v.credits > 0 else { return nil }
+        let credits = Rewards.capReward(v.credits, minutes: minutes)
+        return Valuation(credits: credits, xp: max(5, Int((Double(credits) * 0.6 + 8).rounded())),
+                         category: v.category)
+    }
+
+    func addTask(title: String, category: TaskCategory, minutes: Int, pro: Bool = false) async throws -> DriftTask {
         guard let uid = userId else { throw BackendError.signedOut }
-        let preview = Rewards.freeTierCredits(minutes: minutes)
-        let row = NewTaskRow(user_id: uid, title: title, category: category.rawValue,
-                             minutes: minutes, credits: preview.credits, xp: preview.xp,
+        let flat = Rewards.freeTierCredits(minutes: minutes)
+        let valued = pro ? await valueTask(title: title, minutes: minutes) : nil
+        let cat = valued?.category.flatMap(TaskCategory.init(rawValue:)) ?? category
+        let row = NewTaskRow(user_id: uid, title: title, category: cat.rawValue,
+                             minutes: minutes, credits: valued?.credits ?? flat.credits, xp: valued?.xp ?? flat.xp,
                              task_date: DayKey.today())
         return try await client.from("tasks")
             .insert(row, returning: .representation)

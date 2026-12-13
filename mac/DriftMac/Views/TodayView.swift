@@ -7,6 +7,11 @@ struct TodayView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if let focus = model.focus { FocusPanel(session: focus).padding(20) }
+            if case .unavailable(let why) = model.judgeAvailability {
+                Label(why, systemImage: "sparkles")
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 20).padding(.top, 14)
+            }
 
             List {
                 Section {
@@ -91,17 +96,21 @@ struct AddTaskSheet: View {
                 ForEach([15, 30, 45, 60, 90, 120], id: \.self) { Text("\($0) min").tag($0) }
             }
             Picker("Category", selection: $category) {
-                ForEach(TaskCategory.allCases) { Text($0.label).tag($0) }
+                ForEach(TaskCategory.onMac) { Text($0.label).tag($0) }
             }
             HStack(spacing: 24) {
                 VStack(alignment: .leading) {
                     Text("EARNS").font(.caption2).foregroundStyle(.secondary)
-                    Text("\(preview.credits)m").font(.title.weight(.semibold)).foregroundStyle(DriftColor.sage)
+                    Text(model.isPro ? "AI" : "\(preview.credits)m").font(.title.weight(.semibold)).foregroundStyle(DriftColor.sage)
                 }
                 VStack(alignment: .leading) {
                     Text("XP").font(.caption2).foregroundStyle(.secondary)
-                    Text("+\(preview.xp)").font(.title.weight(.semibold)).foregroundStyle(DriftColor.clay)
+                    Text(model.isPro ? "AI" : "+\(preview.xp)").font(.title.weight(.semibold)).foregroundStyle(DriftColor.clay)
                 }
+            }
+            if model.isPro {
+                Text("Pro: Drift's AI prices the task when you add it, like on iPhone.")
+                    .font(.callout).foregroundStyle(.secondary)
             }
             Text("Apple's on-device model checks your screen while you work. It needs about \(Rewards.requiredOnTaskSeconds(minutes: minutes) / 60) focused minutes. Nothing leaves your Mac.")
                 .font(.callout).foregroundStyle(.secondary)
@@ -110,7 +119,7 @@ struct AddTaskSheet: View {
                 Button("Cancel") { dismiss() }
                 Button("Add") {
                     saving = true
-                    Task {
+                    Task { @MainActor in
                         if await model.addTask(title: title, category: category, minutes: minutes) { dismiss() }
                         saving = false
                     }
