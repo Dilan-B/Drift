@@ -364,62 +364,38 @@ class ScreenTimeModule: NSObject {
       let needsBackstop = totalSec < APPLE_MIN_THRESHOLD_SEC
 
       // ── Checkpoint cadence ────────────────────────────────────
-      // Checkpoints do double duty: they record consumed usage, and they are
-      // the ONLY moment iOS tells us the user is mid-session on a blocked app
-      // (DriftMonitor turns that signal into the "still the move?" nudge). More
-      // checkpoints therefore means more chances to intervene.
+      // A checkpoint is the only moment iOS tells us how much blocked-app time
+      // has been used, so the step is also how stale the balance in the app can
+      // be. It was 5 minutes: someone who watched for four saw nothing move and
+      // reasonably decided it was broken. Events under 15 minutes do arrive on a real
+      // iPhone (seen 2026-12-24), so Apple's "15-minute floor" does not apply
+      // to event thresholds. One minute is the finest step worth asking for.
       //
-      // Apple documents a ~15-minute floor for threshold delivery. That floor is
-      // believed to apply to schedule intervals rather than event thresholds,
-      // but that is UNVERIFIED — so treat the finer cadence as an experiment,
-      // not a guarantee. Every 15-minute mark is still a multiple of the 5-minute
-      // step, so if iOS silently drops the sub-15 events we land back on exactly
-      // the previous behaviour and lose nothing.
-      //
-      // HARD CAP on the event count. startMonitoring throws once an activity has
-      // too many events, and the catch below stops BOTH monitors — leaving the
-      // user with no background enforcement whatsoever. Spacing widens for large
-      // balances so the count can never grow unbounded: a 4-hour balance gets
-      // 15-minute spacing, not 48 events.
-      // One slot is reserved for .balanceDepleted, and another for the backstop
-      // when there is one. startMonitoring throws if an activity carries too
-      // many events, and that throw tears down BOTH monitors — leaving no
-      // background enforcement at all.
-      let MAX_CHECKPOINTS = needsBackstop ? 14 : 15
-      let NUDGE_STEP_SEC  = 300
-      var stepSec = NUDGE_STEP_SEC
-      if totalSec > NUDGE_STEP_SEC * MAX_CHECKPOINTS {
-        // Round up to a whole minute so thresholds stay clean.
-        stepSec = Int(ceil(Double(totalSec) / Double(MAX_CHECKPOINTS) / 60.0)) * 60
-      }
-      stepSec = max(60, stepSec)
-
-      var events: [DeviceActivityEvent.Name: DeviceActivityEvent] = [:]
-      var checkpointSec = stepSec
-      while checkpointSec < totalSec && events.count < MAX_CHECKPOINTS {
-        events[.balanceCheckpoint(checkpointSec)] = DeviceActivityEvent(
-          applications: selection.applicationTokens,
-          categories:   selection.categoryTokens,
-          webDomains:   selection.webDomainTokens,
-          threshold:    DateComponents(minute: checkpointSec / 60, second: checkpointSec % 60)
-        )
-        checkpointSec += stepSec
-      }
-      events[.balanceDepleted] = DeviceActivityEvent(
-        applications: selection.applicationTokens,
-        categories:   selection.categoryTokens,
-        webDomains:   selection.webDomainTokens,
-        threshold:    threshold
-      )
-      if needsBackstop {
-        // Named, not a checkpoint: DriftMonitor treats every non-checkpoint
-        // event as depletion, so this shields without an extension change.
-        events[.balanceBackstop] = DeviceActivityEvent(
-          applications: selection.applicationTokens,
-          categories:   selection.categoryTokens,
-          webDomains:   selection.webDomainTokens,
-          threshold:    DateComponents(minute: APPLE_MIN_THRESHOLD_MIN)
-        )
+      // Apple documents no limit on events per activity, but startMonitoring can
+      // throw, and with nothing armed there is no background enforcement at all.
+      // So try the finest cadence first and fall back to coarser ones.
+      func makeEvents(maxCheckpoints: Int, minStep: Int) -> ([DeviceActivityEvent.Name: DeviceActivityEvent], Int) {
+        func event(_ threshold: DateComponents) -> DeviceActivityEvent {
+          DeviceActivityEvent(
+            applications: selection.applicationTokens,
+            categories:   selection.categoryTokens,
+            webDomains:   selection.webDomainTokens,
+            threshold:    threshold
+          )
+        }
+        // Whole minutes, wide enough that the count stays under the cap.
+        let step = max(minStep, Int(ceil(Double(totalSec) / Double(maxCheckpoints) / 60.0)) * 60)
+        var events: [DeviceActivityEvent.Name: DeviceActivityEvent] = [:]
+        for at in stride(from: step, to: totalSec, by: step) {
+          events[.balanceCheckpoint(at)] = event(DateComponents(minute: at / 60))
+        }
+        events[.balanceDepleted] = event(threshold)
+        if needsBackstop {
+          // Named, not a checkpoint: DriftMonitor treats every non-checkpoint
+          // event as depletion, so this shields without an extension change.
+          events[.balanceBackstop] = event(DateComponents(minute: APPLE_MIN_THRESHOLD_MIN))
+        }
+        return (events, step)
       }
 
       let center = DeviceActivityCenter()
@@ -442,15 +418,22 @@ class ScreenTimeModule: NSObject {
         // Keep chunk for diagnostics only; the extension no longer re-arms
         // at sub-minute granularity (impossible on iOS).
         defaults?.set(thresholdSec, forKey: "drift_balance_chunk_size")
-        // Diagnostics: compare against fireCount to learn empirically whether
-        // iOS is actually delivering the sub-15-minute checkpoints.
-        defaults?.set(stepSec, forKey: "drift_checkpoint_step_seconds")
-        defaults?.set(events.count, forKey: "drift_checkpoint_count")
-        try center.startMonitoring(
-          .driftBalance,
-          during: schedule,
-          events: events
-        )
+        var failure: Error?
+        for (cap, minStep) in [(60, 60), (30, 60), (14, 300)] {
+          let (events, step) = makeEvents(maxCheckpoints: cap, minStep: minStep)
+          do {
+            try center.startMonitoring(.driftBalance, during: schedule, events: events)
+            // Diagnostics: compare against fireCount to see what iOS delivers.
+            defaults?.set(step, forKey: "drift_checkpoint_step_seconds")
+            defaults?.set(events.count, forKey: "drift_checkpoint_count")
+            failure = nil
+            break
+          } catch {
+            failure = error
+            center.stopMonitoring([.driftBalance])
+          }
+        }
+        if let failure { throw failure }
         resolve(nil)
       } catch {
         center.stopMonitoring([.driftBalance, .driftBalanceFailsafe])

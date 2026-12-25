@@ -27,10 +27,8 @@
 		DR70010000000000000000C1 /* FamilyControls.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = DR70020000000000000000D1 /* FamilyControls.framework */; settings = {ATTRIBUTES = (Weak, ); }; };
 		DR70010000000000000000C2 /* ManagedSettings.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = DR70020000000000000000D2 /* ManagedSettings.framework */; settings = {ATTRIBUTES = (Weak, ); }; };
 		DR70010000000000000000C3 /* DeviceActivity.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = DR70020000000000000000D3 /* DeviceActivity.framework */; settings = {ATTRIBUTES = (Weak, ); }; };
-		DR70030000000000000000E1 /* LockboxModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = DR70030000000000000000F1 /* LockboxModule.swift */; };
-		DR70030000000000000000E2 /* LockboxModule.m in Sources */ = {isa = PBXBuildFile; fileRef = DR70030000000000000000F2 /* LockboxModule.m */; };
-		DR70040000000000000000A1 /* LockboxARView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DR70040000000000000000B1 /* LockboxARView.swift */; };
-		DR70040000000000000000A2 /* LockboxARViewManager.m in Sources */ = {isa = PBXBuildFile; fileRef = DR70040000000000000000B2 /* LockboxARViewManager.m */; };
+		DR70090000000000000000E1 /* TimelapseModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = DR70090000000000000000F1 /* TimelapseModule.swift */; };
+		DR70090000000000000000E2 /* TimelapseModule.m in Sources */ = {isa = PBXBuildFile; fileRef = DR70090000000000000000F2 /* TimelapseModule.m */; };
 		DRP2010000000000000000A1 /* DriftPhase2Shared.swift in Sources */ = {isa = PBXBuildFile; fileRef = DRP2020000000000000000B1 /* DriftPhase2Shared.swift */; };
 		F11748422D0307B40044C1D9 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F11748412D0307B40044C1D9 /* AppDelegate.swift */; };
 		FBA1E886FB45F17C24325FEB /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 203C3D870890A8D16E8CA475 /* PrivacyInfo.xcprivacy */; };
@@ -116,10 +114,8 @@
 		DR70020000000000000000D1 /* FamilyControls.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = FamilyControls.framework; path = System/Library/Frameworks/FamilyControls.framework; sourceTree = SDKROOT; };
 		DR70020000000000000000D2 /* ManagedSettings.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ManagedSettings.framework; path = System/Library/Frameworks/ManagedSettings.framework; sourceTree = SDKROOT; };
 		DR70020000000000000000D3 /* DeviceActivity.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = DeviceActivity.framework; path = System/Library/Frameworks/DeviceActivity.framework; sourceTree = SDKROOT; };
-		DR70030000000000000000F1 /* LockboxModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LockboxModule.swift; path = Drift/LockboxModule.swift; sourceTree = "<group>"; };
-		DR70030000000000000000F2 /* LockboxModule.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = LockboxModule.m; path = Drift/LockboxModule.m; sourceTree = "<group>"; };
-		DR70040000000000000000B1 /* LockboxARView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LockboxARView.swift; path = Drift/LockboxARView.swift; sourceTree = "<group>"; };
-		DR70040000000000000000B2 /* LockboxARViewManager.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = LockboxARViewManager.m; path = Drift/LockboxARViewManager.m; sourceTree = "<group>"; };
+		DR70090000000000000000F1 /* TimelapseModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TimelapseModule.swift; path = Drift/TimelapseModule.swift; sourceTree = "<group>"; };
+		DR70090000000000000000F2 /* TimelapseModule.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = TimelapseModule.m; path = Drift/TimelapseModule.m; sourceTree = "<group>"; };
 		DRP2020000000000000000B1 /* DriftPhase2Shared.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DriftPhase2Shared.swift; path = DriftPhase2/Shared/DriftPhase2Shared.swift; sourceTree = "<group>"; };
 		E26FE0779BFF968EA3DD1A47 /* nl */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = nl; path = Drift/nl.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		E47B67FA4C67A27462DB7F00 /* hi */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = hi; path = Drift/hi.lproj/InfoPlist.strings; sourceTree = "<group>"; };
@@ -240,10 +236,8 @@
 				F11748442D0722820044C1D9 /* Drift-Bridging-Header.h */,
 				DR70020000000000000000B1 /* ScreenTimeModule.swift */,
 				DR70020000000000000000B8 /* SceneDelegate.swift */,
-				DR70030000000000000000F2 /* LockboxModule.m */,
-				DR70030000000000000000F1 /* LockboxModule.swift */,
-				DR70040000000000000000B2 /* LockboxARViewManager.m */,
-				DR70040000000000000000B1 /* LockboxARView.swift */,
+				DR70090000000000000000F2 /* TimelapseModule.m */,
+				DR70090000000000000000F1 /* TimelapseModule.swift */,
 				DR70020000000000000000B2 /* ScreenTimeModule.m */,
 				DRP2020000000000000000B1 /* DriftPhase2Shared.swift */,
 				BB2F792B24A3F905000567C9 /* Supporting */,
@@ -674,10 +668,8 @@
 				DRP2010000000000000000A1 /* DriftPhase2Shared.swift in Sources */,
 				DR70010000000000000000A1 /* ScreenTimeModule.swift in Sources */,
 				DR70010000000000000000A8 /* SceneDelegate.swift in Sources */,
-				DR70030000000000000000E2 /* LockboxModule.m in Sources */,
-				DR70030000000000000000E1 /* LockboxModule.swift in Sources */,
-				DR70040000000000000000A2 /* LockboxARViewManager.m in Sources */,
-				DR70040000000000000000A1 /* LockboxARView.swift in Sources */,
+				DR70090000000000000000E2 /* TimelapseModule.m in Sources */,
+				DR70090000000000000000E1 /* TimelapseModule.swift in Sources */,
 				DR70010000000000000000A2 /* ScreenTimeModule.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

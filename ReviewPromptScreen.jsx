@@ -26,7 +26,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { View, Text, TouchableOpacity, Animated, StyleSheet, Platform, Linking } from "react-native";
 import { getTheme, FF, FIRE } from "./theme";
 import { getAppConfig } from "./supabase";
-import Rocket from "./RocketArt";
+import { Door } from "./Land";
 
 import { tr } from "./i18n";
 let StoreReview = null;
@@ -63,7 +63,7 @@ export default function ReviewPromptScreen({ dark = false, onDone }) {
       Animated.timing(rise, { toValue: 0, duration: 560, useNativeDriver: true }),
     ]).start();
     Animated.stagger(90, starScales.map(s =>
-      Animated.spring(s, { toValue: 1, useNativeDriver: true, damping: 9, stiffness: 220, mass: 0.6 })
+      Animated.spring(s, { toValue: 1, useNativeDriver: true, damping: 23, stiffness: 220, mass: 0.6, overshootClamping: true })
     )).start();
 
     // Resolve the App Store page up front.
@@ -121,7 +121,7 @@ export default function ReviewPromptScreen({ dark = false, onDone }) {
     <View style={[s.screen, { backgroundColor: paper.warm }]}>
       <Animated.View style={{ flex: 1, opacity: fade, transform: [{ translateY: rise }], alignItems: "center", justifyContent: "center", paddingHorizontal: 32 }}>
         <View style={{ marginBottom: 22 }}>
-          <Rocket width={76} />
+          <Door width={84} />
         </View>
 
         <Text style={[s.kicker, { color: earn.sage }]}>{tr("ENJOYING DRIFT?")}</Text>

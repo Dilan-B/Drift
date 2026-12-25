@@ -413,7 +413,7 @@ serve(async (req: Request) => {
       proofText?: string;
       imageBase64?: string;
       frames?: string[];
-      videoMeta?: { durationSec?: number; frameCount?: number; sizeBytes?: number };
+      videoMeta?: { durationSec?: number; frameCount?: number; sizeBytes?: number; timelapse?: boolean };
       followUpAnswer?: string;
       tzOffsetMin?: number;
       locale?: string; // app language (i18n/languages.js); the reply is written in it
@@ -704,6 +704,9 @@ serve(async (req: Request) => {
 
     const isVideo = rawFrames.length > 0;
     const videoSeconds = isVideo ? Math.round(Number(videoMeta?.durationSec) || 0) : 0;
+    // The user filmed their whole session in the app (RecordScreen.jsx). Judged
+    // on one thing: does it show someone doing this work?
+    const isTimelapse = isVideo && videoMeta?.timelapse === true;
 
     // ── 4. OpenAI plumbing ────────────────────────────────────
     const openaiKey = Deno.env.get("OPENAI_API_KEY");
@@ -857,7 +860,9 @@ serve(async (req: Request) => {
       parts.push({
         type: "text",
         text: isVideo
-          ? `These are ${images.length} still frames sampled evenly from a single ${videoSeconds || "short"}-second video, in chronological order (frame 1 is earliest).\n` +
+          ? (isTimelapse
+              ? `These are ${images.length} still frames spread across a ${Math.max(1, Math.round(videoSeconds / 60))}-minute timelapse, in chronological order, minutes apart.\n`
+              : `These are ${images.length} still frames sampled evenly from a single ${videoSeconds || "short"}-second video, in chronological order (frame 1 is earliest).\n`) +
             `Describe them as a neutral observer. You do not know what they are meant to show, and you must not guess.\n` +
             `Report ONLY what is actually visible. Never infer intent, effort, or a count you cannot see.\n` +
             `Pay particular attention to what CHANGES between frames: body position, posture, object placement, ` +
@@ -967,7 +972,17 @@ serve(async (req: Request) => {
     // The three cases are now distinct: no trace AND no media (written account
     // carries it), no trace BUT media anyway (evidence leads, note corroborates),
     // and a physical trace (unchanged).
-    const rubric = uncapturable && !transcript
+    const rubric = isTimelapse
+      ? `THE USER FILMED THEMSELVES FOR THE WHOLE SESSION, and these frames are minutes apart. Judge ONE thing: ` +
+        `do they show a person working on something consistent with this task? Someone at a desk with books, ` +
+        `paper or a laptop is consistent with studying, writing or admin; someone moving is consistent with ` +
+        `exercise; someone cleaning, cooking or fixing something is consistent with a chore.\n` +
+        `VERIFY when a person is present and engaged in most of the frames. Do NOT ask for a finished result, a ` +
+        `count, or legible work: the filming is the evidence. A frame or two with nobody in it is a break.\n` +
+        `REJECT when nobody appears in most frames, when the camera is covered or pointed at nothing, when the ` +
+        `person is plainly doing something else (asleep, on another phone, playing a game), or when every frame ` +
+        `is identical in a way that suggests a picture of a picture.`
+      : uncapturable && !transcript
       ? (sensitive
           ? `This task involves people who must not be photographed or filmed (for example children, students, ` +
             `patients or clients), so it is judged on the written account, or on a non-identifying artefact if one ` +
@@ -994,7 +1009,7 @@ serve(async (req: Request) => {
           : `
 If NO photo or video was submitted, reject and say what to capture.`);
 
-    const countRule =
+    const countRule = isTimelapse ? "" :
       `COUNTS AND QUANTITIES. If the task names a number (20 pages, 10 push-ups, 3 sets, 5km):\n` +
       ((isVideo || (answering && evidenceKind === "video"))
         ? `  A video is allowed to establish a count, but only up to what the described frames actually show. ` +
@@ -1054,10 +1069,10 @@ If NO photo or video was submitted, reject and say what to capture.`);
         `${rubric}\n` +
         `${retroRule}\n` +
         `${countRule}\n\n` +
-        `CORRESPONDENCE. The described scene must connect to THIS task specifically. A tidy desk does not ` +
+        (isTimelapse ? "" : `CORRESPONDENCE. The described scene must connect to THIS task specifically. A tidy desk does not ` +
         `prove studying; a gym does not prove a workout happened; a book does not prove it was read. Ask ` +
         `whether the evidence shows the WORK ITSELF, or only the setting the work would happen in — a ` +
-        `setting alone proves nothing and you must reject.\n\n` +
+        `setting alone proves nothing and you must reject.\n\n`) +
 
         `PEOPLE'S PRIVACY. Never ask for, or suggest, a photo or video that shows other people — above all ` +
         `children or students, and also patients, clients or anyone at the user's workplace — even when it ` +

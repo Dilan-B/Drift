@@ -22,6 +22,7 @@ Drift is not a healthcare provider and is not covered by HIPAA. We hold ourselve
 
 **AI Check (optional, Pro and free-tier verification)**
 - When you ask Drift to verify a task, we send the task title, your written proof and, if you attach one, a photo or a handful of still frames from a short video to OpenAI through our server.
+- **If you record yourself working**, the timelapse is made and kept on your phone, and only leaves it if you share it. We send up to five still pictures from it to be checked, in the same way.
 - **The photo or video is not stored** by us. We keep a short text description of what the AI saw, and its verdict, on the task so you can answer a follow-up question and so the result can be reviewed.
 - OpenAI processes this under its API terms: it does not use API data to train its models, and may keep it for up to 30 days to monitor for abuse before deleting it.
 - **Children's accounts never use AI Check.** Our servers refuse it.
@@ -40,8 +41,7 @@ These never leave your device:
 - **Apple Screen Time selections.** Apple gives Drift only opaque tokens for the apps you pick. We can't see which apps they are, or how you use them.
 - **Location.** Places you save and arrival detection run on the device. Coordinates are never uploaded.
 - **Calendar and Reminders.** If you turn on calendar sync, today's events are read on the device to create tasks. Nothing is uploaded except the tasks you choose to keep.
-- **Motion data** for Lockbox, sleep guard and exercise counting.
-- **Pose detection** during exercise challenges runs on the device. No camera image is uploaded for it.
+- **Motion data**, so the camera knows which way up your phone is.
 - **NFC tag ID** for the sleep guard.
 
 **Contacts (optional).** If you use "Find friends from contacts", contact email addresses are normalised and SHA-256 hashed on your device. Only the hashes are sent, to match them against Drift users. We don't store them.

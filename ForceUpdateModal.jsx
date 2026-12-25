@@ -19,7 +19,7 @@
 import React, { useRef, useState } from "react";
 import { View, Text, TouchableOpacity, Modal, Linking } from "react-native";
 import { getTheme, FF } from "./theme";
-import Rocket from "./RocketArt";
+import { Door } from "./Land";
 
 import { tr } from "./i18n";
 const TAPS_TO_UNLOCK = 7;
@@ -35,7 +35,7 @@ export default function ForceUpdateModal({ visible, storeUrl, dark = false, onOv
     Linking.openURL(storeUrl || "https://apps.apple.com").catch(() => {});
   };
 
-  const onRocketTap = () => {
+  const onDoorTap = () => {
     if (revealed || !onOverride) return;
     const now = Date.now();
     taps.current = now - lastTap.current > TAP_TIMEOUT_MS ? 1 : taps.current + 1;
@@ -47,8 +47,8 @@ export default function ForceUpdateModal({ visible, storeUrl, dark = false, onOv
     <Modal visible={visible} animationType="fade" onRequestClose={() => {}}>
       <View style={{ flex: 1, backgroundColor: paper.warm, alignItems: "center", justifyContent: "center", padding: 32 }}>
         {/* Tap target for the dev override — see the note at the top. */}
-        <TouchableOpacity activeOpacity={1} onPress={onRocketTap} style={{ marginBottom: 24 }}>
-          <Rocket width={76} />
+        <TouchableOpacity activeOpacity={1} onPress={onDoorTap} style={{ marginBottom: 24 }}>
+          <Door width={84} />
         </TouchableOpacity>
         <Text style={{ fontFamily: FF.kicker, fontSize: 11, color: earn.sage, letterSpacing: 2.6, marginBottom: 12 }}>
           {tr("UPDATE REQUIRED")}

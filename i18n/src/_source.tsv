@@ -7,7 +7,6 @@
 11	+ Task
 12	+{{minutes}} min
 13	+{{minutes}} min{{p}}
-14	+{{p}} minutes when this finishes
 20	10 min · Breathe and reset
 21	10 min · Write your thoughts
 23	12+ chars, number, symbol
@@ -42,8 +41,6 @@
 84	Add real tasks
 85	Add task
 89	Adding…
-93	Again
-94	Aim at the spot, then tap to drop the box
 96	Alex
 98	All caught up
 100	Allow camera in Settings.
@@ -75,7 +72,6 @@
 142	Back to sign in
 143	Balance is 0 during these windows.
 150	Be specific! Describe what you'll actually do (e.g. "Read 20 pages" not "stuff").
-155	Block every app, unlimited tasks, Lockbox and your full plant.
 157	Blocked apps
 158	Blocked hours
 159	Blocked.
@@ -122,7 +118,6 @@
 280	Couldn't finish signing in. Try again.
 281	Couldn't finish signing you in
 283	Couldn't join the family. Try again.
-284	Couldn't map the room
 285	Couldn't reach the AI service. If you're on public Wi-Fi (a gym, café or campus network), it may be blocking Drift — turn Wi-Fi off to use cellular and try again.
 286	Couldn't reach the App Store
 288	Couldn't read that clip
@@ -130,8 +125,6 @@
 291	Couldn't remove
 292	Couldn't save the PIN. Try again.
 294	Couldn't send
-295	Couldn't start
-296	Counting something — reps, laps, pages? Record a video. A single photo can't show a number.
 298	Create account
 301	Create your account
 312	DELETE
@@ -158,16 +151,11 @@
 357	Drift can match your contacts to find friends already on Drift. Contact emails are hashed on your device and never uploaded in plain text.
 360	Drift can't block apps until you re-enable Screen Time access in Settings → Screen Time.
 361	Drift checks when you arrive at places you've saved so it can suggest a task. This needs Always access to work in the background. Your location stays on your device and is never uploaded.
-362	Drift does not record audio. This permission is required by a camera component used for pose detection.
 363	Drift feedback
 366	Drift kid account
-367	Drift may save a screenshot to your photo library if you choose to share your progress.
 369	Drift needs access to your photos to attach a proof image to a task or to set your profile avatar.
 370	Drift parent account
-375	Drift uses your camera to take proof photos for your tasks, to set your profile picture, and to place the Lockbox on a real surface using augmented reality.
 376	Drift uses your location to save the places you choose, so it can suggest a task when you arrive. Your location stays on your device.
-379	Drop a box on your desk. Phone goes in, and stays in.
-381	Drop the box
 387	ENJOYING DRIFT?
 388	ENTER CODE
 391	Earn screen time by completing a task in Drift.
@@ -182,8 +170,6 @@
 407	Email us at {{FEEDBACK_EMAIL}}
 409	Enable Drift in Settings > Screen Time so Drift can block apps.
 412	End
-413	End early
-414	End this session?
 415	Enter a code.
 416	Enter a valid email address.
 417	Enter at least 4 digits.
@@ -219,7 +205,6 @@
 491	Google sign-in requires a dev client build (won't work in Expo Go).
 492	Great day yesterday!
 499	HAVE A CODE?
-501	HOW THIS WORKS
 507	Have a code?
 509	Help Drift grow
 513	History
@@ -235,7 +220,6 @@
 534	I'm a parent
 535	I'm the parent or legal guardian of the children who will join this family, and I agree to Drift collecting and using their information as described above.
 536	I'm using Drift to earn my screen time instead of doom-scrolling — join me: {{link}}
-537	IN THE BOX
 540	Image processing isn't installed in this build. Use text or video proof.
 545	Is this really the move right now?
 546	Is {{label}} really the move right now?
@@ -251,33 +235,23 @@
 562	Keep it under 5000 characters.
 563	Keep it under {{VIDEO_MAX_SECONDS}} seconds — that's plenty to show the work.
 565	Kid
-569	LENGTH
 577	Language
 583	Later
-588	Leave it there
-589	Leave it where it is.
 596	Let's set you up
 597	Letters, numbers, underscores only.
 600	Light
-609	Lockbox
-610	Lockbox finished
-611	Lockbox session lost
-613	Locked
 617	Mail not set up
 620	Make your bed
 622	Manage app access
 627	Max 20 characters.
 629	Meditate
 639	Monthly
-645	Move slowly over a table or desk
 654	Name
 657	Name your task first
 659	Network error. Check your connection.
 660	New friend request
 661	New task for {{display_name}}
 662	Next
-664	Nice.
-667	No AR on this device — just set your phone down flat.
 669	No account yet? Sign up
 672	No balance. One task changes that.
 673	No blocked hours yet.
@@ -317,8 +291,6 @@
 742	Open your email
 743	Open your email app and find your 8-digit Drift code.
 746	PARTICIPANT ID
-747	PHONE AWAY
-753	PUT IT BACK
 754	Parent
 755	Parent PIN
 757	Password
@@ -334,16 +306,13 @@
 774	Pick apps to block when your balance hits zero. iOS enforces it even when Drift is closed, and may kick in up to ~15 min late.
 775	Pick apps with Apple Screen Time
 776	Pick at least one app or category to continue.
-777	Pick it up to see the box again
 778	Pick the one that fits — this can't be changed later.
 781	Pick your daily\ntasks
 782	Pick your username
 783	Picking apps needs the App Store or TestFlight version of Drift.
-792	Place the box
 794	Plans aren't loading right now. Check your connection and try again.
 799	Please try again later.
 800	Please try again.
-801	Point at where you left the box
 806	Practice a skill
 807	Preparing photo…
 809	Privacy
@@ -354,8 +323,6 @@
 819	Purchase failed
 820	Purchases aren't available in this build.
 821	Purchases aren't set up on this platform yet.
-823	Put it back in the box
-824	Put your phone back in the box
 836	Read
 838	Read the full privacy policy
 839	Reading your clip…
@@ -364,7 +331,6 @@
 843	Rebuild with expo-video-thumbnails installed.
 849	Redeem
 850	Redeem a code
-851	Redo
 858	Remove
 859	Remove @{{username}}?
 860	Remove friend
@@ -389,7 +355,6 @@
 915	Screen Time access denied
 916	Screen Time access needed
 917	Screen time
-918	Screen up. The session starts once it's completely still.
 920	Search languages
 924	See your earned screen-time balance at a glance.
 926	Select tasks you'd do regularly. You can always add more later.
@@ -397,16 +362,11 @@
 930	Send feedback
 932	Sent
 933	Server: {{error}}{{p}}
-935	Session complete
-936	Session ended early. No time earned.
-937	Session lost.
 939	Session's still running. {{name}} can wait.
 940	Set EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID in .env and the iOS/Android client IDs.
 941	Set a PIN. You'll enter it on your kid's phone to pick which apps get blocked.
 945	Set parent PIN (for picking a kid's apps)
 946	Set tasks for your kids and approve their screen time.
-948	Set your phone in the box, screen up
-949	Set your phone{{p}}down
 953	Share code
 958	Sign in
 959	Sign in to pick up where you left off.
@@ -422,7 +382,6 @@
 985	Something went wrong
 986	Something went wrong. Check your connection and try again.
 992	Start
-996	Start now
 998	Start {{trial}}-day free trial
 999	Status: {{next}}. Open Settings -> Screen Time to grant access.
 1004	Stillness is productive too.
@@ -432,7 +391,6 @@
 1021	TASK
 1024	THIS WEEK
 1028	TURN THE LOCK ON
-1035	Take your phone out and open Drift to collect your time.
 1036	Takes 60 seconds
 1037	Tap again anytime to change what's blocked. Stored on your device only.
 1042	Tap to open Mail to
@@ -463,14 +421,12 @@
 1081	That username is taken.
 1082	That username is taken. Try another.
 1083	That username was just taken. You've been assigned @{{username}} for now — 
-1084	That's not the box — set it inside
 1086	That's you
 1087	That's {{mins}} minutes of your earned time. Your call.
 1088	The AI check timed out. This often means the Wi-Fi you're on is blocking Drift — try turning Wi-Fi off to use cellular, then retry.
 1089	The AI service is having trouble right now. Try again in a moment.
 1090	The AI service is having trouble. Please try again.
 1091	The AI service rejected the request (error {{status}}). Try again, or use text-only proof.
-1096	The camera couldn't find a surface.
 1098	The categories you chose
 1100	The first name or nickname they type when joining. The tasks you assign and whether they're done. Their screen-time balance and the app categories you allow. Requests they send you to allow an app. A notification token so their phone can get alerts.
 1107	The subscription isn't available right now. Please try again shortly.
@@ -539,7 +495,6 @@
 1240	Welcome home
 1241	Welcome to\nDrift
 1243	What Drift holds about {{name}}
-1244	What for? (optional)
 1249	What we collect from your child
 1250	What we don't collect
 1252	What's on your mind?
@@ -549,11 +504,9 @@
 1259	Withdraw
 1260	Withdraw consent and delete kids' data
 1261	Withdraw consent?
-1262	Without the box
 1264	Work out
 1268	Write a review
 1269	Write what you did, or capture a photo or video.
-1270	YOU'LL EARN
 1271	YOUR FAMILY
 1272	YOUR KIDS
 1273	YOUR KIDS' PRIVACY
@@ -562,7 +515,6 @@
 1279	Yearly
 1285	You and @{{username}} are now friends
 1287	You blocked {{name}} for a reason.
-1288	You can let the screen turn off. The countdown is on your lock screen.
 1290	You can't add yourself.
 1291	You can't switch account types after your account is created.
 1292	You chose depth over distraction.
@@ -571,7 +523,6 @@
 1296	You earned {{mins}} minutes of screen time. Keep the momentum going!
 1297	You earned {{m}} more minutes of screen time.
 1298	You gave consent on {{date}}.
-1299	You have about {{max}} seconds before this session is lost.
 1302	You set the rules. They earn their screen time with real tasks.
 1303	You set this boundary for a reason.
 1306	You won't earn anything for the time so far.
@@ -602,32 +553,22 @@
 1346	Your parent needs to choose a Drift Family plan first. Try again once they have.
 1347	Your parent needs to finish setting up your family in Drift first. Ask them to open Drift, then try again.
 1348	Your permission, first
-1349	Your phone left the box for too long, so this one earned nothing.
-1350	Your phone left the box. No time earned this session.
-1351	Your phone left the box. Put it back before this reaches zero or the session is forfeited.
-1356	Your phone stayed in the box. +{{max}} minutes earned.
 1359	Your price drops every 2 months you stay, down to {{loyaltyFloor}}/mo.
 1362	Your progress saves across devices.
 1365	Your rights
 1366	Your session didn't stick. Please sign in again — nothing you set up was lost.
 1367	Your session is still running. Stay with it.
 1369	best streak
-1380	iOS enforces blocking in ~15-minute windows, so timing is approximate.
 1383	no time
 1386	or
-1389	screen time
-1390	screen time (max)
 1391	task done
 1392	tasks done
-1393	to put it back
 1395	you can change it from your profile.
 1400	{{durationSec}}s clip · {{length}} frames sent for review
-1405	{{fmt}} still to go
 1411	{{mins}} min left · {{p}} this week{{p2}}
 1412	{{mins}} minutes gone. Still worth it?
 1413	{{mins}} minutes in. There's a task waiting if you'd rather.
 1414	{{minutesPerDay}} minutes a day
-1416	{{minutes}} minutes in the box. +{{rewardMinutes}} minutes earned.
 1417	{{name}} can wait.
 1418	{{name}} is blocked.
 1419	{{name}} unlocks when you complete a task in Drift.
@@ -637,7 +578,6 @@
 1424	{{price}}/month. Renews automatically — cancel anytime in Settings.
 1425	{{price}}/year. Renews automatically — cancel anytime in Settings.
 1426	{{price}}/yr
-1427	{{p}}\n\nYou can try again, or run the session without the box — it works the same either way.
 1430	{{p}}and{{p}}
 1438	{{title}} · +{{minutes}} min
 1439	{{toLocaleDateString}}: {{count}} tasks
@@ -671,12 +611,9 @@
 1483	Needs {{minutes}} more minutes of work
 1484	Nice work
 1485	No, save it for later
-1486	On the go
-1487	Open Drift to prove your task.
 1488	Plan your day
 1489	Plan your day first.
 1490	Prove it
-1491	Put your phone down for the whole task.
 1493	Same as last time ({{count}})
 1494	Stop
 1495	Stop task
@@ -692,7 +629,6 @@
 1506	{{minutes}} minutes
 1507	{{missing}} more minutes of work unlocks {{minutes}} minutes of screen time.
 1508	1 try left
-1509	5 checks an hour, 20 a day
 1510	Add two tasks and you get 30 minutes.
 1511	Apps locked
 1512	Check my proof
@@ -701,22 +637,16 @@
 1515	Every morning, the apps that steal your time are closed.
 1516	Finish my essay
 1517	Go for a run
-1518	Hold the button and don't let go.
-1519	Hold to launch
 1520	Keep holding
-1521	Keep your phone with you.
-1522	Liftoff
 1523	No tries left on this task
 1524	Not verified
 1525	Prove it, earn time
-1526	Ready for launch
 1527	Record a video
 1528	Remove photo
 1529	Remove video
 1531	Send answer
 1532	Show what you did
 1533	Show what you did, then take 15 or 30 minutes of screen time.
-1534	Start a task and your apps lock again. Put your phone down, or take it with you.
 1535	Take a photo
 1536	What needs doing?
 1537	What was missing
@@ -736,7 +666,6 @@
 1551	Do a task, show what you did,\nthen take 15 or 30 minutes.
 1552	Drift
 1553	Drift is brand new
-1554	Drift uses motion data to check your phone stays put during a Lockbox session, including while the screen is off. Motion data is read on your device and never uploaded.
 1555	Earned {{minutes}} minutes today
 1556	Every morning your apps stay locked until you plan your day.
 1557	Everything is free now, but Apple keeps charging you until you cancel.
@@ -756,3 +685,43 @@
 1571	Your profile, tasks, history, friends and photo are permanently erased.
 1572	Your profile, tasks, history, friends and photo are permanently erased. Cancel your Drift Pro subscription separately in iPhone Settings → Apple ID → Subscriptions.
 1573	{{count}} saved
+1574	Allow the camera for Drift in Settings to record yourself.
+1575	Delete this timelapse?
+1576	Drift can't see your camera
+1577	Film your work and get a timelapse at the end.
+1578	Flip camera
+1579	Got it
+1580	Hold the button to open the door.
+1581	Hold to open
+1582	It's only on this phone, so it can't be brought back.
+1583	Making your timelapse…
+1584	No camera found
+1585	Prop your phone up so it can see you work. Keep Drift open: leaving pauses the clock.
+1586	Record yourself
+1587	Recording
+1588	Share or save
+1590	Start recording
+1591	Still recording. Tap to wake.
+1592	The video stays on your phone. Five still pictures are sent to be checked.
+1593	Timing is approximate
+1594	Use other proof
+1595	Wake the screen
+1596	Your day is waiting
+1597	Your timelapses
+1598	iOS checks blocked apps about every 15 minutes, so they can lock or unlock a little late. That's normal.
+1599	Drift does not record audio. This permission is required by a camera component.
+1600	Drift saves your timelapses and screenshots to your photo library when you choose to.
+1602	Block every app and plan unlimited tasks.
+1603	Can't record this one?
+1604	Do it without recording
+1605	Do it, then send a photo, a video or a few words.
+1606	Drift uses your camera to take proof photos for your tasks, to record a timelapse of you working, and to set your profile picture.
+1607	Drift's camera uses motion data to tell which way up your phone is. It's read on your device and never uploaded.
+1608	Start a task and your apps lock again. Record yourself, or send a photo when you can't.
+1609	A few words
+1610	Before you record
+1611	Choose your proof
+1612	For when there's nothing to film.
+1613	Shows a count, like reps, laps or pages.
+1614	Shows something finished, like homework or a clean room.
+1615	Two ways to do it

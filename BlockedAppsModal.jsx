@@ -19,6 +19,8 @@ import {
 import { FF, getTheme } from "./theme";
 
 import { tr } from "./i18n";
+import Tip, { useTip } from "./Tip";
+import { LockIcon, PhoneIcon } from "./Icons";
 // Remapped onto the organic-editorial system — see theme.js FF.
 const FO  = FF.bodyBold;
 const FOM = FF.kicker;
@@ -27,6 +29,7 @@ const FB  = FF.body;
 
 export default function BlockedAppsModal({ visible, onClose, dark = false, firstTime = false }) {
   const theme = getTheme(dark);
+  const tip = useTip("tip_blocked");
   const { ink, paper, earn } = theme;
 
   // How many apps/categories/domains are currently picked. Apple won't tell us
@@ -102,18 +105,6 @@ export default function BlockedAppsModal({ visible, onClose, dark = false, first
         </View>
 
         <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
-          {/* Explainer */}
-          <View style={{
-            backgroundColor: earn.blueLo, padding: 18, borderRadius: 22, marginBottom: 14,
-                      }}>
-            <Text style={{ fontFamily: FOM, fontSize: 10, color: earn.sage, letterSpacing: 1.5, marginBottom: 6 }}>
-              {tr("HOW THIS WORKS")}
-            </Text>
-            <Text style={{ fontFamily: FB, fontSize: 13.5, color: ink.mid, lineHeight: 19 }}>
-              {tr("Pick apps to block when your balance hits zero. iOS enforces it even when Drift is closed, and may kick in up to ~15 min late.")}
-            </Text>
-          </View>
-
           {/* Apple's picker, for everyone. Choosing what to block is the core
               promise of the app, not an upsell — the old free tier got a
               blunt block-every-category switch and a "Upgrade to Pro to choose
@@ -145,10 +136,6 @@ export default function BlockedAppsModal({ visible, onClose, dark = false, first
               </Text>
             </View>
           )}
-
-          <Text style={{ fontFamily: FB, fontSize: 11, color: ink.faint, textAlign: "center", marginBottom: 24, lineHeight: 16 }}>
-            {tr("Tap again anytime to change what's blocked. Stored on your device only.")}
-          </Text>
 
           {/* Done — first-time onboarding only. Gated on an actual selection:
               finishing onboarding with nothing blocked leaves the shield inert
@@ -190,6 +177,10 @@ export default function BlockedAppsModal({ visible, onClose, dark = false, first
             </>
           )}
         </ScrollView>
+        <Tip tip={tip} dark={dark} title={tr("Blocked apps")} rows={[
+          { Icon: LockIcon, text: tr("Pick apps to block when your balance hits zero. iOS enforces it even when Drift is closed, and may kick in up to ~15 min late.") },
+          { Icon: PhoneIcon, text: tr("Tap again anytime to change what's blocked. Stored on your device only.") },
+        ]} />
       </View>
     </Modal>
   );

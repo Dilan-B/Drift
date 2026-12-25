@@ -19,16 +19,19 @@ import {
   ScrollView, Modal, Alert, Image, KeyboardAvoidingView, Platform,
 } from "react-native";
 import { supabase } from "./supabase";
-import Reanimated, { Easing, ZoomIn, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
+import Reanimated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
 import { FF, FIRE, getTheme } from "./theme";
-import { Burst, Press, RollingTime, rise } from "./Motion";
+import { Press, RollingTime, rise, settle } from "./Motion";
+import Tip, { useTip } from "./Tip";
 import { Spinner } from "./Skeleton";
-import { CloseIcon, CameraIcon, ImageIcon, CheckIcon, VideoIcon } from "./Icons";
+import { CloseIcon, CameraIcon, ImageIcon, CheckIcon, ChatIcon, VideoIcon } from "./Icons";
 import { rateLimited } from "./apiGuards";
 import {
-  preparePhoto, prepareVideo, videoSupported, photoSupported,
+  bundleFrames, preparePhoto, prepareVideo, videoSupported, photoSupported,
   VIDEO_MAX_SECONDS,
 } from "./proofMedia";
+import { getRecording } from "./recordings";
+import { Timelapse } from "./Recordings";
 
 import { tr, getLanguage } from "./i18n";
 
@@ -94,11 +97,14 @@ function withTimeout(promise, ms) {
   return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
 }
 
+const autoSent = new Set(); // task ids whose recording has been sent for them
+
 // ── Main Modal Component ──────────────────────────────────────
 export default function AICheckModal({ visible, task, onVerified, onCancel, dark = false }) {
   const theme = getTheme(dark);
 
   const scroller = useRef(null);
+  const tip = useTip("tip_proof");
   const [gap, setGap] = useState(0);
   const [typing, setTyping] = useState(false);
   const [proofText, setProofText] = useState("");
@@ -147,6 +153,31 @@ export default function AICheckModal({ visible, task, onVerified, onCancel, dark
       setNowMs(Date.now());
     }
   }, [visible]);
+
+  // A session they filmed is its own proof: load it and send it straight away.
+  const [autoSend, setAutoSend] = useState(false);
+  useEffect(() => {
+    if (!visible || !task?.id) return;
+    let gone = false;
+    (async () => {
+      const recording = await getRecording(task.id).catch(() => null);
+      if (gone || !recording) return;
+      setPreparing(tr("Reading your clip…"));
+      const out = await bundleFrames(recording.samples);
+      if (gone) return;
+      setPreparing("");
+      if (out.error) return;
+      setVideo({ recording, frames: out.frames, durationSec: (Number(task.minutes) || 1) * 60 });
+      // Once only: reopening after a "no" must not spend another check on it.
+      if (!autoSent.has(task.id)) { autoSent.add(task.id); setAutoSend(true); }
+    })();
+    return () => { gone = true; };
+  }, [visible, task?.id]);
+  useEffect(() => {
+    if (!autoSend || !video || locked) return;
+    setAutoSend(false);
+    submit();
+  }, [autoSend, video, locked]);
 
   // ── Media capture ────────────────────────────────────────────
   const needPicker = () => {
@@ -305,7 +336,7 @@ export default function AICheckModal({ visible, task, onVerified, onCancel, dark
                 imageBase64: answering ? undefined : (photo?.base64 || undefined),
                 frames:      answering ? undefined : (video?.frames || undefined),
                 videoMeta:   !answering && video
-                  ? { durationSec: video.durationSec, frameCount: video.frames.length }
+                  ? { durationSec: video.durationSec, frameCount: video.frames.length, timelapse: !!video.recording }
                   : undefined,
                 followUpAnswer: answering ? answer.trim() : undefined,
                 // So the free plan's daily allowance resets at the user's
@@ -541,6 +572,14 @@ export default function AICheckModal({ visible, task, onVerified, onCancel, dark
                   </View>
                   {!loading && <Quiet dark={dark} label={tr("Remove photo")} onPress={() => setPhoto(null)} />}
                 </Reanimated.View>
+              ) : video?.recording ? (
+                <Reanimated.View entering={rise(0)} style={{ marginBottom: 14 }}>
+                  <View style={{ borderRadius: 30, overflow: "hidden", height: 380, backgroundColor: paper.sand }}>
+                    <Timelapse recording={video.recording} style={StyleSheet.absoluteFill} />
+                    {loading && <ScanLine height={380} />}
+                  </View>
+                  {!loading && <Quiet dark={dark} label={tr("Use other proof")} onPress={() => setVideo(null)} />}
+                </Reanimated.View>
               ) : video ? (
                 <Reanimated.View entering={rise(0)} style={{ marginBottom: 14 }}>
                   <View style={{ borderRadius: 30, overflow: "hidden", backgroundColor: "#2450F0", height: 170, alignItems: "center", justifyContent: "center", gap: 10 }}>
@@ -561,11 +600,6 @@ export default function AICheckModal({ visible, task, onVerified, onCancel, dark
                   <View style={{ flexDirection: "row", marginBottom: 14 }}>
                     <Capture dark={dark} disabled={busy} wide label={tr("Choose from library")} Icon={ImageIcon} onPress={pickPhoto} color={paper.sand} fg={ink.deep} />
                   </View>
-                  {/* Said plainly, because it changes what people capture: a still
-                      can't count reps, and a rejection for that feels unfair. */}
-                  <Text style={[note, { marginBottom: 20, paddingHorizontal: 4 }]}>
-                    {tr("Counting something — reps, laps, pages? Record a video. A single photo can't show a number.")}
-                  </Text>
                 </>
               )}
 
@@ -582,8 +616,6 @@ export default function AICheckModal({ visible, task, onVerified, onCancel, dark
                   <Text style={note}>{preparing}</Text>
                 </View>
               )}
-
-              <Text style={[note, { fontSize: 13, textAlign: "center" }]}>{tr("5 checks an hour, 20 a day")}</Text>
             </>
           )}
 
@@ -591,12 +623,11 @@ export default function AICheckModal({ visible, task, onVerified, onCancel, dark
             <View style={{ flex: 1, justifyContent: "space-between" }}>
               <View style={{ alignItems: "center", paddingTop: 44 }}>
                 <View style={{ alignItems: "center", justifyContent: "center", marginBottom: 28 }}>
-                  <View style={{ position: "absolute" }}><Burst fire={passed ? 1 : 0} radius={210} /></View>
-                  <Reanimated.View entering={ZoomIn.springify().damping(9).stiffness(190)} style={{
-                    width: 148, height: 148, borderRadius: 74, alignItems: "center", justifyContent: "center",
+                  <Reanimated.View entering={settle()} style={{
+                    width: 120, height: 120, borderRadius: 60, alignItems: "center", justifyContent: "center",
                     backgroundColor: passed ? earn.green : theme.danger.bg,
                   }}>
-                    {passed ? <CheckIcon size={76} color={onPrimary} strokeWidth={2.6} /> : <CloseIcon size={60} color={theme.danger.fg} strokeWidth={2.6} />}
+                    {passed ? <CheckIcon size={60} color={onPrimary} strokeWidth={2.6} /> : <CloseIcon size={48} color={theme.danger.fg} strokeWidth={2.6} />}
                   </Reanimated.View>
                 </View>
                 {!passed && <Text style={{ fontFamily: FF.display, fontSize: 28, letterSpacing: -0.8, color: ink.deep, marginBottom: 10 }}>{tr("Not verified")}</Text>}
@@ -633,6 +664,15 @@ export default function AICheckModal({ visible, task, onVerified, onCancel, dark
           </View>
         )}
       </KeyboardAvoidingView>
+      {/* What to pick matters: a still can't count reps, and a rejection for
+          that feels unfair. Said once. */}
+      {!result && !locked && !question && !photo && !video && !loading && (
+        <Tip tip={tip} dark={dark} title={tr("Choose your proof")} rows={[
+          { Icon: CameraIcon, title: tr("Take a photo"), text: tr("Shows something finished, like homework or a clean room.") },
+          { Icon: VideoIcon, title: tr("Record a video"), text: tr("Shows a count, like reps, laps or pages.") },
+          { Icon: ChatIcon, title: tr("A few words"), text: tr("For when there's nothing to film.") },
+        ]} />
+      )}
       </View>
     </Modal>
   );

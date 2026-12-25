@@ -1,33 +1,35 @@
 /**
  * TutorialOverlay.jsx
- * Scenes you swipe through, each one filling the fuel bar, then the launch pad
- * (LaunchScene.jsx), which hands over to the app. Two sets of scenes:
+ * Scenes you swipe through, each one filling the bar, then the door
+ * (DoorScene.jsx), which opens onto the app. Two sets of scenes:
  *   kind="first"   a new account: how Drift works
  *   kind="update"  an existing one: what's new (whatsNew.js decides who and when)
  */
 import React, { useEffect, useRef, useState } from "react";
 import { StatusBar, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import Animated, {
-  Easing, Extrapolation, FadeOut, ZoomIn, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useReducedMotion, useSharedValue,
-  withDelay, withRepeat, withSequence, withSpring, withTiming,
+  Easing, Extrapolation, FadeOut, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useDerivedValue, useReducedMotion,
+  useSharedValue, cancelAnimation, runOnJS,
+  withDelay, withRepeat, withSpring, withTiming,
 } from "react-native-reanimated";
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from "react-native-svg";
+import { useArrived } from "./Opening";
 import { FF, FIRE } from "./theme";
 import { BoltIcon, CameraIcon, ChatIcon, CheckIcon, LockIcon, SpeakerIcon, UsersIcon, VideoIcon } from "./Icons";
 import { impact, notify } from "./haptics";
-import { Burst, Press, RollingTime, SPRING, useClock } from "./Motion";
+import { Burst, FastClock, Press, RollingTime, SPRING, settle, useClock } from "./Motion";
 import { Stars, Sun } from "./Sky";
-import FlightRing from "./FlightRing";
-import LaunchScene from "./LaunchScene";
-import Rocket, { Flame } from "./RocketArt";
+import DoorScene from "./DoorScene";
+import { Door } from "./Land";
+import SunRing from "./SunRing";
 import { tr } from "./i18n";
 
 const CL = Extrapolation.CLAMP;
 const LOOP = [
-  { sky: ["#14184A", "#51408F", "#C25A74"], stars: true, get title() { return tr("Your apps start locked"); }, get body() { return tr("Every morning, the apps that steal your time are closed."); } },
+  { sky: ["#0A1B40", "#0F4A5E", "#1F8A70"], stars: true, get title() { return tr("Your apps start locked"); }, get body() { return tr("Every morning, the apps that steal your time are closed."); } },
   { sky: ["#0F45D8", "#2563F5", "#3B78FF"], get title() { return tr("Plan your day"); }, get body() { return tr("Add two tasks and you get 30 minutes."); } },
-  { sky: ["#070B2A", "#101A52", "#1E2C7A"], stars: true, get title() { return tr("Do the work"); }, get body() { return tr("Start a task and your apps lock again. Put your phone down, or take it with you."); } },
-  { sky: ["#36297F", "#8A3A78", "#B8405E"], get title() { return tr("Prove it, earn time"); }, get body() { return tr("Show what you did, then take 15 or 30 minutes of screen time."); } },
+  { sky: ["#070B2A", "#101A52", "#1E2C7A"], stars: true, get title() { return tr("Do the work"); }, get body() { return tr("Start a task and your apps lock again. Record yourself, or send a photo when you can't."); } },
+  { sky: ["#0A3A46", "#11705E", "#2FA878"], get title() { return tr("Prove it, earn time"); }, get body() { return tr("Show what you did, then take 15 or 30 minutes of screen time."); } },
 ];
 
 /** Runs `steps` ([ms, fn]) each time the page becomes active. */
@@ -42,7 +44,7 @@ function useScript(active, steps, reset) {
 // ── 1. Apps lock ─────────────────────────────────────────────
 const APPS = [
   [VideoIcon, "#FF3B5C"], [CameraIcon, "#C63BE0"], [ChatIcon, "#1FB866"],
-  [UsersIcon, "#1B74F5"], [SpeakerIcon, "#FF8A1F"], [BoltIcon, "#12A5C8"],
+  [UsersIcon, "#1B74F5"], [SpeakerIcon, "#F2B111"], [BoltIcon, "#12A5C8"],
 ];
 
 function AppTile({ i, t, shut }) {
@@ -72,12 +74,11 @@ function LockScene({ active }) {
     [750, () => { drop.value = withTiming(1, { duration: 260, easing: Easing.in(Easing.cubic) }); }],
     [1010, () => {
       impact("Heavy");
-      drop.value = withSequence(withTiming(1.18, { duration: 70 }), withSpring(1, { damping: 9, stiffness: 260 }));
-      shut.value = withSpring(1, { damping: 12, stiffness: 160 });
+      shut.value = withTiming(1, { duration: 320, easing: Easing.out(Easing.cubic) });
       ring.value = withTiming(1, { duration: 700, easing: Easing.out(Easing.cubic) });
     }],
   ], () => { shut.value = withTiming(0); drop.value = 0; ring.value = 0; });
-  const lock = useAnimatedStyle(() => ({ opacity: Math.min(1, drop.value * 2), transform: [{ scale: interpolate(drop.value, [0, 1, 1.18], [3.4, 1, 0.84]) }] }));
+  const lock = useAnimatedStyle(() => ({ opacity: Math.min(1, drop.value * 2), transform: [{ scale: 1.35 - drop.value * 0.35 }] }));
   const wave = useAnimatedStyle(() => ({ opacity: ring.value > 0 ? (1 - ring.value) * 0.8 : 0, transform: [{ scale: 1 + ring.value * 2.4 }] }));
   return (
     <View style={s.stage}>
@@ -93,7 +94,7 @@ function PlanTask({ title, minutes, color, from, delay, active, tilt }) {
   const p = useSharedValue(0), tick = useSharedValue(0);
   useEffect(() => {
     p.value = active ? withDelay(delay, withSpring(1, SPRING)) : withTiming(0, { duration: 200 });
-    tick.value = active ? withDelay(delay + 420, withSpring(1, { damping: 8, stiffness: 240 })) : 0;
+    tick.value = active ? withDelay(delay + 420, withTiming(1, { duration: 200 })) : 0;
   }, [active, delay, p, tick]);
   const a = useAnimatedStyle(() => ({ opacity: Math.min(1, p.value * 2), transform: [{ translateX: from * (1 - p.value) }, { rotate: `${tilt * p.value}deg` }] }));
   const k = useAnimatedStyle(() => ({ transform: [{ scale: tick.value }] }));
@@ -114,7 +115,7 @@ function PlanScene({ active }) {
   const sun = useSharedValue(0);
   useScript(active, [
     [250, () => impact("Light")], [650, () => impact("Light")],
-    [1250, () => { setSec(1800); sun.value = withSpring(1, { damping: 12, stiffness: 50 }); impact("Medium"); }],
+    [1250, () => { setSec(1800); sun.value = withTiming(1, { duration: 700, easing: Easing.out(Easing.cubic) }); impact("Medium"); }],
   ], () => { setSec(0); sun.value = 0; });
   const rise = useAnimatedStyle(() => ({ opacity: Math.min(1, sun.value * 3), transform: [{ translateY: 210 * (1 - sun.value) }, { scale: 0.7 + sun.value * 0.3 }] }));
   const num = useAnimatedStyle(() => ({ opacity: Math.min(1, sun.value * 2), transform: [{ translateY: 40 * (1 - sun.value) }] }));
@@ -123,7 +124,7 @@ function PlanScene({ active }) {
       <Animated.View style={[{ position: "absolute", top: -34 }, rise]}><Sun size={170} /></Animated.View>
       <Animated.View style={[{ position: "absolute", top: 116 }, num]}><RollingTime seconds={sec} size={50} color="#0E1B3D" tight /></Animated.View>
       <View style={{ position: "absolute", bottom: 6, left: 30, right: 30, gap: 12 }}>
-        <PlanTask active={active} title={tr("Finish my essay")} minutes={45} color={FIRE.main} from={-380} delay={200} tilt={-2} />
+        <PlanTask active={active} title={tr("Finish my essay")} minutes={45} color={FIRE.hot} from={-380} delay={200} tilt={-2} />
         <PlanTask active={active} title={tr("Go for a run")} minutes={30} color="#12A86B" from={380} delay={600} tilt={1.5} />
       </View>
     </View>
@@ -134,27 +135,21 @@ function PlanScene({ active }) {
 function WorkScene({ active }) {
   const t = useClock(active);
   const p = useSharedValue(0);
-  const [sec, setSec] = useState(1500);
+  // The ring and the clock read the same value, on the UI thread.
+  const left = useDerivedValue(() => 1500 * (1 - p.value));
+  const speed = useDerivedValue(() => { const e = p.value / 0.82; return Math.sqrt(Math.max(0, 2 * Math.min(e, 1 - e))); });
   useEffect(() => {
-    if (!active) { p.value = 0; setSec(1500); return; }
-    p.value = withDelay(350, withTiming(0.82, { duration: 4200, easing: Easing.inOut(Easing.cubic) }));
-    const t0 = Date.now();
-    const id = setInterval(() => {
-      const k = Math.min(1, Math.max(0, (Date.now() - t0 - 350) / 4200));
-      const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
-      setSec(Math.round((1500 * (1 - e * 0.82)) / 60) * 60);
-      if (k >= 1) clearInterval(id);
-    }, 160);
-    return () => clearInterval(id);
+    if (!active) { cancelAnimation(p); p.value = 0; return; }
+    p.value = withDelay(250, withTiming(0.82, { duration: 5200, easing: Easing.inOut(Easing.quad) }));
   }, [active, p]);
   return (
     <View style={s.stage}>
-      <FlightRing size={258} progress={p} t={t} rocket={42} stroke={12}>
+      <SunRing size={250} progress={p} t={t} sun={38} stroke={12}>
         <View style={{ alignItems: "center", gap: 10 }}>
           <LockIcon size={26} color="#8FB4FF" strokeWidth={2.2} />
-          <RollingTime seconds={sec} size={44} color="#FFFFFF" />
+          <FastClock left={left} speed={speed} size={44} color="#FFFFFF" />
         </View>
-      </FlightRing>
+      </SunRing>
     </View>
   );
 }
@@ -171,7 +166,7 @@ function ProofScene({ active }) {
   const reduce = useReducedMotion();
   useScript(active, [
     [100, () => {
-      focus.value = withSpring(1, { damping: 10, stiffness: 120 });
+      focus.value = withTiming(1, { duration: 380, easing: Easing.out(Easing.cubic) });
       scan.value = reduce ? 0 : withRepeat(withTiming(1, { duration: 780, easing: Easing.inOut(Easing.quad) }), 2, true);
     }],
     [1750, () => { setOk(true); setFire((n) => n + 1); notify(true); }],
@@ -195,12 +190,12 @@ function ProofScene({ active }) {
       <View style={{ position: "absolute" }}><Burst fire={fire} radius={210} /></View>
       {ok && (
         <>
-          <Animated.View entering={ZoomIn.springify().damping(9).stiffness(230)} exiting={FadeOut} style={s.stamp}>
+          <Animated.View entering={settle()} exiting={FadeOut} style={s.stamp}>
             <CheckIcon size={52} color="#FFFFFF" strokeWidth={3} />
           </Animated.View>
           <View style={{ position: "absolute", bottom: -8, flexDirection: "row", gap: 12 }}>
             {[15, 30].map((m, i) => (
-              <Animated.View key={m} entering={ZoomIn.delay(260 + i * 140).springify().damping(9)} exiting={FadeOut} style={[s.chip, i === 1 && { backgroundColor: FIRE.hot }]}>
+              <Animated.View key={m} entering={settle(i + 3)} exiting={FadeOut} style={[s.chip, i === 1 && { backgroundColor: FIRE.hot }]}>
                 <Text style={s.chipText}>+{m}</Text>
               </Animated.View>
             ))}
@@ -213,21 +208,16 @@ function ProofScene({ active }) {
 
 // ── What's new: arrival ──────────────────────────────────────
 function NewScene({ active }) {
-  const t = useClock(active);
-  const y = useSharedValue(1), power = useSharedValue(0);
+  const open = useSharedValue(0);
   const [fire, setFire] = useState(0);
   useScript(active, [
-    [200, () => { power.value = withTiming(0.8, { duration: 300 }); y.value = withSpring(0, { damping: 13, stiffness: 42 }); impact("Medium"); }],
-    [1150, () => { setFire((n) => n + 1); notify(true); }],
-  ], () => { y.value = 1; power.value = 0; });
-  const a = useAnimatedStyle(() => ({ transform: [{ translateY: y.value * 620 + Math.sin(t.value * 1.6) * 9 }, { rotate: `${8 + Math.sin(t.value * 1.1) * 2}deg` }] }));
+    [450, () => { open.value = withTiming(1, { duration: 1000, easing: Easing.inOut(Easing.cubic) }); impact("Light"); }],
+    [1100, () => { setFire((n) => n + 1); notify(true); }],
+  ], () => { open.value = 0; });
   return (
     <View style={s.stage}>
       <View style={{ position: "absolute" }}><Burst fire={fire} radius={230} count={34} /></View>
-      <Animated.View style={[{ alignItems: "center" }, a]}>
-        <Rocket width={138} />
-        <View style={{ position: "absolute", top: 220 }}><Flame width={138} power={power} t={t} /></View>
-      </Animated.View>
+      <Door width={180} open={open} />
     </View>
   );
 }
@@ -240,7 +230,6 @@ function FreeScene({ active }) {
     [450, () => { strike.value = withTiming(1, { duration: 320, easing: Easing.out(Easing.cubic) }); impact("Light"); }],
     [1050, () => { stamp.value = withTiming(1, { duration: 240, easing: Easing.in(Easing.cubic) }); }],
     [1290, () => {
-      stamp.value = withSequence(withTiming(1.12, { duration: 70 }), withSpring(1, { damping: 9, stiffness: 260 }));
       ring.value = withTiming(1, { duration: 700, easing: Easing.out(Easing.cubic) });
       setFire((n) => n + 1); impact("Heavy"); notify(true);
     }],
@@ -248,7 +237,7 @@ function FreeScene({ active }) {
   const fade = useAnimatedStyle(() => ({ opacity: 1 - strike.value * 0.45 }));
   const line = useAnimatedStyle(() => ({ transform: [{ rotate: "-9deg" }, { scaleX: strike.value }] }));
   const price = useAnimatedStyle(() => ({ transform: [{ scale: 1 - Math.min(1, stamp.value) * 0.12 }] }));
-  const free = useAnimatedStyle(() => ({ opacity: Math.min(1, stamp.value * 2), transform: [{ rotate: "-7deg" }, { scale: interpolate(stamp.value, [0, 1, 1.12], [2.8, 1, 0.88]) }] }));
+  const free = useAnimatedStyle(() => ({ opacity: Math.min(1, stamp.value * 2), transform: [{ rotate: "-7deg" }, { scale: 1.35 - stamp.value * 0.35 }] }));
   const wave = useAnimatedStyle(() => ({ opacity: ring.value > 0 ? (1 - ring.value) * 0.8 : 0, transform: [{ scale: 0.6 + ring.value * 1.5 }] }));
   return (
     <View style={s.stage}>
@@ -269,7 +258,7 @@ function FreeScene({ active }) {
 function TabsScene({ active }) {
   const p = useSharedValue(0);
   useScript(active, [
-    [700, () => { p.value = withSpring(1, { damping: 14, stiffness: 90 }); impact("Medium"); }],
+    [700, () => { p.value = withTiming(1, { duration: 480, easing: Easing.out(Easing.cubic) }); impact("Medium"); }],
   ], () => { p.value = 0; });
   const left = useAnimatedStyle(() => ({ transform: [{ translateX: -82 * p.value }, { rotate: `${-6 * p.value}deg` }] }));
   const right = useAnimatedStyle(() => ({ transform: [{ translateX: 82 * p.value }, { rotate: `${6 * p.value}deg` }] }));
@@ -278,7 +267,7 @@ function TabsScene({ active }) {
       {[0, 1, 2, 3].map((i) => <Leftover key={i} i={i} p={p} />)}
       <Animated.View style={[s.phone, { backgroundColor: "#FFFFFF" }, right]}>
         <View style={{ flexDirection: "row", gap: 8, marginBottom: 14 }}>
-          {["#2450F0", "#0E9F6E", FIRE.main].map((c) => <View key={c} style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: c }} />)}
+          {["#2450F0", FIRE.hot, FIRE.main].map((c) => <View key={c} style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: c }} />)}
         </View>
         {[1, 0.8, 0.9].map((w, i) => <View key={i} style={{ height: 24, width: `${w * 100}%`, borderRadius: 9, marginBottom: 9, backgroundColor: "#DCE6FA" }} />)}
         <Text style={s.phoneTab} numberOfLines={1} adjustsFontSizeToFit>{tr("Profile")}</Text>
@@ -304,7 +293,7 @@ function Leftover({ i, p }) {
 const FIRST = LOOP.map((p, i) => ({ ...p, get title() { return LOOP[i].title; }, get body() { return LOOP[i].body; }, Scene: [LockScene, PlanScene, WorkScene, ProofScene][i] }));
 const NEWS = [
   { Scene: NewScene, sky: ["#0B1250", "#2450F0", "#6F9BFF"], stars: true, get title() { return tr("Drift is brand new"); }, get body() { return tr("New look, new rules, and a lot less to figure out."); } },
-  { Scene: FreeScene, sky: ["#7A1F4E", "#D9482B", "#FF8A3D"], get title() { return tr("And it's free"); }, get body() { return tr("No limits and nothing to pay through January 30."); } },
+  { Scene: FreeScene, sky: ["#0A5A45", "#17936A", "#4CCB8C"], get title() { return tr("And it's free"); }, get body() { return tr("No limits and nothing to pay through January 30."); } },
 ];
 const TWO_TABS = { Scene: TabsScene, sky: ["#0B4F6C", "#1380A8", "#3FB6D3"], get title() { return tr("Two tabs, that's it"); }, get body() { return tr("Today is for your tasks. Profile has your friends, blocked apps and settings."); } };
 // "Apps start locked" is the biggest change for someone who knew the old app.
@@ -351,56 +340,67 @@ function Page({ page: { Scene, title, body }, active, i, x, W, H }) {
   );
 }
 
-function FuelCell({ i, x, W }) {
+function StepCell({ i, x, W }) {
   const a = useAnimatedStyle(() => ({ transform: [{ scaleX: interpolate(x.value / W, [i - 1, i], [0, 1], CL) }] }));
   return (
     <View style={s.cell}><Animated.View style={[s.cellFill, a]} /></View>
   );
 }
 
-export default function TutorialOverlay({ kind = "first", onCovered, onDone }) {
+export default function TutorialOverlay({ kind = "first", arrive, dark, onCovered, onDone }) {
   const pages = PAGE_SETS[kind];
+  const opened = useArrived();
   const LAST = pages.length;
   const { width: W, height: H } = useWindowDimensions();
   const x = useSharedValue(0);
   const scroller = useRef(null);
   const [page, setPage] = useState(0);
   const [held, setHeld] = useState(false);
-  const [lifted, setLifted] = useState(false);
+  const [clear, setClear] = useState(false);
   const fade = useSharedValue(0);
-  useEffect(() => { fade.value = withTiming(1, { duration: 380 }); }, [fade]);
+  // Once the tour hides the app, the app takes its place behind the door.
+  const covered = useRef(onCovered);
+  useEffect(() => {
+    const ready = () => covered.current?.();
+    fade.value = withTiming(1, { duration: 380 }, (ok) => { if (ok) { arrive.value = 0; runOnJS(ready)(); } });
+    return () => { arrive.value = 1; };
+  }, [fade, arrive]);
 
   const onScroll = useAnimatedScrollHandler((e) => { x.value = e.contentOffset.x; });
   const goTo = (i) => { scroller.current?.scrollTo({ x: i * W, animated: true }); setPage(i); };
 
   const root = useAnimatedStyle(() => ({ opacity: fade.value }));
   const pad = useAnimatedStyle(() => ({ transform: [{ translateY: interpolate(x.value / W, [LAST - 1, LAST], [H, 0], CL) }] }));
+  // The skies leave with the last page, so the doorway looks onto the app.
+  const skies = useAnimatedStyle(() => ({ transform: [{ translateY: interpolate(x.value / W, [LAST - 1, LAST], [0, -H], CL) }] }));
   const nav = useAnimatedStyle(() => ({ transform: [{ translateY: interpolate(x.value / W, [LAST - 1, LAST - 0.4], [0, 190], CL) }] }));
   const top = useAnimatedStyle(() => ({ opacity: interpolate(x.value / W, [LAST - 1, LAST - 0.4], [1, 0], CL) }));
 
   return (
     <Animated.View style={[StyleSheet.absoluteFill, { zIndex: 500 }, root]} accessibilityViewIsModal>
-      {!lifted && <StatusBar barStyle="light-content" />}
-      {!lifted && (
+      {!clear && <StatusBar barStyle="light-content" />}
+      {!clear && (
         <>
-          {pages.map((p, i) => <PageSky key={i} page={p} i={i} x={x} W={W} H={H} />)}
+          <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, skies]}>
+            {pages.map((p, i) => <PageSky key={i} page={p} i={i} x={x} W={W} H={H} />)}
+          </Animated.View>
           <Animated.ScrollView
             ref={scroller} horizontal pagingEnabled bounces={false} showsHorizontalScrollIndicator={false}
             scrollEnabled={page < LAST && !held} scrollEventThrottle={16} onScroll={onScroll}
             onMomentumScrollEnd={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / W))}
           >
-            {pages.map((p, i) => <Page key={i} page={p} active={page === i} i={i} x={x} W={W} H={H} />)}
+            {pages.map((p, i) => <Page key={i} page={p} active={opened && page === i} i={i} x={x} W={W} H={H} />)}
             <View style={{ width: W }} />
           </Animated.ScrollView>
         </>
       )}
       <Animated.View pointerEvents={page === LAST ? "auto" : "none"} style={[StyleSheet.absoluteFill, pad]}>
-        <LaunchScene active={page === LAST} onHolding={setHeld} onLift={() => setLifted(true)} onCovered={onCovered} onDone={onDone} />
+        <DoorScene active={page === LAST} arrive={arrive} dark={dark} onHolding={setHeld} onClear={() => setClear(true)} onDone={onDone} />
       </Animated.View>
-      {!lifted && (
+      {!clear && (
         <>
           <Animated.View pointerEvents={page < LAST ? "box-none" : "none"} style={[s.top, top]}>
-            <View style={s.fuel}>{pages.map((_, i) => <FuelCell key={i} i={i} x={x} W={W} />)}</View>
+            <View style={s.steps}>{pages.map((_, i) => <StepCell key={i} i={i} x={x} W={W} />)}</View>
             <Press onPress={() => goTo(LAST)} hitSlop={14}><Text style={s.skip}>{tr("Skip")}</Text></Press>
           </Animated.View>
           <Animated.View pointerEvents={page < LAST ? "auto" : "none"} style={[s.nav, nav]}>
@@ -417,7 +417,7 @@ const s = StyleSheet.create({
   title: { fontFamily: FF.display, fontSize: 40, lineHeight: 45, letterSpacing: -1, paddingRight: 6, color: "#FFFFFF" },
   body: { fontFamily: FF.body, fontSize: 18, lineHeight: 26, color: "rgba(255,255,255,0.86)", marginTop: 12 },
   top: { position: "absolute", top: 66, left: 28, right: 28, flexDirection: "row", alignItems: "center", gap: 18 },
-  fuel: { flex: 1, flexDirection: "row", gap: 5 },
+  steps: { flex: 1, flexDirection: "row", gap: 5 },
   cell: { flex: 1, height: 7, borderRadius: 4, backgroundColor: "rgba(255,255,255,0.24)", overflow: "hidden" },
   cellFill: { flex: 1, borderRadius: 4, backgroundColor: FIRE.hot, transformOrigin: "left" },
   skip: { fontFamily: FF.bodyMed, fontSize: 15, color: "#FFFFFF" },

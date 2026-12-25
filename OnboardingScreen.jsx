@@ -5,7 +5,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import {
   View, Text, TouchableOpacity, StyleSheet, Dimensions,
-  ScrollView, Animated, StatusBar, TextInput, KeyboardAvoidingView,
+  FlatList, ScrollView, StatusBar, TextInput, KeyboardAvoidingView,
   Platform, ActivityIndicator, Alert, Linking, Keyboard, PanResponder, Modal,
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -16,8 +16,13 @@ import { joinFamily, normalizeFamilyCode } from "./family";
 import { cached, rateLimited } from "./apiGuards";
 import { WaveIcon, CheckIcon, LockIcon, ClipboardIcon, SparkleIcon, UsersIcon } from "./Icons";
 import Svg, { Circle as SvgCircle, Path as SvgPath } from "react-native-svg";
+import Reanimated, {
+  Easing, SlideInDown, interpolate, useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming,
+} from "react-native-reanimated";
 import WelcomeSky from "./WelcomeSky";
-import { Press } from "./Motion";
+import { Press, rise } from "./Motion";
+import { useArrived, useOpened } from "./Opening";
+import { Sun } from "./Sky";
 import { FF } from "./theme";
 
 import { tr, getLanguage } from "./i18n";
@@ -35,7 +40,7 @@ const TOP_PAD = Platform.OS === "ios" ? 56 : 34;
 const BACK_ROW = 34;
 const HAIRLINE = "rgba(14,27,61,0.06)";
 const SAGE_LO = "#E0E9FF";
-const CLAY = "#FF6A2B";
+const CLAY = "#2EC27E";
 
 // ─── Dev tools ──────────────────────────────────────────────────────────────
 // TEMPORARY. Jump straight into either onboarding flow without wiping the app
@@ -100,21 +105,56 @@ const STEPS = [
   },
 ];
 
+// ─── Movement ────────────────────────────────────────────────────────────────
+// Every step arrives the same way: its pieces rise into place one after another.
+const IN_OUT = Easing.bezier(0.6, 0, 0.2, 1);
+const LEAVE_MS = 190;
+function In({ i = 0, style, children }) {
+  return <Reanimated.View entering={rise(i * 1.6)} style={style}>{children}</Reanimated.View>;
+}
+
+/** Fades and slides its content out when `leaving` is set (1 forward, -1 back). One per
+ *  step, keyed: a shared one would show the old step again for a frame at the swap. */
+function Leaves({ leaving, x = -26, y = 0, ms = LEAVE_MS, style, children, ...rest }) {
+  const p = useSharedValue(0);
+  useEffect(() => { p.value = withTiming(leaving, { duration: ms, easing: Easing.in(Easing.quad) }); }, [leaving, ms, p]);
+  const a = useAnimatedStyle(() => ({
+    opacity: 1 - Math.abs(p.value),
+    transform: [{ translateX: p.value * x }, { translateY: p.value * y }],
+  }));
+  return <Reanimated.View style={[style, a]} {...rest}>{children}</Reanimated.View>;
+}
+
+/** Where you are in sign-up: a small sun travelling along a path. */
+const TRACK = 132;
+function SunPath({ at }) {
+  const p = useSharedValue(at);
+  useEffect(() => { p.value = withTiming(at, { duration: 700, easing: IN_OUT }); }, [at, p]);
+  const fill = useAnimatedStyle(() => ({ transform: [{ translateX: TRACK * (p.value - 1) }] }));
+  const sun = useAnimatedStyle(() => ({ transform: [{ translateX: TRACK * p.value - 21 }] }));
+  return (
+    <View style={styles.track}>
+      <View style={styles.trackClip}><Reanimated.View style={[styles.trackFill, fill]} /></View>
+      <Reanimated.View style={[styles.trackSun, sun]}><Sun size={20} /></Reanimated.View>
+    </View>
+  );
+}
+
 // ─── Welcome Screen ──────────────────────────────────────────────────────────
 
 function WelcomeSlide({ onNext, onDevPre, onDevPost }) {
   return (
     <View style={styles.slide}>
-      <Text style={styles.welcomeLogo}>{tr("DRIFT")}</Text>
+      <In><Text style={styles.welcomeLogo}>{tr("DRIFT")}</Text></In>
       <View style={{ flex: 1 }} />
-      <Text style={styles.welcomeHeadline}>{tr("Welcome to\nDrift")}</Text>
-      <Text style={styles.welcomeSub}>
+      <In i={1}><Text style={styles.welcomeHeadline}>{tr("Welcome to\nDrift")}</Text></In>
+      <In i={2}><Text style={styles.welcomeSub}>
         {tr("Earn your screen time by getting real things done. Your phone unlocks when you do.")}
-      </Text>
-      <Press onPress={onNext} haptic="Medium" style={styles.welcomeBtn}>
+      </Text></In>
+      <In i={3}><Press onPress={onNext} haptic="Medium" style={styles.welcomeBtn}>
         <Text style={styles.welcomeBtnText}>{tr("Get Started")}</Text>
-      </Press>
-      <Text style={[styles.legal, { color: "rgba(255,255,255,0.82)" }]}>{tr("Takes 60 seconds")}</Text>
+      </Press></In>
+      <In i={4}><Text style={[styles.legal, { color: "rgba(255,255,255,0.82)" }]}>{tr("Takes 60 seconds")}</Text></In>
 
       {SHOW_DEV_TOOLS && (
         <View style={styles.devRow}>
@@ -152,94 +192,64 @@ const HOW_SLIDES = [
   },
 ];
 
-function HowItWorksSlide({ slideData, stepNum, onNext }) {
-  const scaleAnim = useRef(new Animated.Value(0.9)).current;
-  const opAnim = useRef(new Animated.Value(0)).current;
+const ACircle = Reanimated.createAnimatedComponent(SvgCircle);
+const RING = 150, RING_R = 66, RING_C = 2 * Math.PI * RING_R;
 
-  React.useEffect(() => {
-    scaleAnim.setValue(0.9);
-    opAnim.setValue(0);
-    Animated.parallel([
-      Animated.spring(scaleAnim, { toValue: 1, useNativeDriver: true, tension: 80, friction: 10 }),
-      Animated.timing(opAnim, { toValue: 1, duration: 300, useNativeDriver: true }),
-    ]).start();
-  }, [slideData.id]);
+/** One dial for all three steps: it fills by a third each time. */
+function HowDial({ stepNum }) {
+  const p = useSharedValue(0);
+  useEffect(() => { p.value = withDelay(120, withTiming((stepNum + 1) / HOW_SLIDES.length, { duration: 900, easing: IN_OUT })); }, [stepNum, p]);
+  const arc = useAnimatedProps(() => ({ strokeDashoffset: RING_C * (1 - p.value) }));
+  const sun = useAnimatedStyle(() => {
+    const a = p.value * 2 * Math.PI - Math.PI / 2;
+    return { transform: [{ translateX: Math.cos(a) * RING_R }, { translateY: Math.sin(a) * RING_R }] };
+  });
+  return (
+    <>
+      <Svg width={RING} height={RING} style={StyleSheet.absoluteFill}>
+        <SvgCircle cx={RING / 2} cy={RING / 2} r={RING_R} stroke={SAGE_LO} strokeWidth={9} fill={CARD_BG} />
+        <ACircle cx={RING / 2} cy={RING / 2} r={RING_R} stroke={CLAY} strokeWidth={9} fill="none" strokeLinecap="round"
+          strokeDasharray={[RING_C, RING_C]} animatedProps={arc} transform={`rotate(-90 ${RING / 2} ${RING / 2})`} />
+      </Svg>
+      <Reanimated.View style={[{ position: "absolute", left: RING / 2 - 25.2, top: RING / 2 - 25.2 }, sun]}><Sun size={24} /></Reanimated.View>
+    </>
+  );
+}
+
+// Stays mounted across the three steps, so the dial carries on while the words change.
+function HowItWorksSlide({ slideData, stepNum, onNext }) {
+  const [shown, setShown] = useState(slideData);
+  const leaving = shown.id === slideData.id ? 0 : 1;
+  useEffect(() => {
+    if (!leaving) return;
+    const id = setTimeout(() => setShown(slideData), LEAVE_MS);
+    return () => clearTimeout(id);
+  }, [slideData, leaving]);
+  const words = { leaving, x: 0, y: -10, ms: LEAVE_MS - 30 };
+  const n = HOW_SLIDES.indexOf(shown);
 
   return (
     <View style={styles.slide}>
-      <View style={{ flex: 1, justifyContent: "center", paddingBottom: 40 }}>
-        <Animated.View style={{
-          opacity: opAnim,
-          transform: [{ scale: scaleAnim }],
-          alignItems: "center",
-          marginBottom: 32,
-        }}>
-          <View style={styles.howIconRing}>
-            <View style={styles.howIconDisc}>
-              <slideData.Icon size={30} color={ACCENT} strokeWidth={1.8} />
-            </View>
-          </View>
-
-          <Text style={styles.howKicker}>{tr("STEP {{p}} OF {{length}}", { p: stepNum + 1, length: HOW_SLIDES.length })}</Text>
-
-          <Text style={{
-            fontFamily: FF.display,
-            fontSize: 30,
-            color: TEXT,
-            textAlign: "center",
-            lineHeight: 37,
-            letterSpacing: -0.3,
-            marginBottom: 14,
-          }}>
-            {slideData.headline}
-          </Text>
-
-          <Text style={{
-            fontFamily: FF.body,
-            fontSize: 16,
-            color: MUTED,
-            textAlign: "center",
-            lineHeight: 24,
-            marginBottom: 22,
-            paddingHorizontal: 12,
-          }}>
-            {slideData.body}
-          </Text>
-
-          <View style={styles.howDetail}>
-            <Text style={{
-              fontFamily: FF.bodyMed,
-              fontSize: 14,
-              color: "#1B3BC0",
-              textAlign: "center",
-              lineHeight: 20,
-            }}>
-              {slideData.detail}
-            </Text>
-          </View>
-        </Animated.View>
-
-        <View style={{
-          flexDirection: "row",
-          justifyContent: "center",
-          gap: 7,
-          marginBottom: 8,
-        }}>
-          {HOW_SLIDES.map((s, i) => (
-            <View key={s.id} style={{
-              width: i === stepNum ? 22 : 7,
-              height: 7, borderRadius: 4,
-              backgroundColor: i === stepNum ? ACCENT : "#DCE6FA",
-            }} />
-          ))}
-        </View>
+      <View style={{ flex: 1, justifyContent: "center", alignItems: "center", paddingBottom: 40 }}>
+        <In style={styles.howDial}>
+          <HowDial stepNum={stepNum} />
+          <Leaves key={shown.id} {...words}><In><shown.Icon size={44} color={ACCENT} strokeWidth={1.8} /></In></Leaves>
+        </In>
+        <Leaves key={shown.id} {...words} style={{ alignItems: "center" }}>
+          <In i={1}><Text style={styles.howKicker}>{tr("STEP {{p}} OF {{length}}", { p: n + 1, length: HOW_SLIDES.length })}</Text></In>
+          <In i={2}><Text style={styles.howHeadline}>{shown.headline}</Text></In>
+          <In i={3}><Text style={styles.howBody}>{shown.body}</Text></In>
+          <In i={4} style={styles.howDetail}><Text style={styles.howDetailText}>{shown.detail}</Text></In>
+        </Leaves>
       </View>
 
-      <TouchableOpacity style={styles.ctaBtn} onPress={onNext}>
-        <Text style={styles.ctaBtnText}>
-          {stepNum === HOW_SLIDES.length - 1 ? tr("Let's set you up") : tr("Next")}
-        </Text>
-      </TouchableOpacity>
+      <In i={4}>
+        <Press haptic="Light" style={styles.ctaBtn} onPress={onNext}>
+          <Text style={styles.ctaBtnText}>
+            {stepNum === HOW_SLIDES.length - 1 ? tr("Let's set you up") : tr("Next")}
+          </Text>
+        </Press>
+      </In>
     </View>
   );
 }
@@ -250,25 +260,24 @@ function QuestionSlide({ step, answers, onToggle, onNext, canContinue, onSkip })
   return (
     <View style={styles.slide}>
       <View style={{ flex: 1 }}>
-        <View style={styles.stepBadge}>
+        <In><View style={styles.stepBadge}>
           {(() => {
             const Icon = STEP_ICONS[step.id];
             return Icon ? <Icon size={24} color={ACCENT} /> : null;
           })()}
-        </View>
-        <Text style={styles.question}>{step.question}</Text>
-        <Text style={styles.questionSub}>{step.subtitle}</Text>
+        </View></In>
+        <In i={1}><Text style={styles.question}>{step.question}</Text></In>
+        <In i={2}><Text style={styles.questionSub}>{step.subtitle}</Text></In>
 
         <ScrollView
           style={styles.optionsScroll}
           contentContainerStyle={{ paddingHorizontal: 22 }}
           showsVerticalScrollIndicator={false}
         >
-          {step.options.map((opt) => {
+          {step.options.map((opt, i) => {
             const selected = answers[step.id]?.includes(opt.id);
             return (
-              <TouchableOpacity
-                key={opt.id}
+              <In key={opt.id} i={Math.min(3 + i * 0.6, 6)}><TouchableOpacity
                 style={[styles.optionCard, selected && styles.optionCardSelected]}
                 onPress={() => onToggle(step.id, opt.id, step.type)}
                 activeOpacity={0.75}
@@ -286,12 +295,13 @@ function QuestionSlide({ step, answers, onToggle, onNext, canContinue, onSkip })
                 <View style={[styles.check, selected && styles.checkSelected]}>
                   {selected && <CheckIcon size={14} color="#fff" />}
                 </View>
-              </TouchableOpacity>
+              </TouchableOpacity></In>
             );
           })}
         </ScrollView>
       </View>
 
+      <In i={4}>
       <TouchableOpacity
         style={[styles.ctaBtn, !canContinue && styles.ctaBtnDisabled]}
         onPress={canContinue ? onNext : null}
@@ -299,6 +309,7 @@ function QuestionSlide({ step, answers, onToggle, onNext, canContinue, onSkip })
       >
         <Text style={[styles.ctaBtnText, !canContinue && styles.ctaBtnTextOff]}>{tr("Continue")}</Text>
       </TouchableOpacity>
+      </In>
 
       {onSkip && (
         <TouchableOpacity onPress={onSkip} style={styles.skipBtn} activeOpacity={0.6}>
@@ -805,13 +816,13 @@ function AuthSlide({ onDone, defaultMode = "signup", accountType = "personal", o
       <FormSlide keyboardUp={keyboardUp}>
 
         <View style={styles.verifyContent}>
-          {!keyboardUp && <View style={styles.stepBadge}><WaveIcon size={24} color={ACCENT} /></View>}
-          <Text style={styles.question}>{tr("Enter your code")}</Text>
-          <Text style={styles.questionSub}>
+          {!keyboardUp && <In><View style={styles.stepBadge}><WaveIcon size={24} color={ACCENT} /></View></In>}
+          <In i={1}><Text style={styles.question}>{tr("Enter your code")}</Text></In>
+          <In i={2}><Text style={styles.questionSub}>
             {tr("We emailed an 8-digit code to {{verificationEmail}}. Enter it below — or tap the link in that email on this phone.", { verificationEmail })}
-          </Text>
+          </Text></In>
 
-          <View style={styles.authForm}>
+          <In i={3} style={styles.authForm}>
             <Field
               style={{ textAlign: "center", letterSpacing: 8, fontSize: 24, paddingVertical: 16 }}
               placeholder="00000000"
@@ -833,7 +844,7 @@ function AuthSlide({ onDone, defaultMode = "signup", accountType = "personal", o
                 lands in spam often enough that people stall here waiting for
                 a code that already arrived. Remove once custom SMTP is set up. */}
             <Text style={[styles.legal, { marginTop: 2 }]}>{tr("No email yet? Check Spam!")}</Text>
-          </View>
+          </In>
         </View>
 
         <TouchableOpacity
@@ -878,17 +889,17 @@ function AuthSlide({ onDone, defaultMode = "signup", accountType = "personal", o
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        {!keyboardUp && <View style={styles.stepBadge}><WaveIcon size={24} color={ACCENT} /></View>}
-        <Text style={styles.question}>
+        {!keyboardUp && <In><View style={styles.stepBadge}><WaveIcon size={24} color={ACCENT} /></View></In>}
+        <In key={mode} i={1}><Text style={styles.question}>
           {mode === "signup" ? tr("Create your account") : tr("Welcome back")}
-        </Text>
+        </Text></In>
         {!keyboardUp && (
-          <Text style={styles.questionSub}>
+          <In key={mode + "-sub"} i={2}><Text style={styles.questionSub}>
             {mode === "signup" ? tr("Your progress saves across devices.") : tr("Sign in to pick up where you left off.")}
-          </Text>
+          </Text></In>
         )}
 
-        <View style={styles.authForm}>
+        <In i={3} style={styles.authForm}>
           {mode === "signup" && (
             <Field
               label={tr("Username")}
@@ -911,6 +922,8 @@ function AuthSlide({ onDone, defaultMode = "signup", accountType = "personal", o
             value={email}
             onChangeText={setEmail}
             autoCapitalize="none"
+            autoCorrect={false}
+            spellCheck={false}
             keyboardType="email-address"
             autoComplete="email"
             returnKeyType="next"
@@ -936,11 +949,12 @@ function AuthSlide({ onDone, defaultMode = "signup", accountType = "personal", o
               {tr("Email accounts must be verified before Drift unlocks.")}
             </Text>
           ) : null}
-        </View>
+        </In>
       </ScrollView>
 
       {/* Outside the scroller: always in view, and never pushes the form under the button. */}
       {error ? <Text style={[styles.errorText, { textAlign: "center" }]}>{error}</Text> : null}
+      <In i={4}>
       <TouchableOpacity
         style={[styles.ctaBtn, loading && styles.ctaBtnBusy]}
         onPress={handleSubmit}
@@ -954,6 +968,7 @@ function AuthSlide({ onDone, defaultMode = "signup", accountType = "personal", o
           </Text>
         )}
       </TouchableOpacity>
+      </In>
 
       {/* Auth is EMAIL ONLY. OAuthButtons (Apple + Google) is deliberately not
           rendered — see the note on the component itself for why and for how to
@@ -1056,19 +1071,22 @@ function AgeGateModal({ visible, accountType, onPass, onCancel, onChildInstead }
   }
 
   const col = (items, value, set, label) => (
-    <ScrollView style={ageStyles.col} showsVerticalScrollIndicator={false}>
-      {items.map((it) => (
-        <TouchableOpacity key={it} onPress={() => set(it)} style={[ageStyles.cell, value === it && ageStyles.cellOn]}>
+    <FlatList
+      style={ageStyles.col} showsVerticalScrollIndicator={false}
+      data={items} extraData={value} keyExtractor={String} initialNumToRender={8} windowSize={5}
+      getItemLayout={(_, i) => ({ length: AGE_ROW, offset: AGE_ROW * i, index: i })}
+      renderItem={({ item: it }) => (
+        <TouchableOpacity onPress={() => set(it)} style={[ageStyles.cell, value === it && ageStyles.cellOn]}>
           <Text style={[ageStyles.cellText, value === it && ageStyles.cellTextOn]}>{label(it)}</Text>
         </TouchableOpacity>
-      ))}
-    </ScrollView>
+      )}
+    />
   );
 
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onCancel}>
+    <Modal visible={visible} animationType="fade" transparent onRequestClose={onCancel}>
       <View style={ageStyles.wrap}>
-        <View style={ageStyles.card}>
+        <Reanimated.View entering={SlideInDown.duration(420).easing(Easing.out(Easing.cubic))} style={ageStyles.card}>
           {blocked ? (
             <>
               <Text style={styles.question}>{blocked === "parent" ? tr("Parent accounts are for adults") : tr("Ask a parent to set you up")}</Text>
@@ -1104,18 +1122,19 @@ function AgeGateModal({ visible, accountType, onPass, onCancel, onChildInstead }
               </TouchableOpacity>
             </>
           )}
-        </View>
+        </Reanimated.View>
       </View>
     </Modal>
   );
 }
 
+const AGE_ROW = 44;
 const ageStyles = StyleSheet.create({
   wrap: { flex: 1, backgroundColor: "rgba(10,16,38,0.35)", justifyContent: "flex-end" },
   card: { backgroundColor: "#FFFFFF", borderTopLeftRadius: 26, borderTopRightRadius: 26, padding: 24, paddingBottom: 36, maxHeight: "86%" },
   cols: { flexDirection: "row", gap: 12, height: 260 },
   col: { flex: 1, borderRadius: 16, backgroundColor: "#fff" },
-  cell: { paddingVertical: 12, paddingHorizontal: 14 },
+  cell: { height: AGE_ROW, justifyContent: "center", paddingHorizontal: 14 },
   cellOn: { backgroundColor: "#2450F0", borderRadius: 14 },
   cellText: { fontFamily: FF.body, fontSize: 16, color: "#10204A" },
   cellTextOn: { color: "#FFFFFF", fontFamily: FF.bodyMed },
@@ -1132,15 +1151,14 @@ function AccountTypeSlide({ selected, onSelect, onNext }) {
   return (
     <View style={styles.slide}>
       <View style={{ flex: 1 }}>
-        <View style={styles.stepBadge}><UsersIcon size={24} color={ACCENT} /></View>
-        <Text style={styles.question}>{tr("Who's using{{p}}Drift?", { p: "\n" })}</Text>
-        <Text style={styles.questionSub}>{tr("Pick the one that fits — this can't be changed later.")}</Text>
+        <In><View style={styles.stepBadge}><UsersIcon size={24} color={ACCENT} /></View></In>
+        <In i={1}><Text style={styles.question}>{tr("Who's using{{p}}Drift?", { p: "\n" })}</Text></In>
+        <In i={2}><Text style={styles.questionSub}>{tr("Pick the one that fits — this can't be changed later.")}</Text></In>
         <ScrollView style={styles.optionsScroll} contentContainerStyle={{ paddingHorizontal: 22 }} showsVerticalScrollIndicator={false}>
-          {ACCOUNT_TYPES.map((opt) => {
+          {ACCOUNT_TYPES.map((opt, i) => {
             const sel = selected === opt.id;
             return (
-              <TouchableOpacity
-                key={opt.id}
+              <In key={opt.id} i={3 + i}><TouchableOpacity
                 style={[styles.optionCard, sel && styles.optionCardSelected]}
                 onPress={() => onSelect(opt.id)}
                 activeOpacity={0.75}
@@ -1152,12 +1170,13 @@ function AccountTypeSlide({ selected, onSelect, onNext }) {
                 <View style={[styles.check, sel && styles.checkSelected]}>
                   {sel && <CheckIcon size={14} color="#fff" />}
                 </View>
-              </TouchableOpacity>
+              </TouchableOpacity></In>
             );
           })}
         </ScrollView>
-        <Text style={styles.authHint}>{tr("You can't switch account types after your account is created.")}</Text>
+        <In i={4}><Text style={styles.authHint}>{tr("You can't switch account types after your account is created.")}</Text></In>
       </View>
+      <In i={4}>
       <TouchableOpacity
         style={[styles.ctaBtn, !selected && styles.ctaBtnDisabled]}
         onPress={selected ? proceed : null}
@@ -1165,6 +1184,7 @@ function AccountTypeSlide({ selected, onSelect, onNext }) {
       >
         <Text style={[styles.ctaBtnText, !selected && styles.ctaBtnTextOff]}>{tr("Continue")}</Text>
       </TouchableOpacity>
+      </In>
       <AgeGateModal
         visible={ageOpen}
         accountType={selected}
@@ -1218,14 +1238,14 @@ function ChildJoinSlide({ onDone }) {
   return (
     <FormSlide keyboardUp={keyboardUp}>
       <View style={{ flex: 1 }}>
-        {!keyboardUp && <View style={styles.stepBadge}><WaveIcon size={24} color={ACCENT} /></View>}
-        <Text style={styles.question}>{tr("Join your{{p}}family", { p: keyboardUp ? " " : "\n" })}</Text>
+        {!keyboardUp && <In><View style={styles.stepBadge}><WaveIcon size={24} color={ACCENT} /></View></In>}
+        <In i={1}><Text style={styles.question}>{tr("Join your{{p}}family", { p: keyboardUp ? " " : "\n" })}</Text></In>
         {!keyboardUp && (
-          <Text style={styles.questionSub}>
+          <In i={2}><Text style={styles.questionSub}>
             {tr("Type your name and the family code your parent gives you. No email needed.")}
-          </Text>
+          </Text></In>
         )}
-        <View style={styles.authForm}>
+        <In i={3} style={styles.authForm}>
           <Field
             label={tr("Your name")}
             placeholder={tr("Alex")}
@@ -1249,8 +1269,9 @@ function ChildJoinSlide({ onDone }) {
             maxLength={12}
           />
           {error ? <Text style={styles.errorText}>{error}</Text> : null}
-        </View>
+        </In>
       </View>
+      <In i={4}>
       <TouchableOpacity
         style={[styles.ctaBtn, loading && styles.ctaBtnBusy]}
         onPress={submit}
@@ -1258,6 +1279,7 @@ function ChildJoinSlide({ onDone }) {
       >
         {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.ctaBtnText}>{tr("Join family")}</Text>}
       </TouchableOpacity>
+      </In>
     </FormSlide>
   );
 }
@@ -1281,11 +1303,38 @@ export default function OnboardingScreen({ onComplete, signInOnly = false }) {
   // The authenticated user is captured at the auth step, then carried through
   // the post-signup questionnaire until we finish and hand it to onComplete.
   const authedUserRef = useRef(null);
-  const fadeAnim = useRef(new Animated.Value(1)).current;
+  const opened = useOpened(), arrived = useArrived();
+  const reduce = useReducedMotion();
+  // 0 = the sunrise cover, 1 = the paper the steps are on has risen over it.
+  const paper = useSharedValue(signInOnly ? 1 : 0);
+  const [sky, setSky] = useState(!signInOnly);
+  const [leaving, setLeaving] = useState(0);
+  const moving = useRef(null);
+  const mounted = useRef(true);
+  const [finishing, setFinishing] = useState(false);
+  useEffect(() => () => { mounted.current = false; clearTimeout(moving.current); }, []);
+
+  function goTo(next) {
+    if (moving.current) return;
+    const from = STEPS[stepIndex], to = STEPS[next];
+    // The dial slide moves between its own three steps.
+    if (from.id.startsWith("how") && to?.id.startsWith("how")) { setStepIndex(next); return; }
+    setLeaving(next > stepIndex ? 1 : -1);
+    const toCover = to?.id === "welcome", fromCover = from.id === "welcome";
+    if (toCover) setSky(true);
+    if (toCover || fromCover) paper.value = withTiming(toCover ? 0 : 1, { duration: reduce ? 0 : 720, easing: IN_OUT });
+    moving.current = setTimeout(() => {
+      moving.current = null;
+      if (!to) { finishRef.current(); return; }
+      setStepIndex(next);
+      setLeaving(0);
+      if (fromCover) setTimeout(() => setSky(false), 700);
+    }, fromCover || toCover ? 400 : LEAVE_MS + 10);
+  }
 
   function goToAccountType() {
     setForceSignup(true);
-    setStepIndex(STEPS.findIndex((s) => s.id === "account_type"));
+    goTo(STEPS.findIndex((s) => s.id === "account_type"));
   }
 
   const step = STEPS[stepIndex];
@@ -1306,15 +1355,15 @@ export default function OnboardingScreen({ onComplete, signInOnly = false }) {
     if (!canGoBack) return;
     Keyboard.dismiss();
     if (step.id === "auth") {
-      setStepIndex(STEPS.findIndex((s) => s.id === "account_type"));
+      goTo(STEPS.findIndex((s) => s.id === "account_type"));
       return;
     }
     if (step.id === "account_type" && forceSignup) {
       setForceSignup(false);
-      setStepIndex(STEPS.findIndex((s) => s.id === "auth"));
+      goTo(STEPS.findIndex((s) => s.id === "auth"));
       return;
     }
-    setStepIndex((i) => Math.max(0, i - 1));
+    goTo(Math.max(0, stepIndex - 1));
   }
 
   // Swipe right anywhere on the slide to go back — the same affordance as the
@@ -1340,7 +1389,7 @@ export default function OnboardingScreen({ onComplete, signInOnly = false }) {
   // to eyeball the slides.
   function devGoPreSignup() {
     setAnswers({});
-    setStepIndex(0);
+    goTo(0);
   }
   function devGoPostSignup() {
     // Jumps past the auth step, so handleAuthDone never runs and
@@ -1358,13 +1407,8 @@ export default function OnboardingScreen({ onComplete, signInOnly = false }) {
         }
       }).catch(() => {});
     }
-    setStepIndex(STEPS.findIndex((s) => s.id === "tasks"));
+    goTo(STEPS.findIndex((s) => s.id === "tasks"));
   }
-
-  // Progress reflects only the real questions (tasks + difficulty), not the
-  // welcome / how-it-works / auth slides.
-  const totalQuestions = STEPS.filter((s) => s.options).length;
-  const questionIndex = STEPS.slice(0, stepIndex).filter((s) => s.options).length;
 
   function canContinue() {
     if (!step.options) return true;
@@ -1382,20 +1426,23 @@ export default function OnboardingScreen({ onComplete, signInOnly = false }) {
     });
   }
 
-  function finish() {
-    onComplete({ user: authedUserRef.current, answers: { ...answers, account_type: accountType } });
+  async function finish() {
+    setFinishing(true);
+    try {
+      await onComplete({ user: authedUserRef.current, answers: { ...answers, account_type: accountType } });
+    } finally {
+      // Still here only if the account couldn't be opened: bring the step back.
+      if (!mounted.current) return;
+      setFinishing(false);
+      setLeaving(0);
+    }
   }
+  // Skipping clears the answers in the same tick, so finish from the latest render.
+  const finishRef = useRef(finish);
+  finishRef.current = finish;
 
   function goNext() {
-    const nextIndex = stepIndex + 1;
-    Animated.sequence([
-      Animated.timing(fadeAnim, { toValue: 0, duration: 150, useNativeDriver: true }),
-      Animated.timing(fadeAnim, { toValue: 1, duration: 200, useNativeDriver: true }),
-    ]).start();
-    setTimeout(() => {
-      if (nextIndex >= STEPS.length) { finish(); return; }
-      setStepIndex(nextIndex);
-    }, 150);
+    goTo(stepIndex + 1);
   }
 
   function handleAuthDone(user) {
@@ -1414,48 +1461,36 @@ export default function OnboardingScreen({ onComplete, signInOnly = false }) {
   }
 
   const onCover = step.id === "welcome";
-
+  const sheet = useAnimatedStyle(() => ({
+    transform: [{ translateY: (1 - paper.value) * height }],
+    borderTopLeftRadius: interpolate(paper.value, [0, 0.8, 1], [44, 44, 0]),
+    borderTopRightRadius: interpolate(paper.value, [0, 0.8, 1], [44, 44, 0]),
+  }));
+  const lift = useAnimatedStyle(() => ({ transform: [{ translateY: -paper.value * height * 0.16 }] }));
   return (
-    <View style={[styles.container, onCover && { backgroundColor: "#24318F" }]}>
-      {onCover && <WelcomeSky />}
-      <StatusBar barStyle={onCover ? "light-content" : "dark-content"} />
-
-      {/* Quiet aurora pools behind the light interior. */}
-      {!onCover && (
-        <>
-          <View pointerEvents="none" style={styles.interiorAuroraA} />
-          <View pointerEvents="none" style={styles.interiorAuroraB} />
-        </>
-      )}
+    <View style={[styles.container, sky && { backgroundColor: "#24318F" }]}>
+      {sky && <Reanimated.View pointerEvents="none" style={[StyleSheet.absoluteFill, lift]}><WelcomeSky /></Reanimated.View>}
+      <Reanimated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.paper, sheet]}>
+        <View style={styles.interiorAuroraA} />
+        <View style={styles.interiorAuroraB} />
+      </Reanimated.View>
+      {opened && <StatusBar barStyle={onCover ? "light-content" : "dark-content"} />}
 
       {/* Back button — lets users undo a step (e.g. change account type). */}
       <View style={styles.backRow}>
         {canGoBack && (
-          <TouchableOpacity onPress={goBack} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }} style={styles.backBtn}>
+          <TouchableOpacity onPress={goBack} accessibilityRole="button" accessibilityLabel={tr("Back")} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }} style={styles.backBtn}>
             <Svg width={24} height={24} viewBox="0 0 24 24" fill="none">
               <SvgPath d="M15 5l-7 7 7 7" stroke={TEXT} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
             </Svg>
           </TouchableOpacity>
         )}
+        {!onCover && isNewSignup && arrived && <In style={styles.trackWrap}><SunPath at={stepIndex / (STEPS.length - 1)} /></In>}
       </View>
 
-      {/* Progress bar (hidden on welcome/account-type/auth/how slides) */}
-      {step.id !== "welcome" && step.id !== "auth" && step.id !== "account_type" && !step.id?.startsWith("how") && (
-        <View style={styles.progressWrap}>
-          {Array.from({ length: totalQuestions }).map((_, i) => (
-            <View
-              key={i}
-              style={[
-                styles.progressDot,
-                i < questionIndex && styles.progressDotDone,
-                i === questionIndex && styles.progressDotActive,
-              ]}
-            />
-          ))}
-        </View>
-      )}
-
-      <Animated.View style={{ flex: 1, opacity: fadeAnim }} {...(canGoBack ? backSwipe.panHandlers : {})}>
+      <Leaves key={step.id.startsWith("how") ? "how" : step.id} leaving={leaving} style={{ flex: 1 }} {...(canGoBack ? backSwipe.panHandlers : {})}>
+        {/* Nothing arrives until the opening is ready to show it. */}
+        {arrived && <>
         {step.id === "welcome" && (
           <WelcomeSlide
             onNext={goNext}
@@ -1503,7 +1538,9 @@ export default function OnboardingScreen({ onComplete, signInOnly = false }) {
             } : null}
           />
         )}
-      </Animated.View>
+        </>}
+      </Leaves>
+      {finishing && <View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: "center", justifyContent: "center" }]}><In i={2}><Sun size={96} /></In></View>}
     </View>
   );
 }
@@ -1542,7 +1579,7 @@ const styles = StyleSheet.create({
     width: 280,
     height: 280,
     borderRadius: 140,
-    backgroundColor: "rgba(255,106,43,0.04)",
+    backgroundColor: "rgba(46,194,126,0.05)",
   },
 
   // Welcome
@@ -1553,30 +1590,10 @@ const styles = StyleSheet.create({
   welcomeBtnText: { fontFamily: FF.display, fontSize: 19, letterSpacing: -0.2, color: TEXT },
 
   // How-it-works
-  howIconRing: {
-    width: 104,
-    height: 104,
-    borderRadius: 52,
-    backgroundColor: SAGE_LO,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 24,
-  },
-  howIconDisc: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: CARD_BG,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1,
-    borderColor: HAIRLINE,
-    shadowColor: "#10204A",
-    shadowOpacity: 0.08,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 2,
-  },
+  howDial: { width: RING, height: RING, alignItems: "center", justifyContent: "center", marginBottom: 34 },
+  howHeadline: { fontFamily: FF.display, fontSize: 30, color: TEXT, textAlign: "center", lineHeight: 37, letterSpacing: -0.3, marginBottom: 14 },
+  howBody: { fontFamily: FF.body, fontSize: 16, color: MUTED, textAlign: "center", lineHeight: 24, marginBottom: 22, paddingHorizontal: 12 },
+  howDetailText: { fontFamily: FF.bodyMed, fontSize: 14, color: "#1B3BC0", textAlign: "center", lineHeight: 20 },
   howKicker: {
     fontFamily: FF.kicker,
     fontSize: 11,
@@ -1808,19 +1825,10 @@ const styles = StyleSheet.create({
   },
 
   // Progress
-  progressWrap: {
-    flexDirection: "row",
-    justifyContent: "center",
-    gap: 6,
-    paddingBottom: 18,
-    paddingHorizontal: 24,
-  },
-  progressDot: {
-    flex: 1,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: "#DCE6FA",
-  },
-  progressDotDone: { backgroundColor: ACCENT },
-  progressDotActive: { backgroundColor: ACCENT },
+  trackWrap: { position: "absolute", left: 0, right: 0, top: 0, bottom: 0, alignItems: "center", justifyContent: "center", pointerEvents: "none" },
+  track: { width: TRACK, height: 5, borderRadius: 3, backgroundColor: "#DCE6FA" },
+  trackClip: { height: 5, borderRadius: 3, overflow: "hidden" },
+  trackFill: { width: TRACK, height: 5, borderRadius: 3, backgroundColor: CLAY },
+  trackSun: { position: "absolute", left: 0, top: -18.5 },
+  paper: { backgroundColor: BG, overflow: "hidden" },
 });

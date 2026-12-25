@@ -2,39 +2,26 @@
  * TaskSession.jsx
  * The daily loop's screens: the morning plan, the "how will you do it?" sheet,
  * the running session, and the reward question. State: useDailyLoop.js.
- *
- * The sheets are plain views, not <Modal>s. They open right as the proof modal
- * or the level-up modal closes, and iOS drops a modal presented while another
- * one is still going away.
  */
-import React, { useEffect, useState } from "react";
-import { Alert, AppState, Platform, Pressable, StatusBar, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import React, { memo, useEffect, useState } from "react";
+import { Alert, AppState, StatusBar, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import Animated, {
-  Easing, FadeIn, FadeInDown, ZoomIn, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming,
+  Easing, FadeIn, useAnimatedStyle, useSharedValue, withSpring, withTiming,
 } from "react-native-reanimated";
 import { FF, FIRE, getTheme } from "./theme";
-import { CheckIcon, LockIcon, RunIcon } from "./Icons";
+import { CameraIcon, CheckIcon, LockIcon, VideoIcon } from "./Icons";
 import { impact } from "./haptics";
-import { Press, RollingTime, SPRING, clockText, rise, useClock } from "./Motion";
+import { Press, RollingTime, SPRING, clockText, rise, settle, useClock } from "./Motion";
 import { Stars, Wash } from "./Sky";
-import FlightRing from "./FlightRing";
-import LockboxScreen from "./LockboxScreen";
+import SunRing from "./SunRing";
+import { Hills } from "./Land";
+import RecordScreen from "./RecordScreen";
+import { camera } from "./camera";
+import Tip, { Button, Sheet, useTip } from "./Tip";
 import {
   PLAN_GRANT_MINUTES, PLAN_MIN_TASKS, REWARDS, minutesToNextReward, msUntilFinishable,
 } from "./dayPlan";
 import { tr } from "./i18n";
-
-/** kind: "primary" | "fire" (go!) | "quiet" */
-function Button({ label, onPress, dark, disabled, kind = "primary" }) {
-  const { ink, earn } = getTheme(dark);
-  const bg = disabled ? ink.ghost : { primary: earn.deep, fire: FIRE.main, quiet: "transparent" }[kind];
-  const fg = disabled ? ink.mid : { primary: dark ? "#0A1230" : "#FFFFFF", fire: FIRE.onFire, quiet: ink.mid }[kind];
-  return (
-    <Press onPress={onPress} disabled={disabled} haptic={kind === "quiet" ? "Soft" : "Medium"} style={[st.button, { backgroundColor: bg }]}>
-      <Text style={{ fontFamily: kind === "quiet" ? FF.bodyMed : FF.display, fontSize: 17, color: fg }}>{label}</Text>
-    </Press>
-  );
-}
 
 // ── Morning plan ─────────────────────────────────────────────
 function Slot({ filled, dark }) {
@@ -53,12 +40,6 @@ function Slot({ filled, dark }) {
 export function PlanCard({ taskCount, repeatCount, onAdd, onRepeat, onConfirm, busy, dark }) {
   const { ink } = getTheme(dark);
   const ready = taskCount >= PLAN_MIN_TASKS;
-  // A nudge once there's something to unlock.
-  const nudge = useSharedValue(0);
-  useEffect(() => {
-    nudge.value = ready ? withDelay(500, withRepeat(withSequence(withTiming(1, { duration: 700 }), withTiming(0, { duration: 700 })), -1)) : withTiming(0);
-  }, [ready, nudge]);
-  const a = useAnimatedStyle(() => ({ transform: [{ scale: 1 + nudge.value * 0.025 }] }));
   return (
     <Animated.View entering={rise(0)}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 7 }}>
@@ -66,69 +47,52 @@ export function PlanCard({ taskCount, repeatCount, onAdd, onRepeat, onConfirm, b
         <Text style={{ fontFamily: FF.bodyBold, fontSize: 16, color: ink.deep }}>{tr("Apps locked")}</Text>
       </View>
       <Text style={{ fontFamily: FF.display, fontSize: 46, lineHeight: 50, letterSpacing: -1.8, color: ink.deep, marginTop: 6 }}>{tr("Plan your day")}</Text>
-      <Text style={{ fontFamily: FF.body, fontSize: 16, lineHeight: 23, color: ink.deep, marginTop: 8 }}>
-        {tr("Add at least {{count}} tasks to unlock {{minutes}} minutes.", { count: PLAN_MIN_TASKS, minutes: PLAN_GRANT_MINUTES })}
-      </Text>
-      <View style={{ flexDirection: "row", gap: 7, marginTop: 18, marginBottom: 6 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 7, marginTop: 18, marginBottom: 6 }}>
         {Array.from({ length: PLAN_MIN_TASKS }, (_, i) => <Slot key={i} filled={i < taskCount} dark={dark} />)}
+        <Text style={{ fontFamily: FF.bodyBold, fontSize: 15, color: ink.deep, marginLeft: 5 }}>{Math.min(taskCount, PLAN_MIN_TASKS)}/{PLAN_MIN_TASKS}</Text>
       </View>
-      <Animated.View style={a}>
+      <View>
         {ready
           ? <Button kind="fire" label={tr("Unlock {{minutes}} minutes", { minutes: PLAN_GRANT_MINUTES })} onPress={onConfirm} disabled={busy} dark={dark} />
           : <Button label={tr("Add task")} onPress={onAdd} dark={dark} />}
-      </Animated.View>
+      </View>
       {repeatCount > 0 && <Button kind="quiet" label={tr("Same as last time ({{count}})", { count: repeatCount })} onPress={onRepeat} dark={dark} />}
     </Animated.View>
   );
 }
 
-// ── Bottom sheet ─────────────────────────────────────────────
-function Sheet({ onDismiss, dark, children }) {
-  const { paper } = getTheme(dark);
-  const t = useSharedValue(0);
-  useEffect(() => { t.value = withSpring(1, { damping: 19, stiffness: 210, mass: 0.9 }); }, [t]);
-  const back = useAnimatedStyle(() => ({ opacity: Math.min(1, t.value) }));
-  const card = useAnimatedStyle(() => ({ transform: [{ translateY: (1 - t.value) * 480 }] }));
-  return (
-    <View style={[StyleSheet.absoluteFill, { zIndex: 260, justifyContent: "flex-end" }]} accessibilityViewIsModal>
-      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(7,11,42,0.6)" }, back]}>
-        <Pressable style={{ flex: 1 }} onPress={onDismiss} accessibilityLabel={tr("Close")} />
-      </Animated.View>
-      <Animated.View style={[st.sheet, { backgroundColor: paper.warm }, card]}>{children}</Animated.View>
-    </View>
-  );
-}
-
-function Mode({ i, Icon, title, sub, color, onColor, onPress }) {
-  return (
-    <Animated.View entering={rise(i + 1)} style={{ flex: 1 }}>
-      <Press onPress={onPress} haptic="Medium" to={0.94} style={{ flexGrow: 1, minHeight: 214, borderRadius: 32, padding: 18, justifyContent: "space-between", backgroundColor: color }}>
-        <View style={{ width: 54, height: 54, borderRadius: 27, backgroundColor: "rgba(255,255,255,0.24)", alignItems: "center", justifyContent: "center" }}>
-          <Icon size={27} color={onColor} strokeWidth={2.2} />
-        </View>
-        <View>
-          <Text style={{ fontFamily: FF.display, fontSize: 22, letterSpacing: -0.5, color: onColor }}>{title}</Text>
-          <Text style={{ fontFamily: FF.body, fontSize: 14, lineHeight: 19, color: onColor, marginTop: 5 }}>{sub}</Text>
-        </View>
-      </Press>
-    </Animated.View>
-  );
-}
-
-/** Start task: pick how to do it. */
+// ── Start a task ─────────────────────────────────────────────
+/** Start task: filming is the way to do it. The other row is for when you can't. */
 export function StartTaskSheet({ task, onPick, onClose, dark }) {
-  const { ink } = getTheme(dark);
-  if (!task) return null;
+  const { ink, paper } = getTheme(dark);
+  const tip = useTip("tip_start");
+  if (!task || tip.due === undefined) return null;
+  if (tip.due) {
+    return (
+      <Tip tip={tip} dark={dark} title={tr("Two ways to do it")} rows={[
+        { Icon: VideoIcon, title: tr("Record yourself"), text: tr("Film your work and get a timelapse at the end.") },
+        { Icon: CameraIcon, title: tr("Can't record this one?"), text: tr("Do it, then send a photo, a video or a few words.") },
+        { Icon: LockIcon, title: tr("Apps locked"), text: tr("Your distracting apps stay locked until you finish.") },
+      ]} />
+    );
+  }
   return (
     <Sheet onDismiss={onClose} dark={dark}>
-      <Text style={[st.title, { color: ink.deep }]} numberOfLines={2}>{task.title}</Text>
-      <Text style={[st.text, { color: ink.mid, marginBottom: 20 }]}>{tr("Your distracting apps stay locked until you finish.")}</Text>
-      <View style={{ flexDirection: "row", gap: 12, marginBottom: 6 }}>
-        <Mode i={0} Icon={LockIcon} title={tr("Lockbox")} color="#2450F0" onColor="#FFFFFF"
-          sub={tr("Put your phone down for the whole task.")} onPress={() => onPick("lockbox")} />
-        <Mode i={1} Icon={RunIcon} title={tr("On the go")} color={FIRE.main} onColor={FIRE.onFire}
-          sub={tr("Keep your phone with you.")} onPress={() => onPick("away")} />
-      </View>
+      <Text style={[st.title, { color: ink.deep, marginBottom: 20 }]} numberOfLines={2}>{task.title}</Text>
+      {!!camera.Camera && (
+        <Animated.View entering={rise(1)}>
+          <Press onPress={() => onPick("record")} haptic="Heavy" to={0.96} style={st.record}>
+            <View style={{ position: "absolute", left: 0, right: 0, bottom: 0 }} pointerEvents="none"><Hills mood="open" height={64} /></View>
+            <View style={st.recordDot}><VideoIcon size={30} color={FIRE.onFire} strokeWidth={2.2} /></View>
+            <Text style={{ fontFamily: FF.display, fontSize: 28, letterSpacing: -0.8, color: FIRE.onFire }}>{tr("Record yourself")}</Text>
+          </Press>
+        </Animated.View>
+      )}
+      <Animated.View entering={rise(2)}>
+        <Press onPress={() => onPick("away")} haptic="Medium" style={{ height: 60, borderRadius: 30, alignItems: "center", justifyContent: "center", backgroundColor: paper.sand }}>
+          <Text style={{ fontFamily: FF.display, fontSize: 17, color: ink.deep }}>{tr("Can't record this one?")}</Text>
+        </Press>
+      </Animated.View>
       <Button kind="quiet" label={tr("Not now")} onPress={onClose} dark={dark} />
     </Sheet>
   );
@@ -139,8 +103,8 @@ function Ticket({ i, reward, bankMinutes, onPress, dark }) {
   const off = bankMinutes < reward.costs;
   const fg = off ? ink.mid : FIRE.onFire;
   return (
-    <Animated.View entering={ZoomIn.delay(120 + i * 90).springify().damping(13).stiffness(210)} style={{ flex: 1 }}>
-      <Press onPress={onPress} disabled={off} haptic="Heavy" to={0.92}
+    <Animated.View entering={settle(i + 1)} style={{ flex: 1 }}>
+      <Press onPress={onPress} disabled={off} haptic="Heavy" to={0.96}
         style={{ flexGrow: 1, minHeight: 190, borderRadius: 32, padding: 18, justifyContent: "space-between", backgroundColor: off ? paper.sand : i ? FIRE.main : FIRE.hot }}>
         <View>
           <Text style={{ fontFamily: FF.mark, fontSize: 52, lineHeight: 64, letterSpacing: -2, color: fg }}>{reward.minutes}</Text>
@@ -183,19 +147,20 @@ export function RewardSheet({ bankMinutes, onClaim, onClose, dark }) {
 }
 
 // ── Running session ──────────────────────────────────────────
-/** Stars falling slowly past, so the rocket reads as moving. */
-function DeepSpace() {
+/** Night over the hills, turning to dawn as the work gets done. */
+const LongNight = memo(function LongNight({ progress }) {
   const { width: W, height: H } = useWindowDimensions();
-  const y = useSharedValue(0);
-  useEffect(() => { y.value = withRepeat(withTiming(1, { duration: 46000, easing: Easing.linear }), -1); }, [y]);
-  const a = useAnimatedStyle(() => ({ transform: [{ translateY: (y.value - 1) * H }] }));
+  const dawn = useAnimatedStyle(() => ({ opacity: progress.value * 0.9 }));
+  const stars = useAnimatedStyle(() => ({ opacity: 1 - progress.value * 0.7 }));
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
-      <Wash id="deep-space" colors={["#0A1038", "#1B2470"]} canvas="#36297F" stop={1} />
-      <Animated.View style={[{ position: "absolute", top: 0 }, a]}><Stars width={W} height={H} /><Stars width={W} height={H} /></Animated.View>
+      <Wash id="night" colors={["#0A1038", "#1B2470"]} canvas="#14406A" stop={1} />
+      <Animated.View style={[StyleSheet.absoluteFill, dawn]}><Wash id="dawn" colors={["#0E2B5C", "#17697A"]} canvas="#3DB48A" stop={1} /></Animated.View>
+      <Animated.View style={[{ position: "absolute", top: 0 }, stars]}><Stars width={W} height={H * 0.7} /></Animated.View>
+      <View style={{ position: "absolute", left: 0, right: 0, bottom: 0 }}><Hills dark height={H * 0.3} /></View>
     </View>
   );
-}
+});
 
 /** Wall-clock countdown: correct after backgrounding or a relaunch. */
 function AwayScreen({ session, onFinish, onCancel }) {
@@ -212,7 +177,13 @@ function AwayScreen({ session, onFinish, onCancel }) {
     return () => { clearInterval(id); sub.remove(); };
   }, []);
   const done = Math.min(1, Math.max(0, (now - startedAt) / total));
-  useEffect(() => { progress.value = withTiming(done, { duration: 1000, easing: Easing.linear }); }, [done, progress]);
+  const ringSize = Math.min(272, W - 116);
+  useEffect(() => {
+    // On a long task a second moves the ring less than a point. Gliding that far
+    // would redraw it 120 times a second for the whole task, for nothing.
+    const points = Math.abs(done - progress.value) * Math.PI * ringSize;
+    progress.value = points < 1 ? done : withTiming(done, { duration: 1000, easing: Easing.linear });
+  }, [done, progress, ringSize]);
   const wait = msUntilFinishable({ startedAt, plannedMinutes: task.minutes, now });
   const landed = wait <= 0;
   useEffect(() => { if (landed) impact("Medium"); }, [landed]);
@@ -223,11 +194,11 @@ function AwayScreen({ session, onFinish, onCancel }) {
   return (
     <Animated.View entering={FadeIn.duration(450)} style={{ flex: 1 }}>
       <StatusBar barStyle="light-content" />
-      <DeepSpace />
+      <LongNight progress={progress} />
       <View style={st.night}>
-        <Animated.Text entering={FadeInDown.delay(150).springify()} style={st.nightTitle} numberOfLines={3}>{task.title}</Animated.Text>
-        <Animated.View entering={ZoomIn.delay(120).springify().damping(15)}>
-          <FlightRing size={Math.min(286, W - 100)} progress={progress} t={t} rocket={46} stroke={13} track="rgba(255,255,255,0.13)">
+        <Animated.Text entering={rise(1)} style={st.nightTitle} numberOfLines={3}>{task.title}</Animated.Text>
+        <Animated.View entering={settle(1)}>
+          <SunRing size={ringSize} progress={progress} t={t} sun={44} stroke={13} track="rgba(255,255,255,0.13)">
             <View style={{ alignItems: "center", gap: 12 }}>
               <RollingTime seconds={(startedAt + total - now) / 1000} size={52} color="#FFFFFF" />
               <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
@@ -235,9 +206,9 @@ function AwayScreen({ session, onFinish, onCancel }) {
                 <Text style={{ fontFamily: FF.bodyMed, fontSize: 15, color: "#B9D0FF" }}>{tr("Apps locked")}</Text>
               </View>
             </View>
-          </FlightRing>
+          </SunRing>
         </Animated.View>
-        <Animated.View entering={FadeInDown.delay(300).springify()} style={{ width: "100%" }}>
+        <Animated.View entering={rise(3)} style={{ width: "100%" }}>
           <Button dark kind="fire" onPress={onFinish} disabled={!landed}
             label={landed ? tr("I'm done") : tr("Finish unlocks in {{time}}", { time: clockText(wait / 1000) })} />
           <Button dark kind="quiet" onPress={confirmCancel} label={tr("Stop task")} />
@@ -248,25 +219,13 @@ function AwayScreen({ session, onFinish, onCancel }) {
 }
 
 /** Covers the whole app while a task is running. */
-export function TaskSessionScreen({ session, onRunning, onLost, onFinish, onCancel, dark }) {
+export function TaskSessionScreen({ session, userId, onRunning, onFinish, onCancel, onFallback }) {
   if (!session) return null;
   return (
     <View style={[StyleSheet.absoluteFill, { zIndex: 240, backgroundColor: "#0A1038" }]}>
-      {session.mode === "lockbox" ? (
-        <LockboxScreen
-          dark={dark}
-          preset={session.task}
-          onClose={onCancel}
-          onStarted={onRunning}
-          onEnded={(rec) => {
-            if (rec.status === "completed") onFinish(rec.minutes);
-            else if (rec.status === "forfeited") onLost();
-            else onCancel();
-          }}
-        />
-      ) : (
-        <AwayScreen session={session} onFinish={() => onFinish()} onCancel={onCancel} />
-      )}
+      {session.mode === "record"
+        ? <RecordScreen session={session} userId={userId} onRunning={onRunning} onFinish={onFinish} onCancel={onCancel} onFallback={onFallback} />
+        : <AwayScreen session={session} onFinish={() => onFinish()} onCancel={onCancel} />}
     </View>
   );
 }
@@ -289,10 +248,10 @@ export function SavedWorkRow({ bankMinutes, onPress, dark }) {
 }
 
 const st = StyleSheet.create({
-  sheet: { borderTopLeftRadius: 40, borderTopRightRadius: 40, padding: 22, paddingTop: 28, paddingBottom: Platform.OS === "ios" ? 34 : 20 },
+  record: { height: 204, borderRadius: 34, padding: 20, paddingBottom: 62, marginBottom: 12, justifyContent: "space-between", overflow: "hidden", backgroundColor: FIRE.hot },
+  recordDot: { width: 60, height: 60, borderRadius: 30, backgroundColor: "rgba(255,255,255,0.45)", alignItems: "center", justifyContent: "center" },
   title: { fontFamily: FF.display, fontSize: 34, lineHeight: 39, letterSpacing: -1.1, paddingHorizontal: 4 },
   text: { fontFamily: FF.body, fontSize: 16, lineHeight: 23, marginTop: 8, paddingHorizontal: 4 },
-  button: { height: 60, borderRadius: 30, alignItems: "center", justifyContent: "center", marginTop: 10 },
   saved: { flexDirection: "row", alignItems: "center", gap: 10, borderRadius: 24, height: 58, paddingHorizontal: 18, marginBottom: 22 },
   night: { flex: 1, alignItems: "center", justifyContent: "space-between", paddingHorizontal: 24, paddingTop: 92, paddingBottom: 44 },
   nightTitle: { fontFamily: FF.display, fontSize: 32, lineHeight: 37, letterSpacing: -0.9, color: "#FFFFFF", textAlign: "center" },

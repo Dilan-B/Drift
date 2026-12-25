@@ -8,15 +8,15 @@
     "userInterfaceStyle": "light",
     "splash": {
       "resizeMode": "contain",
-      "backgroundColor": "#0B1A11"
+      "backgroundColor": "#0B5A43"
     },
     "ios": {
       "bundleIdentifier": "com.sanghani.drift",
       "appStoreUrl": "https://apps.apple.com/app/id6778215875",
       "usesAppleSignIn": true,
       "infoPlist": {
-        "NSCameraUsageDescription": "Drift uses your camera to take proof photos for your tasks, to set your profile picture, and to place the Lockbox on a real surface using augmented reality.",
-        "NSMotionUsageDescription": "Drift uses motion data to check your phone stays put during a Lockbox session, including while the screen is off. Motion data is read on your device and never uploaded.",
+        "NSCameraUsageDescription": "Drift uses your camera to take proof photos for your tasks, to record a timelapse of you working, and to set your profile picture.",
+        "NSMotionUsageDescription": "Drift's camera uses motion data to tell which way up your phone is. It's read on your device and never uploaded.",
         "NSLocationWhenInUseUsageDescription": "Drift uses your location to save the places you choose, so it can suggest a task when you arrive. Your location stays on your device.",
         "NSLocationAlwaysAndWhenInUseUsageDescription": "Drift checks when you arrive at places you've saved so it can suggest a task. This needs Always access to work in the background. Your location stays on your device and is never uploaded.",
         "NSContactsUsageDescription": "Drift can match your contacts to find friends already on Drift. Contact emails are hashed on your device and never uploaded in plain text.",
@@ -43,7 +43,7 @@
       [
         "react-native-vision-camera",
         {
-          "cameraPermissionText": "Drift uses your camera to take proof photos for your tasks, to set your profile picture, and to place the Lockbox on a real surface using augmented reality."
+          "cameraPermissionText": "Drift uses your camera to take proof photos for your tasks, to record a timelapse of you working, and to set your profile picture."
         }
       ],
       [

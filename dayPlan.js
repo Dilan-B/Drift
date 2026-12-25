@@ -8,8 +8,8 @@
  *            yet proven. Kept so closing the proof sheet, or the app, never
  *            costs someone work they already did.
  *   session  { task, mode, phase, openedAt, startedAt }, the task being
- *            worked on. openedAt is before Lockbox's placement, startedAt after.
- *            mode "lockbox" | "away"; phase "placing" | "running" | "lost".
+ *            worked on. openedAt is before the camera is set up, startedAt after.
+ *            mode "record" | "away"; phase "placing" | "running".
  *            Stored apart from the day so it survives the 4am turnover.
  */
 import AsyncStorage from "@react-native-async-storage/async-storage";

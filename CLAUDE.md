@@ -22,8 +22,8 @@ Expo / React Native productivity app. You earn screen-time by completing tasks; 
   2026-12-24 and must stay off while the app is free, or a second task of the
   day can't be proven. The native pick cap (`DRIFT_FREE_BLOCK_LIMIT`) is kept for later.
 - **Daily loop** (`dayPlanRules.js`, `useDailyLoop.js`, `TaskSession.jsx`): apps
-  lock at 4am until 2 tasks are added (+30 min); start a task (Lockbox or On the
-  go), prove it, then trade banked work for 15 or 30 minutes.
+  lock at 4am until 2 tasks are added (+30 min); start a task (record yourself; or
+  a plain timer when you can't film), prove it, then trade banked work for 15 or 30 minutes.
 - `whatsNew.js` shows existing personal accounts the update tour once, until
   2027-01-30. `retired.js` stops reminders and geofences left by cut features.
 - **Loyalty pricing** (`loyaltyPricing.js`, `schema_v22`): monthly Pro drops 50¢
@@ -156,7 +156,7 @@ is behind, every install (TestFlight included) decides it is outdated and
 blocks behind `ForceUpdateModal`, which has no dismiss. This shipped once and
 locked the whole team out; see the 2026-07-29 rows in the changelog.
 
-Escape hatch if it happens again: seven taps on the rocket in the update
+Escape hatch if it happens again: seven taps on the door in the update
 screen reveals a dev override (visible outright under `__DEV__`). The grant is
 keyed to the version it was issued for, so it self-clears on the next update.
 
@@ -184,8 +184,19 @@ extensions never hit this because their Info.plists don't declare these keys.
 - `Drift.jsx` — app shell, screen-time timer, modals, tab nav
 - `useSubscription.js` — entitlement state (server is source of truth)
 - `ProfileScreen.jsx`, `Friends.jsx` — the Profile tab (the only other tab is Today)
-- `TutorialOverlay.jsx`, `LaunchScene.jsx` — tutorial, update tour, hold-to-launch
-- `Motion.jsx`, `Sky.jsx`, `RocketArt.jsx` — the visual language; reuse these
+- `TutorialOverlay.jsx`, `DoorScene.jsx` — tutorial, update tour, hold-to-open door
+- `Tip.jsx` — one-time popups (`useTip`), plus the bottom `Sheet` and `Button`. Explanations go
+  here, shown once; no standing help text on everyday screens. Nothing in the app bounces.
+- `Opening.jsx` — launch animation (the logo's D becomes a window you pass through), mounted by
+  `App.js` above everything. The launch screen, the React root (`AppDelegate.swift`) and `GREEN`
+  must stay the same colour. A screen that isn't ready calls `useHoldOpening()`; entrances wait
+  for `useArrived()`; `drawVeil()` covers a change of screen, such as sign-up into the app.
+- `Arrival.jsx` — the way from the tour's door into the app, one shared value (`arrive`, 1 = normal).
+- `steady.js` — `memo` for components with inline callbacks. Use it (or `memo`) for anything drawn on
+  the everyday screens: `Drift.jsx` re-renders often. Animate transforms and opacity only, and stop
+  endless animations when they're covered.
+- `Motion.jsx`, `Sky.jsx`, `Land.jsx` — the visual language (sky, sun, hills, path,
+  door); reuse these. No rockets: Riaan vetoed that theme on 2026-12-24.
 - `blockedApps.js` / `screenTime.js` — app-blocking bridge
 - `Anim.jsx` — animation toolkit (origin-grow panels, Pop, etc.)
 - `supabase/admin/schema_v*.sql` — run in order in the SQL editor

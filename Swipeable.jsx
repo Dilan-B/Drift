@@ -38,11 +38,11 @@ export default function Swipeable({
 
   const close = () => {
     opened.current = false;
-    Animated.spring(tx, { toValue: 0, useNativeDriver: true, friction: 8, tension: 60 }).start();
+    Animated.spring(tx, { toValue: 0, useNativeDriver: true, friction: 8, tension: 60, overshootClamping: true }).start();
   };
   const open = () => {
     opened.current = true;
-    Animated.spring(tx, { toValue: -REVEAL, useNativeDriver: true, friction: 8, tension: 60 }).start();
+    Animated.spring(tx, { toValue: -REVEAL, useNativeDriver: true, friction: 8, tension: 60, overshootClamping: true }).start();
   };
 
   const performDelete = () => {

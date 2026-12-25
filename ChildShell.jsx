@@ -11,7 +11,7 @@ import {
   Platform, StatusBar, ActivityIndicator, RefreshControl,
 } from "react-native";
 import { getTheme, FF } from "./theme";
-import Rocket from "./RocketArt";
+import { Door } from "./Land";
 import { supabase } from "./supabase";
 import { notifyTaskApproved } from "./notifications";
 import { fetchChildFamily, fetchChildTasks, submitChildTask } from "./family";
@@ -117,8 +117,8 @@ export default function ChildShell({ userId, username, secLeft = 0, dark = false
 
         {/* Big time card (always shown) */}
         <View style={[c.timeCard, { backgroundColor: t.paper.card, borderColor: t.ink.border }]}>
-          <View pointerEvents="none" style={{ position: "absolute", right: 26, bottom: 22, transform: [{ rotate: "14deg" }] }}>
-            <Rocket width={48} />
+          <View pointerEvents="none" style={{ position: "absolute", right: 26, bottom: 22 }}>
+            <Door width={52} />
           </View>
           <Text style={[c.timeLabel, { color: t.ink.faint }]}>{tr("SCREEN TIME LEFT")}</Text>
           <Text style={[c.timeBig, { color: hasTime ? t.earn.sage : t.ink.faint }]}>{mins}</Text>

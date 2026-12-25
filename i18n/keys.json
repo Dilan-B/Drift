@@ -12,10 +12,10 @@
   "ParentShell.jsx:318"
  ],
  "\"{{title}}\" will be removed from today.": [
-  "Drift.jsx:677"
+  "Drift.jsx:685"
  ],
  "\"{{title}}\" will be removed.": [
-  "Drift.jsx:686"
+  "Drift.jsx:694"
  ],
  "+ Task": [
   "ParentShell.jsx:330"
@@ -26,69 +26,66 @@
  "+{{minutes}} min{{p}}": [
   "ChildShell.jsx:157"
  ],
- "+{{p}} minutes when this finishes": [
-  "LockboxScreen.jsx:742"
- ],
  "1 try left": [
-  "AICheckModal.jsx:615"
+  "AICheckModal.jsx:646"
  ],
  "10 min · Breathe and reset": [
-  "OnboardingScreen.jsx:90"
- ],
- "10 min · Write your thoughts": [
-  "OnboardingScreen.jsx:91"
- ],
- "12+ chars, number, symbol": [
-  "OnboardingScreen.jsx:925"
- ],
- "15 min · Fresh air": [
-  "OnboardingScreen.jsx:92"
- ],
- "15 min · Organize your space": [
-  "OnboardingScreen.jsx:93"
- ],
- "2 min · Start the day right": [
-  "OnboardingScreen.jsx:87"
- ],
- "20 min · Books or articles": [
-  "OnboardingScreen.jsx:89"
- ],
- "20 min · Eat something real": [
   "OnboardingScreen.jsx:95"
  ],
- "20 min · Music, art, code, etc.": [
-  "OnboardingScreen.jsx:98"
- ],
- "30 min · Exercise or gym": [
-  "OnboardingScreen.jsx:88"
- ],
- "30 min · Homework or learning": [
-  "OnboardingScreen.jsx:94"
- ],
- "3–20 chars, letters/numbers/_": [
-  "OnboardingScreen.jsx:895",
-  "UsernameSetupModal.jsx:106"
- ],
- "5 checks an hour, 20 a day": [
-  "AICheckModal.jsx:586"
- ],
- "5 min · Loosen up": [
+ "10 min · Write your thoughts": [
   "OnboardingScreen.jsx:96"
  ],
- "60 min · Morning detox": [
+ "12+ chars, number, symbol": [
+  "OnboardingScreen.jsx:938"
+ ],
+ "15 min · Fresh air": [
   "OnboardingScreen.jsx:97"
+ ],
+ "15 min · Organize your space": [
+  "OnboardingScreen.jsx:98"
+ ],
+ "2 min · Start the day right": [
+  "OnboardingScreen.jsx:92"
+ ],
+ "20 min · Books or articles": [
+  "OnboardingScreen.jsx:94"
+ ],
+ "20 min · Eat something real": [
+  "OnboardingScreen.jsx:100"
+ ],
+ "20 min · Music, art, code, etc.": [
+  "OnboardingScreen.jsx:103"
+ ],
+ "30 min · Exercise or gym": [
+  "OnboardingScreen.jsx:93"
+ ],
+ "30 min · Homework or learning": [
+  "OnboardingScreen.jsx:99"
+ ],
+ "3–20 chars, letters/numbers/_": [
+  "OnboardingScreen.jsx:906",
+  "UsernameSetupModal.jsx:106"
+ ],
+ "5 min · Loosen up": [
+  "OnboardingScreen.jsx:101"
+ ],
+ "60 min · Morning detox": [
+  "OnboardingScreen.jsx:102"
  ],
  "@username": [
   "Friends.jsx:131"
  ],
  "@{{fromUsername}} wants to grow with you on Drift.": [
-  "notifications.js:266"
+  "notifications.js:189"
  ],
  "@{{username}} doesn't have a Drift account.": [
   "Friends.jsx:90"
  ],
  "@{{username}} isn't on Drift yet.": [
-  "Drift.jsx:1916"
+  "Drift.jsx:1948"
+ ],
+ "A few words": [
+  "AICheckModal.jsx:673"
  ],
  "A notification token": [
   "ParentConsent.jsx:142"
@@ -97,7 +94,7 @@
   "ParentPinPad.jsx:34"
  ],
  "A parent or guardian aged 18 or over needs to create the Family account.": [
-  "OnboardingScreen.jsx:1077"
+  "OnboardingScreen.jsx:1095"
  ],
  "ACCOUNT": [
   "FamilyProfile.jsx:80"
@@ -115,10 +112,10 @@
   "Friends.jsx:247"
  ],
  "Account deleted": [
-  "Drift.jsx:2894"
+  "Drift.jsx:2928"
  ],
  "Add": [
-  "Drift.jsx:925",
+  "Drift.jsx:935",
   "Friends.jsx:147",
   "Friends.jsx:263"
  ],
@@ -126,64 +123,60 @@
   "Friends.jsx:128"
  ],
  "Add an answer": [
-  "AICheckModal.jsx:263"
+  "AICheckModal.jsx:294"
  ],
  "Add at least {{count}} tasks to unlock {{minutes}} minutes.": [
-  "Drift.jsx:2649",
-  "TaskSession.jsx:70"
+  "Drift.jsx:2682"
  ],
  "Add me on Drift: {{link}}": [
   "Friends.jsx:158"
  ],
  "Add one to begin.": [
-  "Drift.jsx:764"
+  "Drift.jsx:774"
  ],
  "Add proof": [
-  "AICheckModal.jsx:267"
+  "AICheckModal.jsx:298"
  ],
  "Add real tasks": [
-  "OnboardingScreen.jsx:135"
+  "OnboardingScreen.jsx:175"
  ],
  "Add someone who should put their phone down too.": [
   "Friends.jsx:275"
  ],
  "Add task": [
-  "Drift.jsx:638",
-  "Drift.jsx:756",
-  "TaskSession.jsx:78"
+  "Drift.jsx:646",
+  "Drift.jsx:766",
+  "TaskSession.jsx:57"
  ],
  "Add today's tasks in Drift to unlock 30 minutes.": [
   "ios/DriftShield"
  ],
  "Add two tasks and you get 30 minutes.": [
-  "TutorialOverlay.jsx:28",
-  "notifications.js:251"
+  "TutorialOverlay.jsx:30",
+  "notifications.js:174"
  ],
  "Adding…": [
-  "Drift.jsx:638"
- ],
- "Again": [
-  "LockboxScreen.jsx:772"
- ],
- "Aim at the spot, then tap to drop the box": [
-  "LockboxScreen.jsx:595"
+  "Drift.jsx:646"
  ],
  "Alex": [
-  "OnboardingScreen.jsx:1231"
+  "OnboardingScreen.jsx:1251"
  ],
  "All caught up": [
   "ChildShell.jsx:143"
  ],
  "Allow camera in Settings.": [
-  "AICheckModal.jsx:195",
-  "AICheckModal.jsx:210"
+  "AICheckModal.jsx:226",
+  "AICheckModal.jsx:241"
  ],
  "Allow contacts for Drift in Settings to find friends.": [
   "Friends.jsx:111"
  ],
  "Allow photo access in Settings.": [
-  "AICheckModal.jsx:182",
-  "ProfileScreen.jsx:142"
+  "AICheckModal.jsx:213",
+  "ProfileScreen.jsx:144"
+ ],
+ "Allow the camera for Drift in Settings to record yourself.": [
+  "RecordScreen.jsx:64"
  ],
  "Allowed apps": [
   "ParentConsent.jsx:140"
@@ -192,43 +185,43 @@
   "ios/DriftMonitor"
  ],
  "Already have an account? Sign in": [
-  "OnboardingScreen.jsx:994"
+  "OnboardingScreen.jsx:1009"
  ],
  "An account with that email already exists — switch to Sign in to log in.": [
-  "OnboardingScreen.jsx:708"
+  "OnboardingScreen.jsx:719"
  ],
  "An account with that email already exists. Try signing in.": [
-  "OnboardingScreen.jsx:777"
+  "OnboardingScreen.jsx:788"
  ],
  "And it's free": [
-  "TutorialOverlay.jsx:307"
+  "TutorialOverlay.jsx:296"
  ],
  "Answer the question to finish verifying.": [
-  "AICheckModal.jsx:263"
+  "AICheckModal.jsx:294"
  ],
  "App Store codes can only be redeemed on iPhone.": [
   "PaywallScreen.jsx:223"
  ],
  "App blocking needs a full build of Drift — you can set this up later.": [
-  "BlockedAppsModal.jsx:187"
+  "BlockedAppsModal.jsx:174"
  ],
  "App blocking via Apple Screen Time is iOS-only.": [
-  "BlockedAppsModal.jsx:55"
+  "BlockedAppsModal.jsx:58"
  ],
  "App requests": [
   "ParentConsent.jsx:141"
  ],
  "Apple Screen Time blocking requires a custom build of Drift.": [
-  "Drift.jsx:2767"
+  "Drift.jsx:2800"
  ],
  "Apple Screen Time blocking requires a custom build of Drift. Update Drift and try again.": [
-  "BlockedAppsModal.jsx:55"
+  "BlockedAppsModal.jsx:58"
  ],
  "Apple only lets apps be chosen on the phone being managed. To pick which apps get blocked, or to keep one open:": [
   "ParentShell.jsx:384"
  ],
  "Apple sign-in failed.": [
-  "OnboardingScreen.jsx:466"
+  "OnboardingScreen.jsx:477"
  ],
  "Approve": [
   "ParentShell.jsx:292"
@@ -237,23 +230,24 @@
   "ParentShell.jsx:327"
  ],
  "Apps lock when\nyou're out": [
-  "OnboardingScreen.jsx:149"
+  "OnboardingScreen.jsx:189"
  ],
  "Apps locked": [
-  "TaskSession.jsx:66",
-  "TaskSession.jsx:235"
+  "Drift.jsx:2744",
+  "RecordScreen.jsx:183",
+  "TaskSession.jsx:47"
  ],
  "Apps on {{display_name}}'s phone": [
   "ParentShell.jsx:377"
  ],
  "Apps, categories, or web domains.": [
-  "BlockedAppsModal.jsx:133"
+  "BlockedAppsModal.jsx:124"
  ],
  "Are you sure?": [
-  "ProfileScreen.jsx:226"
+  "ProfileScreen.jsx:228"
  ],
  "Ask a parent to set you up": [
-  "OnboardingScreen.jsx:1074"
+  "OnboardingScreen.jsx:1092"
  ],
  "Assign": [
   "ParentShell.jsx:366"
@@ -265,42 +259,46 @@
   "UsernameSetupModal.jsx:28"
  ],
  "Available now": [
-  "Drift.jsx:728"
+  "Drift.jsx:742"
  ],
  "BEFORE YOUR KIDS JOIN": [
   "ParentConsent.jsx:60"
  ],
  "Back": [
-  "LockboxScreen.jsx:570",
-  "OnboardingScreen.jsx:1084",
-  "OnboardingScreen.jsx:1103"
+  "OnboardingScreen.jsx:1102",
+  "OnboardingScreen.jsx:1121",
+  "OnboardingScreen.jsx:1482"
  ],
  "Back to sign in": [
-  "OnboardingScreen.jsx:865"
+  "OnboardingScreen.jsx:876"
  ],
  "Balance is 0 during these windows.": [
-  "Drift.jsx:831"
+  "Drift.jsx:841"
  ],
  "Be specific! Describe what you'll actually do (e.g. \"Read 20 pages\" not \"stuff\").": [
-  "Drift.jsx:498"
+  "Drift.jsx:506"
  ],
- "Block every app, unlimited tasks, Lockbox and your full plant.": [
+ "Before you record": [
+  "RecordScreen.jsx:216"
+ ],
+ "Block every app and plan unlimited tasks.": [
   "PaywallScreen.jsx:394"
  ],
  "Blocked apps": [
-  "BlockedAppsModal.jsx:100",
-  "ProfileScreen.jsx:323"
+  "BlockedAppsModal.jsx:103",
+  "BlockedAppsModal.jsx:180",
+  "ProfileScreen.jsx:326"
  ],
  "Blocked hours": [
-  "Drift.jsx:811",
-  "Drift.jsx:829",
-  "ProfileScreen.jsx:325"
+  "Drift.jsx:821",
+  "Drift.jsx:839",
+  "ProfileScreen.jsx:328"
  ],
  "Blocked.": [
   "ios/DriftShield"
  ],
  "Blocking": [
-  "ProfileScreen.jsx:317"
+  "ProfileScreen.jsx:320"
  ],
  "Breathe.": [
   "ios/DriftShield"
@@ -312,7 +310,7 @@
   "ReviewPromptScreen.jsx:148"
  ],
  "By creating an account you agree to our{{p}}": [
-  "OnboardingScreen.jsx:970"
+  "OnboardingScreen.jsx:985"
  ],
  "CLAIM USERNAME": [
   "UsernameSetupModal.jsx:135"
@@ -321,70 +319,77 @@
   "ChildShell.jsx:182",
   "ParentShell.jsx:262"
  ],
+ "Can't record this one?": [
+  "TaskSession.jsx:74",
+  "TaskSession.jsx:93"
+ ],
  "Can't verify this": [
-  "AICheckModal.jsx:350",
-  "AICheckModal.jsx:369"
+  "AICheckModal.jsx:381",
+  "AICheckModal.jsx:400"
  ],
  "Cancel": [
-  "AICheckModal.jsx:624",
-  "Drift.jsx:253",
-  "Drift.jsx:678"
+  "AICheckModal.jsx:655",
+  "Drift.jsx:255",
+  "Drift.jsx:686"
  ],
  "Cancel my subscription": [
-  "ProfileScreen.jsx:308"
+  "ProfileScreen.jsx:310"
  ],
  "Change blocked apps": [
-  "BlockedAppsModal.jsx:130"
+  "BlockedAppsModal.jsx:121"
  ],
  "Change photo": [
-  "ProfileScreen.jsx:270"
+  "ProfileScreen.jsx:272"
  ],
  "Check my proof": [
-  "AICheckModal.jsx:632"
+  "AICheckModal.jsx:663"
  ],
  "Check you're signed in to the App Store and connected, then try again.": [
   "PaywallScreen.jsx:270"
  ],
  "Check your email to verify your account, then sign in again.": [
-  "OnboardingScreen.jsx:748",
-  "OnboardingScreen.jsx:768"
+  "OnboardingScreen.jsx:759",
+  "OnboardingScreen.jsx:779"
  ],
  "Check your email to verify your account, then try signing in again.": [
-  "OnboardingScreen.jsx:790"
+  "OnboardingScreen.jsx:801"
  ],
  "Choose a Drift Family plan first. It's how Drift confirms an adult is setting this up.": [
   "ParentConsent.jsx:52"
  ],
  "Choose from library": [
-  "AICheckModal.jsx:562"
+  "AICheckModal.jsx:601"
  ],
  "Choose time": [
-  "Drift.jsx:255"
+  "Drift.jsx:257"
  ],
  "Choose which apps to block.\nDrift enforces it even when closed.": [
-  "OnboardingScreen.jsx:150"
+  "OnboardingScreen.jsx:190"
+ ],
+ "Choose your proof": [
+  "AICheckModal.jsx:670"
  ],
  "Claim": [
-  "TaskSession.jsx:285"
+  "TaskSession.jsx:244"
  ],
  "Clean / tidy up": [
-  "Drift.jsx:1634",
-  "OnboardingScreen.jsx:93"
+  "Drift.jsx:1661",
+  "OnboardingScreen.jsx:98"
  ],
  "Clean your room": [
   "ParentShell.jsx:350"
  ],
  "Clip too heavy": [
-  "AICheckModal.jsx:238",
-  "AICheckModal.jsx:246"
+  "AICheckModal.jsx:269",
+  "AICheckModal.jsx:277"
  ],
  "Clip too long": [
-  "AICheckModal.jsx:234"
+  "AICheckModal.jsx:265"
  ],
  "Close": [
-  "AICheckModal.jsx:496",
-  "AICheckModal.jsx:515",
-  "Drift.jsx:562"
+  "AICheckModal.jsx:527",
+  "AICheckModal.jsx:546",
+  "Drift.jsx:570"
  ],
  "Complete a task in Drift to unlock.": [
   "ios/DriftShield"
@@ -396,43 +401,43 @@
   "ParentPinPad.jsx:147"
  ],
  "Confirm your email or phone number before continuing.": [
-  "Drift.jsx:1734"
+  "Drift.jsx:1761"
  ],
  "Continue": [
-  "AICheckModal.jsx:622",
-  "BlockedAppsModal.jsx:171",
-  "OnboardingScreen.jsx:300"
+  "AICheckModal.jsx:653",
+  "BlockedAppsModal.jsx:158",
+  "OnboardingScreen.jsx:310"
  ],
  "Continue without updating (dev)": [
   "ForceUpdateModal.jsx:79"
  ],
  "Cook a meal": [
-  "Drift.jsx:1636",
-  "OnboardingScreen.jsx:95"
+  "Drift.jsx:1663",
+  "OnboardingScreen.jsx:100"
  ],
  "Could not check username availability. Try again.": [
-  "OnboardingScreen.jsx:679"
+  "OnboardingScreen.jsx:690"
  ],
  "Could not delete account": [
-  "Drift.jsx:2896"
+  "Drift.jsx:2930"
  ],
  "Could not resend the email. Try again.": [
-  "OnboardingScreen.jsx:637"
+  "OnboardingScreen.jsx:648"
  ],
  "Could not save. Try again.": [
   "UsernameSetupModal.jsx:74"
  ],
  "Could not update profile photo.": [
-  "ProfileScreen.jsx:169"
+  "ProfileScreen.jsx:171"
  ],
  "Could not update username.": [
-  "ProfileScreen.jsx:209"
+  "ProfileScreen.jsx:211"
  ],
  "Could not verify email": [
-  "Drift.jsx:1886"
+  "Drift.jsx:1918"
  ],
  "Could not verify. Try again.": [
-  "OnboardingScreen.jsx:595"
+  "OnboardingScreen.jsx:606"
  ],
  "Couldn't assign the task. Try again.": [
   "ParentShell.jsx:183"
@@ -441,34 +446,31 @@
   "ParentPinPad.jsx:35"
  ],
  "Couldn't compress that clip down far enough. Record a shorter one.": [
-  "AICheckModal.jsx:246"
+  "AICheckModal.jsx:277"
  ],
  "Couldn't compress that photo enough. Try another shot.": [
-  "AICheckModal.jsx:169"
+  "AICheckModal.jsx:200"
  ],
  "Couldn't delete it. Check your connection and try again.": [
   "ParentConsent.jsx:121"
  ],
  "Couldn't finish signing in. Try again.": [
-  "OnboardingScreen.jsx:1210"
+  "OnboardingScreen.jsx:1230"
  ],
  "Couldn't finish signing you in": [
-  "Drift.jsx:1720"
+  "Drift.jsx:1747"
  ],
  "Couldn't join the family. Try again.": [
-  "OnboardingScreen.jsx:1212"
- ],
- "Couldn't map the room": [
-  "LockboxScreen.jsx:565"
+  "OnboardingScreen.jsx:1232"
  ],
  "Couldn't reach the AI service. If you're on public Wi-Fi (a gym, café or campus network), it may be blocking Drift — turn Wi-Fi off to use cellular and try again.": [
-  "AICheckModal.jsx:46"
+  "AICheckModal.jsx:49"
  ],
  "Couldn't reach the App Store": [
   "PaywallScreen.jsx:269"
  ],
  "Couldn't read that clip": [
-  "AICheckModal.jsx:242"
+  "AICheckModal.jsx:273"
  ],
  "Couldn't redeem right now. Try again.": [
   "RedeemCodeModal.jsx:31"
@@ -480,37 +482,29 @@
   "ParentShell.jsx:171"
  ],
  "Couldn't send": [
-  "Drift.jsx:1924"
- ],
- "Couldn't start": [
-  "LockboxScreen.jsx:349",
-  "LockboxScreen.jsx:512"
- ],
- "Counting something — reps, laps, pages? Record a video. A single photo can't show a number.": [
-  "AICheckModal.jsx:567"
+  "Drift.jsx:1956"
  ],
  "Create account": [
-  "OnboardingScreen.jsx:953"
+  "OnboardingScreen.jsx:967"
  ],
  "Create your account": [
-  "OnboardingScreen.jsx:883"
+  "OnboardingScreen.jsx:894"
  ],
  "DELETE": [
   "Swipeable.jsx:136"
  ],
  "DEV skip — no session": [
-  "OnboardingScreen.jsx:1355"
+  "OnboardingScreen.jsx:1404"
  ],
  "DEV · POST-SIGNUP": [
-  "OnboardingScreen.jsx:122"
+  "OnboardingScreen.jsx:162"
  ],
  "DEV · PRE-SIGNUP": [
-  "OnboardingScreen.jsx:121"
+  "OnboardingScreen.jsx:161"
  ],
  "DRIFT": [
-  "Drift.jsx:108",
-  "Drift.jsx:3043",
-  "OnboardingScreen.jsx:108"
+  "Drift.jsx:3078",
+  "OnboardingScreen.jsx:148"
  ],
  "Dark": [
   "FamilyProfile.jsx:59"
@@ -519,21 +513,24 @@
   "ParentShell.jsx:324"
  ],
  "Day planned": [
-  "Drift.jsx:2641"
+  "Drift.jsx:2674"
  ],
  "Delete": [
-  "Drift.jsx:679",
-  "Drift.jsx:691",
+  "Drift.jsx:687",
+  "Drift.jsx:699",
   "FamilyProfile.jsx:31"
  ],
  "Delete account": [
   "FamilyProfile.jsx:85",
-  "ProfileScreen.jsx:233",
-  "ProfileScreen.jsx:348"
+  "ProfileScreen.jsx:235",
+  "ProfileScreen.jsx:351"
  ],
  "Delete account?": [
   "FamilyProfile.jsx:27",
-  "ProfileScreen.jsx:217"
+  "ProfileScreen.jsx:219"
+ ],
+ "Delete this timelapse?": [
+  "Recordings.jsx:26"
  ],
  "Delete {{name}}'s data": [
   "ParentConsent.jsx:151"
@@ -542,34 +539,40 @@
   "ParentConsent.jsx:110"
  ],
  "Delete {{title}} task?": [
-  "Drift.jsx:677",
-  "Drift.jsx:685"
+  "Drift.jsx:685",
+  "Drift.jsx:693"
  ],
  "Delete?": [
   "Swipeable.jsx:26"
  ],
  "Describe how you completed \"{{title}}\"...": [
-  "AICheckModal.jsx:575"
+  "AICheckModal.jsx:609"
  ],
  "Device": [
   "ParentConsent.jsx:142"
  ],
  "Do a task, show what you did,\nthen take 15 or 30 minutes.": [
-  "OnboardingScreen.jsx:143"
+  "OnboardingScreen.jsx:183"
+ ],
+ "Do it without recording": [
+  "RecordScreen.jsx:67"
+ ],
+ "Do it, then send a photo, a video or a few words.": [
+  "TaskSession.jsx:74"
  ],
  "Do the work": [
-  "TutorialOverlay.jsx:29"
+  "TutorialOverlay.jsx:31"
  ],
  "Don't break your streak!": [
   "supabase/functions/send-scheduled-pushes"
  ],
  "Done": [
-  "BlockedAppsModal.jsx:171",
+  "BlockedAppsModal.jsx:158",
   "ChildShell.jsx:172",
-  "Drift.jsx:257"
+  "Drift.jsx:259"
  ],
  "Drift": [
-  "ProfileScreen.jsx:328"
+  "ProfileScreen.jsx:331"
  ],
  "Drift Balance": [
   "ios/DriftWidgets"
@@ -584,25 +587,25 @@
   "NSContactsUsageDescription"
  ],
  "Drift can't block apps until you re-enable Screen Time access in Settings → Screen Time.": [
-  "Drift.jsx:1503"
+  "Drift.jsx:1530"
+ ],
+ "Drift can't see your camera": [
+  "RecordScreen.jsx:63"
  ],
  "Drift checks when you arrive at places you've saved so it can suggest a task. This needs Always access to work in the background. Your location stays on your device and is never uploaded.": [
   "NSLocationAlwaysAndWhenInUseUsageDescription"
  ],
- "Drift does not record audio. This permission is required by a camera component used for pose detection.": [
+ "Drift does not record audio. This permission is required by a camera component.": [
   "NSMicrophoneUsageDescription"
  ],
  "Drift feedback": [
   "FeedbackModal.jsx:25"
  ],
  "Drift is brand new": [
-  "TutorialOverlay.jsx:306"
+  "TutorialOverlay.jsx:295"
  ],
  "Drift kid account": [
   "ChildShell.jsx:196"
- ],
- "Drift may save a screenshot to your photo library if you choose to share your progress.": [
-  "NSPhotoLibraryAddUsageDescription"
  ],
  "Drift needs access to your photos to attach a proof image to a task or to set your profile avatar.": [
   "NSPhotoLibraryUsageDescription"
@@ -610,20 +613,17 @@
  "Drift parent account": [
   "ParentShell.jsx:416"
  ],
- "Drift uses motion data to check your phone stays put during a Lockbox session, including while the screen is off. Motion data is read on your device and never uploaded.": [
-  "NSMotionUsageDescription"
+ "Drift saves your timelapses and screenshots to your photo library when you choose to.": [
+  "NSPhotoLibraryAddUsageDescription"
  ],
- "Drift uses your camera to take proof photos for your tasks, to set your profile picture, and to place the Lockbox on a real surface using augmented reality.": [
+ "Drift uses your camera to take proof photos for your tasks, to record a timelapse of you working, and to set your profile picture.": [
   "NSCameraUsageDescription"
  ],
  "Drift uses your location to save the places you choose, so it can suggest a task when you arrive. Your location stays on your device.": [
   "NSLocationWhenInUseUsageDescription"
  ],
- "Drop a box on your desk. Phone goes in, and stays in.": [
-  "LockboxScreen.jsx:828"
- ],
- "Drop the box": [
-  "LockboxScreen.jsx:630"
+ "Drift's camera uses motion data to tell which way up your phone is. It's read on your device and never uploaded.": [
+  "NSMotionUsageDescription"
  ],
  "ENJOYING DRIFT?": [
   "ReviewPromptScreen.jsx:127"
@@ -635,54 +635,47 @@
   "ios/DriftShield"
  ],
  "Earn your own screen time by completing tasks.": [
-  "OnboardingScreen.jsx:1005"
+  "OnboardingScreen.jsx:1020"
  ],
  "Earn your screen time by getting real things done. Your phone unlocks when you do.": [
-  "OnboardingScreen.jsx:112"
+  "OnboardingScreen.jsx:152"
  ],
  "Earn your time": [
-  "OnboardingScreen.jsx:142"
+  "OnboardingScreen.jsx:182"
  ],
  "Earned {{minutes}} minutes today": [
   "Friends.jsx:288"
  ],
  "Email": [
-  "OnboardingScreen.jsx:908"
+  "OnboardingScreen.jsx:919"
  ],
  "Email accounts must be verified before Drift unlocks.": [
-  "OnboardingScreen.jsx:936"
+  "OnboardingScreen.jsx:949"
  ],
  "Email or password is incorrect.": [
-  "OnboardingScreen.jsx:781"
+  "OnboardingScreen.jsx:792"
  ],
  "Email required.": [
-  "OnboardingScreen.jsx:335"
+  "OnboardingScreen.jsx:346"
  ],
  "Email too long.": [
-  "OnboardingScreen.jsx:336"
+  "OnboardingScreen.jsx:347"
  ],
  "Email us at {{FEEDBACK_EMAIL}}": [
   "FeedbackModal.jsx:34"
  ],
  "Enable Drift in Settings > Screen Time so Drift can block apps.": [
-  "BlockedAppsModal.jsx:63",
-  "Drift.jsx:2764"
+  "BlockedAppsModal.jsx:66",
+  "Drift.jsx:2797"
  ],
  "End": [
-  "Drift.jsx:888",
-  "LockboxScreen.jsx:525"
- ],
- "End early": [
-  "LockboxScreen.jsx:752"
- ],
- "End this session?": [
-  "LockboxScreen.jsx:521"
+  "Drift.jsx:898"
  ],
  "Enter a code.": [
   "RedeemCodeModal.jsx:24"
  ],
  "Enter a valid email address.": [
-  "OnboardingScreen.jsx:337"
+  "OnboardingScreen.jsx:348"
  ],
  "Enter at least 4 digits.": [
   "ParentShell.jsx:167"
@@ -694,20 +687,20 @@
   "ParentShell.jsx:179"
  ],
  "Enter the 8-digit code from your email.": [
-  "OnboardingScreen.jsx:574"
+  "OnboardingScreen.jsx:585"
  ],
  "Enter the code you were given by your programme or by the Drift team to unlock Drift Pro.": [
   "RedeemCodeModal.jsx:155"
  ],
  "Enter the family code from your parent.": [
-  "OnboardingScreen.jsx:1193"
+  "OnboardingScreen.jsx:1213"
  ],
  "Enter your code": [
-  "OnboardingScreen.jsx:809"
+  "OnboardingScreen.jsx:820"
  ],
  "Enter your name.": [
-  "OnboardingScreen.jsx:1192",
-  "OnboardingScreen.jsx:1208"
+  "OnboardingScreen.jsx:1212",
+  "OnboardingScreen.jsx:1228"
  ],
  "Enter your parent PIN. Apple's app picker opens.": [
   "ParentShell.jsx:388"
@@ -716,20 +709,20 @@
   "RedeemCodeModal.jsx:94"
  ],
  "Error": [
-  "Drift.jsx:1928",
+  "Drift.jsx:1960",
   "Friends.jsx:217"
  ],
  "Every morning your apps stay locked until you plan your day.": [
-  "OnboardingScreen.jsx:137"
+  "OnboardingScreen.jsx:177"
  ],
  "Every morning, the apps that steal your time are closed.": [
-  "TutorialOverlay.jsx:27"
+  "TutorialOverlay.jsx:29"
  ],
  "Every seat in this family is taken. Ask your parent to add one in Drift, then try again.": [
-  "OnboardingScreen.jsx:1205"
+  "OnboardingScreen.jsx:1225"
  ],
  "Everything is free now, but Apple keeps charging you until you cancel.": [
-  "ProfileScreen.jsx:305"
+  "ProfileScreen.jsx:307"
  ],
  "Everything stored for {{name}}'s account. Nothing else is kept.": [
   "ParentConsent.jsx:135"
@@ -741,7 +734,10 @@
   "FeedbackModal.jsx:68"
  ],
  "Family code": [
-  "OnboardingScreen.jsx:1240"
+  "OnboardingScreen.jsx:1260"
+ ],
+ "Film your work and get a timelapse at the end.": [
+  "TaskSession.jsx:73"
  ],
  "Find friends from contacts": [
   "Friends.jsx:154"
@@ -750,44 +746,51 @@
   "ios/DriftShield"
  ],
  "Finish my essay": [
-  "TutorialOverlay.jsx:126"
+  "TutorialOverlay.jsx:127"
  ],
  "Finish unlocks in {{time}}": [
-  "TaskSession.jsx:242"
+  "RecordScreen.jsx:201",
+  "TaskSession.jsx:213"
  ],
  "Finish up. {{name}} will still be there.": [
   "ios/DriftShield"
  ],
+ "Flip camera": [
+  "RecordScreen.jsx:187"
+ ],
  "Focus.": [
   "ios/DriftShield"
  ],
+ "For when there's nothing to film.": [
+  "AICheckModal.jsx:673"
+ ],
  "Free": [
-  "TutorialOverlay.jsx:262"
+  "TutorialOverlay.jsx:251"
  ],
  "Friend request sent to @{{username}}": [
   "Friends.jsx:100"
  ],
  "Friend request sent to @{{username}}.": [
-  "Drift.jsx:1926"
+  "Drift.jsx:1958"
  ],
  "Friends": [
   "Friends.jsx:238"
  ],
  "Get Started": [
-  "OnboardingScreen.jsx:115"
+  "OnboardingScreen.jsx:155"
  ],
  "Give the task a name.": [
   "ParentShell.jsx:178"
  ],
  "Give this task a bit more time before proving it.": [
-  "AICheckModal.jsx:359"
+  "AICheckModal.jsx:390"
  ],
  "Go for a run": [
-  "TutorialOverlay.jsx:127"
+  "TutorialOverlay.jsx:128"
  ],
  "Go for a walk": [
-  "Drift.jsx:1633",
-  "OnboardingScreen.jsx:92"
+  "Drift.jsx:1660",
+  "OnboardingScreen.jsx:97"
  ],
  "Google Sign-In is not configured. ": [
   "oauthSignIn.js:94"
@@ -796,23 +799,23 @@
   "oauthSignIn.js:79"
  ],
  "Google sign-in failed.": [
-  "OnboardingScreen.jsx:425",
-  "OnboardingScreen.jsx:455"
+  "OnboardingScreen.jsx:436",
+  "OnboardingScreen.jsx:466"
  ],
  "Google sign-in isn't configured for this build.": [
-  "OnboardingScreen.jsx:437"
+  "OnboardingScreen.jsx:448"
  ],
  "Google sign-in requires a dev client build (won't work in Expo Go).": [
-  "OnboardingScreen.jsx:446"
+  "OnboardingScreen.jsx:457"
+ ],
+ "Got it": [
+  "Tip.jsx:92"
  ],
  "Great day yesterday!": [
   "supabase/functions/send-scheduled-pushes"
  ],
  "HAVE A CODE?": [
   "RedeemCodeModal.jsx:149"
- ],
- "HOW THIS WORKS": [
-  "BlockedAppsModal.jsx:110"
  ],
  "Have a code?": [
   "PaywallScreen.jsx:569"
@@ -826,12 +829,12 @@
  "Hi{{p}}": [
   "ChildShell.jsx:112"
  ],
- "Hold the button and don't let go.": [
-  "LaunchScene.jsx:333"
+ "Hold the button to open the door.": [
+  "DoorScene.jsx:192"
  ],
- "Hold to launch": [
-  "LaunchScene.jsx:351",
-  "LaunchScene.jsx:355"
+ "Hold to open": [
+  "DoorScene.jsx:202",
+  "DoorScene.jsx:206"
  ],
  "Home": [
   "FamilyUI.jsx:13"
@@ -855,13 +858,14 @@
   "ios/DriftShield"
  ],
  "I'm a kid": [
-  "OnboardingScreen.jsx:1007"
+  "OnboardingScreen.jsx:1022"
  ],
  "I'm a parent": [
-  "OnboardingScreen.jsx:1006"
+  "OnboardingScreen.jsx:1021"
  ],
  "I'm done": [
-  "TaskSession.jsx:242"
+  "RecordScreen.jsx:201",
+  "TaskSession.jsx:213"
  ],
  "I'm the parent or legal guardian of the children who will join this family, and I agree to Drift collecting and using their information as described above.": [
   "ParentConsent.jsx:87"
@@ -869,11 +873,8 @@
  "I'm using Drift to earn my screen time instead of doom-scrolling — join me: {{link}}": [
   "contacts.js:98"
  ],
- "IN THE BOX": [
-  "LockboxScreen.jsx:728"
- ],
  "Image processing isn't installed in this build. Use text or video proof.": [
-  "AICheckModal.jsx:165"
+  "AICheckModal.jsx:196"
  ],
  "Invite someone new": [
   "Friends.jsx:161"
@@ -887,99 +888,75 @@
  "Is {{name}} the move right now?": [
   "ios/DriftShield"
  ],
+ "It's only on this phone, so it can't be brought back.": [
+  "Recordings.jsx:26"
+ ],
  "Join family": [
-  "OnboardingScreen.jsx:1259"
+  "OnboardingScreen.jsx:1280"
  ],
  "Join my family with a code": [
-  "OnboardingScreen.jsx:1081"
+  "OnboardingScreen.jsx:1099"
  ],
  "Join our family on Drift — open the app, pick \"I'm a kid\", and enter this code: {{code}}": [
   "ParentShell.jsx:141"
  ],
  "Join your family with a code from your parent.": [
-  "OnboardingScreen.jsx:1007"
+  "OnboardingScreen.jsx:1022"
  ],
  "Join your{{p}}family": [
-  "OnboardingScreen.jsx:1222"
+  "OnboardingScreen.jsx:1242"
  ],
  "Journal": [
-  "Drift.jsx:1632",
-  "OnboardingScreen.jsx:91"
+  "Drift.jsx:1659",
+  "OnboardingScreen.jsx:96"
  ],
  "Just me": [
-  "OnboardingScreen.jsx:1005"
+  "OnboardingScreen.jsx:1020"
  ],
  "Keep account": [
-  "ProfileScreen.jsx:231"
+  "ProfileScreen.jsx:233"
  ],
  "Keep going": [
-  "LockboxScreen.jsx:524",
-  "TaskSession.jsx:220"
+  "RecordScreen.jsx:160",
+  "TaskSession.jsx:191"
  ],
  "Keep holding": [
-  "LaunchScene.jsx:355"
+  "DoorScene.jsx:206"
  ],
  "Keep it under 5000 characters.": [
   "FeedbackModal.jsx:42"
  ],
  "Keep it under {{VIDEO_MAX_SECONDS}} seconds — that's plenty to show the work.": [
-  "AICheckModal.jsx:234"
- ],
- "Keep your phone with you.": [
-  "TaskSession.jsx:130"
+  "AICheckModal.jsx:265"
  ],
  "Kid": [
   "ParentShell.jsx:316"
- ],
- "LENGTH": [
-  "LockboxScreen.jsx:841"
  ],
  "Language": [
   "LanguagePicker.jsx:44",
   "LanguagePicker.jsx:56"
  ],
  "Later": [
-  "Drift.jsx:1505"
- ],
- "Leave it there": [
-  "LockboxScreen.jsx:649"
- ],
- "Leave it where it is.": [
-  "LockboxScreen.jsx:1084"
+  "Drift.jsx:1532"
  ],
  "Let's set you up": [
-  "OnboardingScreen.jsx:240"
+  "OnboardingScreen.jsx:249"
  ],
  "Letters, numbers, underscores only.": [
   "UsernameSetupModal.jsx:30"
  ],
- "Liftoff": [
-  "LaunchScene.jsx:329"
- ],
  "Light": [
   "FamilyProfile.jsx:59"
- ],
- "Lockbox": [
-  "Drift.jsx:2711",
-  "LockboxScreen.jsx:825",
-  "TaskSession.jsx:127"
- ],
- "Lockbox finished": [
-  "notifications.js:204"
- ],
- "Lockbox session lost": [
-  "notifications.js:161",
-  "notifications.js:180"
- ],
- "Locked": [
-  "LockboxScreen.jsx:1078"
  ],
  "Mail not set up": [
   "FeedbackModal.jsx:34"
  ],
  "Make your bed": [
-  "Drift.jsx:1628",
-  "OnboardingScreen.jsx:87"
+  "Drift.jsx:1655",
+  "OnboardingScreen.jsx:92"
+ ],
+ "Making your timelapse…": [
+  "RecordScreen.jsx:195"
  ],
  "Manage app access": [
   "ChildShell.jsx:134"
@@ -988,60 +965,54 @@
   "UsernameSetupModal.jsx:29"
  ],
  "Meditate": [
-  "Drift.jsx:1631",
-  "OnboardingScreen.jsx:90"
+  "Drift.jsx:1658",
+  "OnboardingScreen.jsx:95"
  ],
  "Monthly": [
   "PaywallScreen.jsx:512",
   "PaywallScreen.jsx:517"
  ],
- "Move slowly over a table or desk": [
-  "LockboxScreen.jsx:595"
- ],
  "Name": [
   "ParentConsent.jsx:137"
  ],
  "Name your task first": [
-  "Drift.jsx:638"
+  "Drift.jsx:646"
  ],
  "Needs {{minutes}} more minutes of work": [
-  "TaskSession.jsx:151"
+  "TaskSession.jsx:115"
  ],
  "Network error. Check your connection.": [
-  "OnboardingScreen.jsx:534",
-  "OnboardingScreen.jsx:593",
-  "OnboardingScreen.jsx:635"
+  "OnboardingScreen.jsx:545",
+  "OnboardingScreen.jsx:604",
+  "OnboardingScreen.jsx:646"
  ],
  "New friend request": [
-  "notifications.js:265"
+  "notifications.js:188"
  ],
  "New look, new rules, and a lot less to figure out.": [
-  "TutorialOverlay.jsx:306"
+  "TutorialOverlay.jsx:295"
  ],
  "New task for {{display_name}}": [
   "ParentShell.jsx:346"
  ],
  "Next": [
-  "OnboardingScreen.jsx:240",
+  "OnboardingScreen.jsx:249",
   "TutorialOverlay.jsx:407"
  ],
  "Nice work": [
-  "TaskSession.jsx:165"
- ],
- "Nice.": [
-  "LockboxScreen.jsx:765"
- ],
- "No AR on this device — just set your phone down flat.": [
-  "LockboxScreen.jsx:886"
+  "TaskSession.jsx:129"
  ],
  "No account yet? Sign up": [
-  "OnboardingScreen.jsx:994"
+  "OnboardingScreen.jsx:1009"
  ],
  "No balance. One task changes that.": [
   "ios/DriftShield"
  ],
  "No blocked hours yet.": [
-  "Drift.jsx:836"
+  "Drift.jsx:846"
+ ],
+ "No camera found": [
+  "RecordScreen.jsx:63"
  ],
  "No completed tasks yet.": [
   "FamilyUI.jsx:43"
@@ -1053,7 +1024,7 @@
   "ChildShell.jsx:183"
  ],
  "No email yet? Check Spam!": [
-  "OnboardingScreen.jsx:835"
+  "OnboardingScreen.jsx:846"
  ],
  "No email, phone number, password, photos, location, contacts or birthday. Kids' accounts never use AI Check, so nothing your child does is sent to an AI service. No ads, no tracking, no analytics on kids' accounts. Which apps they use stays on their phone — Apple only gives Drift unreadable tokens.": [
   "ParentConsent.jsx:67"
@@ -1062,62 +1033,63 @@
   "ParentConsent.jsx:149"
  ],
  "No frames came out of it. Try recording again.": [
-  "AICheckModal.jsx:242"
+  "AICheckModal.jsx:273"
  ],
  "No kids yet. Share your code above and they'll show up here once they join.": [
   "ParentShell.jsx:305"
  ],
  "No limits and nothing to pay through January 30.": [
-  "TutorialOverlay.jsx:307"
+  "TutorialOverlay.jsx:296"
  ],
  "No phone for 1 hour": [
-  "Drift.jsx:1638",
-  "OnboardingScreen.jsx:97"
+  "Drift.jsx:1665",
+  "OnboardingScreen.jsx:102"
  ],
  "No tasks": [
-  "Drift.jsx:763"
+  "Drift.jsx:773"
  ],
  "No tasks right now. When a parent gives you one, it'll show up here.": [
   "ChildShell.jsx:145"
  ],
  "No time earned yet": [
-  "Drift.jsx:728"
+  "Drift.jsx:742"
  ],
  "No tries left on this task": [
-  "AICheckModal.jsx:616"
+  "AICheckModal.jsx:647"
  ],
  "No willpower needed. The system does the hard part.": [
-  "OnboardingScreen.jsx:151"
+  "OnboardingScreen.jsx:191"
  ],
  "No, save it for later": [
-  "TaskSession.jsx:178"
+  "TaskSession.jsx:142"
  ],
  "None of your contacts are on Drift yet.": [
   "Friends.jsx:115"
  ],
  "Not available": [
-  "AICheckModal.jsx:154",
-  "AICheckModal.jsx:165",
-  "BlockedAppsModal.jsx:54"
+  "AICheckModal.jsx:185",
+  "AICheckModal.jsx:196",
+  "BlockedAppsModal.jsx:57"
  ],
  "Not available here": [
   "ParentPinPad.jsx:91"
  ],
  "Not found": [
-  "Drift.jsx:1916"
+  "Drift.jsx:1948"
  ],
  "Not now": [
+  "RecordScreen.jsx:68",
   "ReviewPromptScreen.jsx:169",
-  "TaskSession.jsx:132"
+  "TaskSession.jsx:96"
  ],
  "Not now.": [
   "ios/DriftShield"
  ],
  "Not verified": [
-  "AICheckModal.jsx:602"
+  "AICheckModal.jsx:633"
  ],
  "Not yet": [
-  "AICheckModal.jsx:359",
+  "AICheckModal.jsx:390",
   "ParentShell.jsx:289"
  ],
  "Not yet.": [
@@ -1133,24 +1105,20 @@
   "PaywallScreen.jsx:274"
  ],
  "OK": [
-  "AICheckModal.jsx:350",
-  "AICheckModal.jsx:370",
-  "TaskSession.jsx:172"
+  "AICheckModal.jsx:381",
+  "AICheckModal.jsx:401",
+  "TaskSession.jsx:136"
  ],
  "ONE MORE THING": [
   "UsernameSetupModal.jsx:91"
  ],
  "Off": [
-  "Drift.jsx:869",
-  "ProfileScreen.jsx:253",
-  "ProfileScreen.jsx:321"
+  "Drift.jsx:879",
+  "ProfileScreen.jsx:255",
+  "ProfileScreen.jsx:324"
  ],
  "On": [
-  "Drift.jsx:869"
- ],
- "On the go": [
-  "Drift.jsx:2711",
-  "TaskSession.jsx:129"
+  "Drift.jsx:879"
  ],
  "One task in Drift and it's yours.": [
   "ios/DriftShield"
@@ -1167,32 +1135,24 @@
  "Open Drift on {{display_name}}'s phone and tap Manage app access.": [
   "ParentShell.jsx:387"
  ],
- "Open Drift to prove your task.": [
-  "notifications.js:223"
- ],
  "Open Settings": [
-  "Drift.jsx:1506"
+  "Drift.jsx:1533",
+  "RecordScreen.jsx:66"
  ],
  "Open my email app": [
-  "OnboardingScreen.jsx:830"
+  "OnboardingScreen.jsx:841"
  ],
  "Open the latest verification email and try again.": [
-  "Drift.jsx:1886"
+  "Drift.jsx:1918"
  ],
  "Open your email": [
-  "OnboardingScreen.jsx:567"
+  "OnboardingScreen.jsx:578"
  ],
  "Open your email app and find your 8-digit Drift code.": [
-  "OnboardingScreen.jsx:567"
+  "OnboardingScreen.jsx:578"
  ],
  "PARTICIPANT ID": [
   "RedeemCodeModal.jsx:184"
- ],
- "PHONE AWAY": [
-  "LockboxScreen.jsx:822"
- ],
- "PUT IT BACK": [
-  "LockboxScreen.jsx:703"
  ],
  "Parent": [
   "ParentShell.jsx:415"
@@ -1201,61 +1161,58 @@
   "ParentPinPad.jsx:110"
  ],
  "Parent accounts are for adults": [
-  "OnboardingScreen.jsx:1074"
+  "OnboardingScreen.jsx:1092"
  ],
  "Password": [
-  "OnboardingScreen.jsx:923"
+  "OnboardingScreen.jsx:936"
  ],
  "Password must be at least 12 characters.": [
-  "OnboardingScreen.jsx:324"
+  "OnboardingScreen.jsx:335"
  ],
  "Password required.": [
-  "OnboardingScreen.jsx:656"
+  "OnboardingScreen.jsx:667"
  ],
  "Password too long (max 72 characters).": [
-  "OnboardingScreen.jsx:325"
+  "OnboardingScreen.jsx:336"
  ],
  "Permission denied": [
-  "AICheckModal.jsx:182",
-  "AICheckModal.jsx:195",
-  "AICheckModal.jsx:210"
+  "AICheckModal.jsx:213",
+  "AICheckModal.jsx:226",
+  "AICheckModal.jsx:241"
  ],
  "Personal Drift accounts are for people 13 and older. A parent can set up Drift Family, then you join with their code.": [
-  "OnboardingScreen.jsx:1078"
+  "OnboardingScreen.jsx:1096"
  ],
  "Photo failed": [
-  "ProfileScreen.jsx:168"
+  "ProfileScreen.jsx:170"
  ],
  "Photo too large": [
-  "AICheckModal.jsx:169"
+  "AICheckModal.jsx:200"
  ],
  "Pick a username.": [
-  "OnboardingScreen.jsx:353",
+  "OnboardingScreen.jsx:364",
   "UsernameSetupModal.jsx:27"
  ],
  "Pick another username.": [
-  "ProfileScreen.jsx:193"
+  "ProfileScreen.jsx:195"
  ],
  "Pick apps to block": [
-  "BlockedAppsModal.jsx:100"
+  "BlockedAppsModal.jsx:103"
  ],
  "Pick apps to block when your balance hits zero. iOS enforces it even when Drift is closed, and may kick in up to ~15 min late.": [
-  "BlockedAppsModal.jsx:113"
+  "BlockedAppsModal.jsx:181"
  ],
  "Pick apps with Apple Screen Time": [
-  "BlockedAppsModal.jsx:130"
+  "BlockedAppsModal.jsx:121"
  ],
  "Pick at least one app or category to continue.": [
-  "BlockedAppsModal.jsx:179"
- ],
- "Pick it up to see the box again": [
-  "LockboxScreen.jsx:650"
+  "BlockedAppsModal.jsx:166"
  ],
  "Pick the one that fits — this can't be changed later.": [
-  "OnboardingScreen.jsx:1137"
+  "OnboardingScreen.jsx:1156"
  ],
  "Pick your daily\ntasks": [
-  "OnboardingScreen.jsx:83"
+  "OnboardingScreen.jsx:88"
  ],
  "Pick your username": [
   "UsernameSetupModal.jsx:94"
@@ -1263,13 +1220,10 @@
  "Picking apps needs the App Store or TestFlight version of Drift.": [
   "ParentPinPad.jsx:91"
  ],
- "Place the box": [
-  "LockboxScreen.jsx:938"
- ],
  "Plan your day": [
-  "Drift.jsx:2649",
-  "TaskSession.jsx:68",
-  "TutorialOverlay.jsx:28"
+  "Drift.jsx:2682",
+  "TaskSession.jsx:49",
+  "TutorialOverlay.jsx:30"
  ],
  "Plan your day first.": [
   "ios/DriftShield"
@@ -1278,48 +1232,47 @@
   "PaywallScreen.jsx:216"
  ],
  "Please try again later.": [
-  "Drift.jsx:2896"
+  "Drift.jsx:2930"
  ],
  "Please try again.": [
   "Friends.jsx:103",
   "Friends.jsx:112",
   "Friends.jsx:122"
  ],
- "Point at where you left the box": [
-  "LockboxScreen.jsx:593",
-  "LockboxScreen.jsx:685"
- ],
  "Practice a skill": [
-  "Drift.jsx:1639",
-  "OnboardingScreen.jsx:98"
+  "Drift.jsx:1666",
+  "OnboardingScreen.jsx:103"
  ],
  "Preparing photo…": [
-  "AICheckModal.jsx:161"
+  "AICheckModal.jsx:192"
  ],
  "Privacy": [
   "PaywallScreen.jsx:565"
  ],
  "Privacy Policy": [
-  "OnboardingScreen.jsx:977"
+  "OnboardingScreen.jsx:992"
  ],
  "Privacy policy": [
-  "ProfileScreen.jsx:334"
+  "ProfileScreen.jsx:337"
  ],
  "Profile": [
-  "Drift.jsx:1051",
-  "TutorialOverlay.jsx:284"
+  "Drift.jsx:1061",
+  "TutorialOverlay.jsx:273"
  ],
  "Profile photo storage is not set up yet. Run supabase/profile_challenge_updates.sql in Supabase, then try again.": [
-  "ProfileScreen.jsx:169"
+  "ProfileScreen.jsx:171"
  ],
  "Profile photos need the avatar_url database column. Run supabase/profile_challenge_updates.sql, then restart the app.": [
-  "ProfileScreen.jsx:169"
+  "ProfileScreen.jsx:171"
+ ],
+ "Prop your phone up so it can see you work. Keep Drift open: leaving pauses the clock.": [
+  "RecordScreen.jsx:217"
  ],
  "Prove it": [
-  "Drift.jsx:701"
+  "Drift.jsx:709"
  ],
  "Prove it, earn time": [
-  "TutorialOverlay.jsx:30"
+  "TutorialOverlay.jsx:32"
  ],
  "Purchase failed": [
   "PaywallScreen.jsx:251"
@@ -1330,49 +1283,43 @@
  "Purchases aren't set up on this platform yet.": [
   "PaywallScreen.jsx:224"
  ],
- "Put it back in the box": [
-  "LockboxScreen.jsx:685"
- ],
- "Put your phone back in the box": [
-  "notifications.js:153"
- ],
- "Put your phone down for the whole task.": [
-  "TaskSession.jsx:128"
- ],
  "Read": [
-  "Drift.jsx:1630",
-  "OnboardingScreen.jsx:89"
+  "Drift.jsx:1657",
+  "OnboardingScreen.jsx:94"
  ],
  "Read the full privacy policy": [
   "ParentConsent.jsx:75",
   "ParentConsent.jsx:196"
  ],
  "Reading your clip…": [
-  "AICheckModal.jsx:224"
+  "AICheckModal.jsx:165",
+  "AICheckModal.jsx:255"
  ],
  "Reading your clip… {{done}}/{{total}}": [
-  "AICheckModal.jsx:227"
+  "AICheckModal.jsx:258"
  ],
  "Reading, working out, studying, cooking.\nAnything productive you'd actually do.": [
-  "OnboardingScreen.jsx:136"
- ],
- "Ready for launch": [
-  "LaunchScene.jsx:332"
+  "OnboardingScreen.jsx:176"
  ],
  "Rebuild with expo-video-thumbnails installed.": [
-  "AICheckModal.jsx:230"
+  "AICheckModal.jsx:261"
  ],
  "Record a video": [
-  "AICheckModal.jsx:559"
+  "AICheckModal.jsx:598",
+  "AICheckModal.jsx:672"
+ ],
+ "Record yourself": [
+  "TaskSession.jsx:73",
+  "TaskSession.jsx:87"
+ ],
+ "Recording": [
+  "RecordScreen.jsx:181"
  ],
  "Redeem": [
   "RedeemCodeModal.jsx:216"
  ],
  "Redeem a code": [
   "RedeemCodeModal.jsx:152"
- ],
- "Redo": [
-  "LockboxScreen.jsx:619"
  ],
  "Remove": [
   "Friends.jsx:224"
@@ -1384,25 +1331,25 @@
   "Friends.jsx:291"
  ],
  "Remove photo": [
-  "AICheckModal.jsx:542"
+  "AICheckModal.jsx:573"
  ],
  "Remove video": [
-  "AICheckModal.jsx:553"
+  "AICheckModal.jsx:592"
  ],
  "Repeats every day": [
-  "Drift.jsx:856"
+  "Drift.jsx:866"
  ],
  "Replay the tour": [
-  "ProfileScreen.jsx:329"
+  "ProfileScreen.jsx:332"
  ],
  "Request sent": [
-  "Drift.jsx:1926"
+  "Drift.jsx:1958"
  ],
  "Requests sent to you": [
   "ParentConsent.jsx:141"
  ],
  "Resend code": [
-  "OnboardingScreen.jsx:857"
+  "OnboardingScreen.jsx:868"
  ],
  "Restore": [
   "PaywallScreen.jsx:559"
@@ -1411,11 +1358,11 @@
   "PaywallScreen.jsx:279"
  ],
  "Run: npx expo install expo-image-picker": [
-  "AICheckModal.jsx:154",
-  "ProfileScreen.jsx:137"
+  "AICheckModal.jsx:185",
+  "ProfileScreen.jsx:139"
  ],
  "Run: npx expo install expo-video-thumbnails, then rebuild the app. Photo and written proof still work.": [
-  "AICheckModal.jsx:205"
+  "AICheckModal.jsx:236"
  ],
  "Running low": [
   "notifications.js:140"
@@ -1427,14 +1374,14 @@
   "ParentShell.jsx:353"
  ],
  "STEP {{p}} OF {{length}}": [
-  "OnboardingScreen.jsx:183"
+  "OnboardingScreen.jsx:239"
  ],
  "Same as last time ({{count}})": [
-  "TaskSession.jsx:80"
+  "TaskSession.jsx:59"
  ],
  "Save": [
-  "Drift.jsx:934",
-  "ProfileScreen.jsx:285"
+  "Drift.jsx:944",
+  "ProfileScreen.jsx:287"
  ],
  "Save PIN": [
   "ParentShell.jsx:230"
@@ -1443,23 +1390,20 @@
   "PaywallScreen.jsx:511"
  ],
  "Screen Time": [
-  "Drift.jsx:3132"
+  "Drift.jsx:3169"
  ],
  "Screen Time access": [
-  "ProfileScreen.jsx:321"
+  "ProfileScreen.jsx:324"
  ],
  "Screen Time access denied": [
-  "BlockedAppsModal.jsx:62"
+  "BlockedAppsModal.jsx:65"
  ],
  "Screen Time access needed": [
-  "Drift.jsx:1502",
-  "Drift.jsx:2763"
+  "Drift.jsx:1529",
+  "Drift.jsx:2796"
  ],
  "Screen time": [
   "ParentConsent.jsx:139"
- ],
- "Screen up. The session starts once it's completely still.": [
-  "LockboxScreen.jsx:667"
  ],
  "Search languages": [
   "LanguagePicker.jsx:64"
@@ -1468,7 +1412,7 @@
   "ios/DriftWidgets"
  ],
  "Select tasks you'd do regularly. You can always add more later.": [
-  "OnboardingScreen.jsx:84"
+  "OnboardingScreen.jsx:89"
  ],
  "Select the apps to block. Anything you leave out stays open.": [
   "ParentShell.jsx:389"
@@ -1478,26 +1422,17 @@
   "Friends.jsx:136"
  ],
  "Send answer": [
-  "AICheckModal.jsx:527"
+  "AICheckModal.jsx:558"
  ],
  "Send feedback": [
   "FeedbackModal.jsx:60",
-  "ProfileScreen.jsx:333"
+  "ProfileScreen.jsx:336"
  ],
  "Sent": [
   "Friends.jsx:147"
  ],
  "Server: {{error}}{{p}}": [
-  "AICheckModal.jsx:422"
- ],
- "Session complete": [
-  "notifications.js:219"
- ],
- "Session ended early. No time earned.": [
-  "lockbox.js:281"
- ],
- "Session lost.": [
-  "LockboxScreen.jsx:765"
+  "AICheckModal.jsx:453"
  ],
  "Session's still running. {{name}} can wait.": [
   "ios/DriftShield"
@@ -1512,13 +1447,7 @@
   "ParentShell.jsx:236"
  ],
  "Set tasks for your kids and approve their screen time.": [
-  "OnboardingScreen.jsx:1006"
- ],
- "Set your phone in the box, screen up": [
-  "LockboxScreen.jsx:594"
- ],
- "Set your phone{{p}}down": [
-  "LockboxScreen.jsx:665"
+  "OnboardingScreen.jsx:1021"
  ],
  "Share code": [
   "ParentShell.jsx:210"
@@ -1526,47 +1455,55 @@
  "Share my link": [
   "Friends.jsx:156"
  ],
+ "Share or save": [
+  "Recordings.jsx:41"
+ ],
  "Show what you did": [
-  "AICheckModal.jsx:492"
+  "AICheckModal.jsx:523"
  ],
  "Show what you did, then take 15 or 30 minutes of screen time.": [
-  "TutorialOverlay.jsx:30"
+  "TutorialOverlay.jsx:32"
+ ],
+ "Shows a count, like reps, laps or pages.": [
+  "AICheckModal.jsx:672"
+ ],
+ "Shows something finished, like homework or a clean room.": [
+  "AICheckModal.jsx:671"
  ],
  "Sign in": [
-  "OnboardingScreen.jsx:953"
+  "OnboardingScreen.jsx:967"
  ],
  "Sign in to pick up where you left off.": [
-  "OnboardingScreen.jsx:887"
+  "OnboardingScreen.jsx:898"
  ],
  "Sign in with Google": [
-  "OnboardingScreen.jsx:506"
+  "OnboardingScreen.jsx:517"
  ],
  "Sign out": [
   "FamilyProfile.jsx:82",
   "PaywallScreen.jsx:576",
-  "ProfileScreen.jsx:341"
+  "ProfileScreen.jsx:344"
  ],
  "Sign out?": [
-  "ProfileScreen.jsx:339"
+  "ProfileScreen.jsx:342"
  ],
  "Sign up with Google": [
-  "OnboardingScreen.jsx:506"
+  "OnboardingScreen.jsx:517"
  ],
  "Sign-in failed. Try again.": [
-  "OnboardingScreen.jsx:796"
+  "OnboardingScreen.jsx:807"
  ],
  "Sign-in token couldn't be verified. Try again.": [
-  "OnboardingScreen.jsx:532"
+  "OnboardingScreen.jsx:543"
  ],
  "Skip": [
-  "LockboxScreen.jsx:619",
   "TutorialOverlay.jsx:404"
  ],
  "Skip for now": [
-  "OnboardingScreen.jsx:305"
+  "OnboardingScreen.jsx:316"
  ],
  "Someone wants to add you on Drift.": [
-  "notifications.js:266"
+  "notifications.js:189"
  ],
  "Something went wrong": [
   "PaywallScreen.jsx:254"
@@ -1576,47 +1513,51 @@
   "ParentConsent.jsx:181"
  ],
  "Start": [
-  "Drift.jsx:701",
-  "LockboxScreen.jsx:938"
+  "Drift.jsx:709"
  ],
- "Start a task and your apps lock again. Put your phone down, or take it with you.": [
-  "TutorialOverlay.jsx:29"
+ "Start a task and your apps lock again. Record yourself, or send a photo when you can't.": [
+  "TutorialOverlay.jsx:31"
  ],
- "Start now": [
-  "LockboxScreen.jsx:630",
-  "LockboxScreen.jsx:638"
+ "Start recording": [
+  "RecordScreen.jsx:209"
  ],
  "Start {{trial}}-day free trial": [
   "PaywallScreen.jsx:538"
  ],
  "Starts": [
-  "Drift.jsx:888"
+  "Drift.jsx:898"
  ],
  "Status: {{next}}. Open Settings -> Screen Time to grant access.": [
-  "Drift.jsx:3132"
+  "Drift.jsx:3169"
+ ],
+ "Still recording. Tap to wake.": [
+  "RecordScreen.jsx:226"
  ],
  "Stillness is productive too.": [
   "ios/DriftShield"
  ],
  "Stop": [
-  "TaskSession.jsx:221"
+  "RecordScreen.jsx:161",
+  "TaskSession.jsx:192"
  ],
  "Stop task": [
-  "TaskSession.jsx:243"
+  "RecordScreen.jsx:203",
+  "TaskSession.jsx:214"
  ],
  "Stop this task?": [
-  "TaskSession.jsx:219"
+  "RecordScreen.jsx:159",
+  "TaskSession.jsx:190"
  ],
  "Stretch": [
-  "Drift.jsx:1637",
-  "OnboardingScreen.jsx:96"
+  "Drift.jsx:1664",
+  "OnboardingScreen.jsx:101"
  ],
  "Study": [
-  "Drift.jsx:1635",
-  "OnboardingScreen.jsx:94"
+  "Drift.jsx:1662",
+  "OnboardingScreen.jsx:99"
  ],
  "Submit your proof again.": [
-  "AICheckModal.jsx:379"
+  "AICheckModal.jsx:410"
  ],
  "TASK": [
   "ParentShell.jsx:347"
@@ -1628,28 +1569,26 @@
   "PaywallScreen.jsx:366"
  ],
  "Take a photo": [
-  "AICheckModal.jsx:558"
- ],
- "Take your phone out and open Drift to collect your time.": [
-  "notifications.js:205"
+  "AICheckModal.jsx:597",
+  "AICheckModal.jsx:671"
  ],
  "Takes 60 seconds": [
-  "OnboardingScreen.jsx:117"
+  "OnboardingScreen.jsx:157"
  ],
  "Tap again anytime to change what's blocked. Stored on your device only.": [
-  "BlockedAppsModal.jsx:150"
+  "BlockedAppsModal.jsx:182"
  ],
  "Tap to open Mail to": [
   "FeedbackModal.jsx:92"
  ],
  "Task added": [
-  "Drift.jsx:552"
+  "Drift.jsx:560"
  ],
  "Task approved": [
-  "notifications.js:293"
+  "notifications.js:216"
  ],
  "Task ready to check": [
-  "notifications.js:282"
+  "notifications.js:205"
  ],
  "Tasks": [
   "ParentConsent.jsx:138"
@@ -1661,13 +1600,13 @@
   "PaywallScreen.jsx:562"
  ],
  "Terms of Use": [
-  "OnboardingScreen.jsx:973"
+  "OnboardingScreen.jsx:988"
  ],
  "Terms of use": [
-  "ProfileScreen.jsx:335"
+  "ProfileScreen.jsx:338"
  ],
  "Thank you for backing Drift": [
-  "ProfileScreen.jsx:303"
+  "ProfileScreen.jsx:305"
  ],
  "Thanks": [
   "FeedbackModal.jsx:48"
@@ -1688,7 +1627,7 @@
   "RedeemCodeModal.jsx:27"
  ],
  "That code is incorrect or expired. Double-check it, or tap Resend code for a new one.": [
-  "OnboardingScreen.jsx:591"
+  "OnboardingScreen.jsx:602"
  ],
  "That code is no longer active.": [
   "RedeemCodeModal.jsx:26"
@@ -1700,10 +1639,10 @@
   "PaywallScreen.jsx:219"
  ],
  "That family code doesn't exist. Double-check it with your parent.": [
-  "OnboardingScreen.jsx:1199"
+  "OnboardingScreen.jsx:1219"
  ],
  "That family code isn't active anymore.": [
-  "OnboardingScreen.jsx:1200"
+  "OnboardingScreen.jsx:1220"
  ],
  "That family size isn't set up yet. Try a different number, or contact support.": [
   "PaywallScreen.jsx:218"
@@ -1715,49 +1654,42 @@
   "RedeemCodeModal.jsx:33"
  ],
  "That recording is enormous. Record a shorter clip and try again.": [
-  "AICheckModal.jsx:238"
+  "AICheckModal.jsx:269"
  ],
  "That task isn't allowed. Try something productive!": [
-  "Drift.jsx:494"
+  "Drift.jsx:502"
  ],
  "That timed out": [
-  "AICheckModal.jsx:379"
+  "AICheckModal.jsx:410"
  ],
  "That username is taken.": [
-  "ProfileScreen.jsx:209"
+  "ProfileScreen.jsx:211"
  ],
  "That username is taken. Try another.": [
-  "OnboardingScreen.jsx:677",
-  "OnboardingScreen.jsx:779",
+  "OnboardingScreen.jsx:688",
+  "OnboardingScreen.jsx:790",
   "UsernameSetupModal.jsx:54"
  ],
  "That username was just taken. You've been assigned @{{username}} for now — ": [
-  "OnboardingScreen.jsx:727"
- ],
- "That's not the box — set it inside": [
-  "LockboxScreen.jsx:594",
-  "LockboxScreen.jsx:685"
+  "OnboardingScreen.jsx:738"
  ],
  "That's you": [
-  "Drift.jsx:1917"
+  "Drift.jsx:1949"
  ],
  "That's {{mins}} minutes of your earned time. Your call.": [
   "ios/DriftMonitor"
  ],
  "The AI check timed out. This often means the Wi-Fi you're on is blocking Drift — try turning Wi-Fi off to use cellular, then retry.": [
-  "AICheckModal.jsx:451"
+  "AICheckModal.jsx:482"
  ],
  "The AI service is having trouble right now. Try again in a moment.": [
-  "AICheckModal.jsx:434"
+  "AICheckModal.jsx:465"
  ],
  "The AI service is having trouble. Please try again.": [
-  "AICheckModal.jsx:399"
+  "AICheckModal.jsx:430"
  ],
  "The AI service rejected the request (error {{status}}). Try again, or use text-only proof.": [
-  "AICheckModal.jsx:434"
- ],
- "The camera couldn't find a surface.": [
-  "LockboxScreen.jsx:566"
+  "AICheckModal.jsx:465"
  ],
  "The categories you chose": [
   "ParentConsent.jsx:140"
@@ -1767,6 +1699,9 @@
  ],
  "The subscription isn't available right now. Please try again shortly.": [
   "PaywallScreen.jsx:217"
+ ],
+ "The video stays on your phone. Five still pictures are sent to be checked.": [
+  "RecordScreen.jsx:218"
  ],
  "They won't be told.": [
   "Friends.jsx:221"
@@ -1778,19 +1713,19 @@
   "RedeemCodeModal.jsx:155"
  ],
  "This deletes your Drift account and signs you out. This cannot be undone.": [
-  "ProfileScreen.jsx:218"
+  "ProfileScreen.jsx:220"
  ],
  "This doesn't count as an attempt — we just need one detail to be sure.": [
-  "AICheckModal.jsx:529"
+  "AICheckModal.jsx:560"
  ],
  "This family already has the maximum number of kids.": [
-  "OnboardingScreen.jsx:1201"
+  "OnboardingScreen.jsx:1221"
  ],
  "This is a {{minutes}}-minute task, so proof opens {{mmss}} after you add it. Go do it — we'll be here.": [
-  "AICheckModal.jsx:513"
+  "AICheckModal.jsx:544"
  ],
  "This jumps past sign-in, so onboarding won't be able to finish. Sign in normally to test the full flow.": [
-  "OnboardingScreen.jsx:1356"
+  "OnboardingScreen.jsx:1405"
  ],
  "This moment is yours, not your phone's.": [
   "ios/DriftShield"
@@ -1808,11 +1743,11 @@
   "FamilyProfile.jsx:28"
  ],
  "This sign-in method isn't enabled yet. Contact support.": [
-  "OnboardingScreen.jsx:536"
+  "OnboardingScreen.jsx:547"
  ],
  "This task can't be verified right now.": [
-  "AICheckModal.jsx:350",
-  "AICheckModal.jsx:369"
+  "AICheckModal.jsx:381",
+  "AICheckModal.jsx:400"
  ],
  "This version of Drift is out of date. Update to the latest version to keep earning your screen time.": [
   "ForceUpdateModal.jsx:60"
@@ -1827,28 +1762,31 @@
   "notifications.js:126",
   "ios/DriftMonitor"
  ],
+ "Timing is approximate": [
+  "Drift.jsx:3233"
+ ],
  "Today": [
-  "Drift.jsx:753",
-  "Drift.jsx:1050",
+  "Drift.jsx:763",
+  "Drift.jsx:1060",
   "FamilyUI.jsx:77"
  ],
  "Today is for your tasks. Profile has your friends, blocked apps and settings.": [
-  "TutorialOverlay.jsx:309"
+  "TutorialOverlay.jsx:298"
  ],
  "Too long": [
   "FeedbackModal.jsx:42"
  ],
  "Too many attempts. Try again in a few minutes.": [
-  "OnboardingScreen.jsx:794"
+  "OnboardingScreen.jsx:805"
  ],
  "Too many attempts. Try again in a little while.": [
   "RedeemCodeModal.jsx:29"
  ],
  "Too many resend attempts. Try again in a few minutes.": [
-  "OnboardingScreen.jsx:633"
+  "OnboardingScreen.jsx:644"
  ],
  "Too many resend attempts. Wait a minute and try again.": [
-  "OnboardingScreen.jsx:611"
+  "OnboardingScreen.jsx:622"
  ],
  "Too many wrong tries. The PIN is locked for now.": [
   "ParentPinPad.jsx:39"
@@ -1863,19 +1801,19 @@
   "FeedbackModal.jsx:41"
  ],
  "Try again": [
-  "AICheckModal.jsx:623",
-  "LockboxScreen.jsx:568"
+  "AICheckModal.jsx:654"
  ],
  "Try again.": [
-  "Drift.jsx:1928",
-  "LockboxScreen.jsx:349",
-  "LockboxScreen.jsx:512"
+  "Drift.jsx:1960"
  ],
  "Two tabs, that's it": [
-  "TutorialOverlay.jsx:309"
+  "TutorialOverlay.jsx:298"
+ ],
+ "Two ways to do it": [
+  "TaskSession.jsx:72"
  ],
  "Type your name and the family code your parent gives you. No email needed.": [
-  "OnboardingScreen.jsx:1225"
+  "OnboardingScreen.jsx:1245"
  ],
  "UPDATE REQUIRED": [
   "ForceUpdateModal.jsx:54"
@@ -1887,10 +1825,10 @@
   "UsernameSetupModal.jsx:101"
  ],
  "Unexpected response from the AI service.": [
-  "AICheckModal.jsx:440"
+  "AICheckModal.jsx:471"
  ],
  "Unlock {{minutes}} minutes": [
-  "TaskSession.jsx:77"
+  "TaskSession.jsx:56"
  ],
  "Unlocked until {{toLocaleDateString}}.": [
   "RedeemCodeModal.jsx:41"
@@ -1899,75 +1837,78 @@
   "ParentConsent.jsx:70"
  ],
  "Update Drift to use AI Check.": [
-  "AICheckModal.jsx:384"
+  "AICheckModal.jsx:415"
  ],
  "Update needed": [
-  "AICheckModal.jsx:384"
+  "AICheckModal.jsx:415"
  ],
  "Update now": [
   "ForceUpdateModal.jsx:68"
  ],
  "Use a less common password.": [
-  "OnboardingScreen.jsx:329"
+  "OnboardingScreen.jsx:340"
  ],
  "Use device language": [
   "LanguagePicker.jsx:31"
  ],
  "Use letters, numbers, and underscores only.": [
-  "OnboardingScreen.jsx:356",
-  "ProfileScreen.jsx:33"
+  "OnboardingScreen.jsx:367",
+  "ProfileScreen.jsx:35"
+ ],
+ "Use other proof": [
+  "AICheckModal.jsx:581"
  ],
  "Use times like 10:00 PM and 7:00 AM.": [
-  "Drift.jsx:811"
+  "Drift.jsx:821"
  ],
  "Use uppercase, lowercase, a number, and a symbol.": [
-  "OnboardingScreen.jsx:327"
+  "OnboardingScreen.jsx:338"
  ],
  "Username": [
-  "OnboardingScreen.jsx:894",
-  "ProfileScreen.jsx:179",
-  "ProfileScreen.jsx:281"
+  "OnboardingScreen.jsx:905",
+  "ProfileScreen.jsx:181",
+  "ProfileScreen.jsx:283"
  ],
  "Username can be at most 20 characters.": [
-  "OnboardingScreen.jsx:355",
-  "ProfileScreen.jsx:32"
+  "OnboardingScreen.jsx:366",
+  "ProfileScreen.jsx:34"
  ],
  "Username failed": [
-  "ProfileScreen.jsx:209"
+  "ProfileScreen.jsx:211"
  ],
  "Username must be at least 3 characters.": [
-  "OnboardingScreen.jsx:354",
-  "ProfileScreen.jsx:31"
+  "OnboardingScreen.jsx:365",
+  "ProfileScreen.jsx:33"
  ],
  "Username taken": [
-  "ProfileScreen.jsx:193"
+  "ProfileScreen.jsx:195"
  ],
  "Uses {{minutes}} minutes of work": [
-  "TaskSession.jsx:152"
+  "TaskSession.jsx:116"
  ],
  "Verification email sent again.": [
-  "OnboardingScreen.jsx:629"
+  "OnboardingScreen.jsx:640"
  ],
  "Verification failed": [
-  "AICheckModal.jsx:399",
-  "AICheckModal.jsx:422",
-  "AICheckModal.jsx:433"
+  "AICheckModal.jsx:430",
+  "AICheckModal.jsx:453",
+  "AICheckModal.jsx:464"
  ],
  "Verified": [
-  "AICheckModal.jsx:492"
+  "AICheckModal.jsx:523"
  ],
  "Verify": [
-  "OnboardingScreen.jsx:844"
+  "OnboardingScreen.jsx:855"
  ],
  "Verify your account": [
-  "Drift.jsx:1734"
+  "Drift.jsx:1761"
  ],
  "Verify your email address first, then redeem.": [
   "RedeemCodeModal.jsx:30"
  ],
  "Video proof needs a new build": [
-  "AICheckModal.jsx:204",
-  "AICheckModal.jsx:230"
+  "AICheckModal.jsx:235",
+  "AICheckModal.jsx:261"
  ],
  "WAITING FOR YOUR OK": [
   "ParentShell.jsx:280"
@@ -1975,23 +1916,26 @@
  "Waiting": [
   "ChildShell.jsx:162"
  ],
+ "Wake the screen": [
+  "RecordScreen.jsx:224"
+ ],
  "Want screen time?": [
-  "TaskSession.jsx:165"
+  "TaskSession.jsx:129"
  ],
  "Wants to be friends": [
   "Friends.jsx:245"
  ],
  "We ask everyone. It isn't saved or shown to anyone.": [
-  "OnboardingScreen.jsx:1090"
+  "OnboardingScreen.jsx:1108"
  ],
  "We couldn't find a subscription on this Apple ID. If you subscribed with a different one, sign in to that Apple ID in Settings and try again.": [
   "PaywallScreen.jsx:275"
  ],
  "We couldn't send your verification email right now. This is on our end — please try again in a few minutes.": [
-  "OnboardingScreen.jsx:788"
+  "OnboardingScreen.jsx:799"
  ],
  "We emailed an 8-digit code to {{verificationEmail}}. Enter it below — or tap the link in that email on this phone.": [
-  "OnboardingScreen.jsx:811"
+  "OnboardingScreen.jsx:822"
  ],
  "We miss you!": [
   "supabase/functions/send-scheduled-pushes"
@@ -2000,26 +1944,23 @@
   "ParentConsent.jsx:62"
  ],
  "Welcome back": [
-  "OnboardingScreen.jsx:883"
+  "OnboardingScreen.jsx:894"
  ],
  "Welcome home": [
   "ParentShell.jsx:253"
  ],
  "Welcome to\nDrift": [
-  "OnboardingScreen.jsx:110"
+  "OnboardingScreen.jsx:150"
  ],
  "What Drift holds about {{name}}": [
   "ParentConsent.jsx:134"
  ],
- "What for? (optional)": [
-  "LockboxScreen.jsx:906"
- ],
  "What needs doing?": [
-  "Drift.jsx:576",
-  "Drift.jsx:577"
+  "Drift.jsx:584",
+  "Drift.jsx:585"
  ],
  "What was missing": [
-  "AICheckModal.jsx:607"
+  "AICheckModal.jsx:638"
  ],
  "What we collect from your child": [
   "ParentConsent.jsx:66"
@@ -2031,7 +1972,7 @@
   "FeedbackModal.jsx:76"
  ],
  "When were you born?": [
-  "OnboardingScreen.jsx:1089"
+  "OnboardingScreen.jsx:1107"
  ],
  "When {{display_name}} runs out of time, social and entertainment apps get blocked automatically.": [
   "ParentShell.jsx:381"
@@ -2043,7 +1984,7 @@
   "ParentConsent.jsx:69"
  ],
  "Who's using{{p}}Drift?": [
-  "OnboardingScreen.jsx:1136"
+  "OnboardingScreen.jsx:1155"
  ],
  "Why": [
   "ParentConsent.jsx:68"
@@ -2057,21 +1998,15 @@
  "Withdraw consent?": [
   "ParentConsent.jsx:170"
  ],
- "Without the box": [
-  "LockboxScreen.jsx:569"
- ],
  "Work out": [
-  "Drift.jsx:1629",
-  "OnboardingScreen.jsx:88"
+  "Drift.jsx:1656",
+  "OnboardingScreen.jsx:93"
  ],
  "Write a review": [
   "ReviewPromptScreen.jsx:164"
  ],
  "Write what you did, or capture a photo or video.": [
-  "AICheckModal.jsx:267"
- ],
- "YOU'LL EARN": [
-  "LockboxScreen.jsx:862"
+  "AICheckModal.jsx:298"
  ],
  "YOUR FAMILY": [
   "ParentShell.jsx:252"
@@ -2092,7 +2027,7 @@
   "PaywallScreen.jsx:509"
  ],
  "You already unlocked today's {{minutes}} minutes.": [
-  "Drift.jsx:2641"
+  "Drift.jsx:2674"
  ],
  "You and @{{username}} are now friends": [
   "Friends.jsx:100"
@@ -2100,15 +2035,12 @@
  "You blocked {{name}} for a reason.": [
   "ios/DriftShield"
  ],
- "You can let the screen turn off. The countdown is on your lock screen.": [
-  "LockboxScreen.jsx:747"
- ],
  "You can't add yourself.": [
-  "Drift.jsx:1917",
+  "Drift.jsx:1949",
   "Friends.jsx:91"
  ],
  "You can't switch account types after your account is created.": [
-  "OnboardingScreen.jsx:1159"
+  "OnboardingScreen.jsx:1177"
  ],
  "You chose depth over distraction.": [
   "ios/DriftShield"
@@ -2123,13 +2055,10 @@
   "supabase/functions/send-scheduled-pushes"
  ],
  "You earned {{m}} more minutes of screen time.": [
-  "notifications.js:293"
+  "notifications.js:216"
  ],
  "You gave consent on {{date}}.": [
   "ParentConsent.jsx:193"
- ],
- "You have about {{max}} seconds before this session is lost.": [
-  "notifications.js:154"
  ],
  "You set the rules. They earn their screen time with real tasks.": [
   "PaywallScreen.jsx:391"
@@ -2138,11 +2067,11 @@
   "ios/DriftShield"
  ],
  "You won't earn anything for the time so far.": [
-  "LockboxScreen.jsx:522",
-  "TaskSession.jsx:219"
+  "RecordScreen.jsx:159",
+  "TaskSession.jsx:190"
  ],
  "You'll need to sign back in to access your data.": [
-  "ProfileScreen.jsx:339"
+  "ProfileScreen.jsx:342"
  ],
  "You're Pro 🎉": [
   "RedeemCodeModal.jsx:128"
@@ -2160,10 +2089,10 @@
   "RedeemCodeModal.jsx:135"
  ],
  "You've done a lot of AI Checks. Try again in a little while.": [
-  "AICheckModal.jsx:446"
+  "AICheckModal.jsx:477"
  ],
  "You've hit the AI Check limit for now. Try again a bit later.": [
-  "AICheckModal.jsx:393"
+  "AICheckModal.jsx:424"
  ],
  "You, and your child. It's never public, sold or used for ads. It's stored by Supabase (our database host, in the US) and notifications are delivered through Apple. Both are bound to keep it confidential and use it only to run Drift.": [
   "ParentConsent.jsx:69"
@@ -2178,25 +2107,28 @@
   "FamilyProfile.jsx:51"
  ],
  "Your account has been successfully deleted.": [
-  "Drift.jsx:2894"
+  "Drift.jsx:2928"
  ],
  "Your answer…": [
-  "AICheckModal.jsx:524"
+  "AICheckModal.jsx:555"
  ],
  "Your apps are waiting. Complete a quick task to earn screen time.": [
   "supabase/functions/send-scheduled-pushes"
  ],
  "Your apps start locked": [
-  "TutorialOverlay.jsx:27"
+  "TutorialOverlay.jsx:29"
  ],
  "Your balance ticks down while you use blocked apps. Run out and they lock.": [
-  "OnboardingScreen.jsx:144"
+  "OnboardingScreen.jsx:184"
  ],
  "Your code unlocked Drift Pro.": [
   "RedeemCodeModal.jsx:40"
  ],
+ "Your day is waiting": [
+  "DoorScene.jsx:191"
+ ],
  "Your distracting apps stay locked until you finish.": [
-  "TaskSession.jsx:125"
+  "TaskSession.jsx:75"
  ],
  "Your earned screen time is gone. Complete a task to unlock again.": [
   "notifications.js:127"
@@ -2212,84 +2144,68 @@
   "ParentShell.jsx:146"
  ],
  "Your kid finished \"{{taskTitle}}\". Approve it to grant screen time.": [
-  "notifications.js:283"
+  "notifications.js:206"
  ],
  "Your kid finished a task. Approve it to grant screen time.": [
-  "notifications.js:283"
+  "notifications.js:206"
  ],
  "Your name": [
-  "OnboardingScreen.jsx:1230"
+  "OnboardingScreen.jsx:1250"
  ],
  "Your parent needs to choose a Drift Family plan first. Try again once they have.": [
-  "OnboardingScreen.jsx:1206"
+  "OnboardingScreen.jsx:1226"
  ],
  "Your parent needs to finish setting up your family in Drift first. Ask them to open Drift, then try again.": [
-  "OnboardingScreen.jsx:1207"
+  "OnboardingScreen.jsx:1227"
  ],
  "Your permission, first": [
   "ParentConsent.jsx:62"
- ],
- "Your phone left the box for too long, so this one earned nothing.": [
-  "notifications.js:162",
-  "notifications.js:181"
- ],
- "Your phone left the box. No time earned this session.": [
-  "lockbox.js:279"
- ],
- "Your phone left the box. Put it back before this reaches zero or the session is forfeited.": [
-  "LockboxScreen.jsx:712"
- ],
- "Your phone stayed in the box. +{{max}} minutes earned.": [
-  "notifications.js:222"
  ],
  "Your price drops every 2 months you stay, down to {{loyaltyFloor}}/mo.": [
   "PaywallScreen.jsx:514",
   "PaywallScreen.jsx:518"
  ],
  "Your profile, tasks, history, friends and photo are permanently erased.": [
-  "ProfileScreen.jsx:229"
+  "ProfileScreen.jsx:231"
  ],
  "Your profile, tasks, history, friends and photo are permanently erased. Cancel your Drift Pro subscription separately in iPhone Settings → Apple ID → Subscriptions.": [
-  "ProfileScreen.jsx:228"
+  "ProfileScreen.jsx:230"
  ],
  "Your progress saves across devices.": [
-  "OnboardingScreen.jsx:887"
+  "OnboardingScreen.jsx:898"
  ],
  "Your rights": [
   "ParentConsent.jsx:71"
  ],
  "Your session didn't stick. Please sign in again — nothing you set up was lost.": [
-  "Drift.jsx:1721"
+  "Drift.jsx:1748"
  ],
  "Your session is still running. Stay with it.": [
   "ios/DriftShield"
+ ],
+ "Your timelapses": [
+  "Recordings.jsx:58"
  ],
  "best streak": [
   "FamilyStats.jsx:84"
  ],
  "earned": [
-  "Drift.jsx:735"
+  "Drift.jsx:749"
  ],
- "iOS enforces blocking in ~15-minute windows, so timing is approximate.": [
-  "Drift.jsx:742"
+ "iOS checks blocked apps about every 15 minutes, so they can lock or unlock a little late. That's normal.": [
+  "Drift.jsx:3234"
  ],
  "locked": [
-  "Drift.jsx:3075"
+  "Drift.jsx:3110"
  ],
  "minutes": [
-  "TaskSession.jsx:147"
+  "TaskSession.jsx:111"
  ],
  "no time": [
-  "Drift.jsx:3075"
+  "Drift.jsx:3110"
  ],
  "or": [
-  "OnboardingScreen.jsx:476"
- ],
- "screen time": [
-  "LockboxScreen.jsx:869"
- ],
- "screen time (max)": [
-  "LockboxScreen.jsx:869"
+  "OnboardingScreen.jsx:487"
  ],
  "task done": [
   "FamilyStats.jsx:80"
@@ -2297,27 +2213,20 @@
  "tasks done": [
   "FamilyStats.jsx:80"
  ],
- "to put it back": [
-  "LockboxScreen.jsx:878"
- ],
  "used": [
-  "Drift.jsx:736"
+  "Drift.jsx:750"
  ],
  "you can change it from your profile.": [
-  "OnboardingScreen.jsx:728"
+  "OnboardingScreen.jsx:739"
  ],
  "{{attemptsLeft}} tries left": [
-  "AICheckModal.jsx:615"
+  "AICheckModal.jsx:646"
  ],
  "{{count}} saved": [
-  "BlockedAppsModal.jsx:144"
+  "BlockedAppsModal.jsx:135"
  ],
  "{{durationSec}}s clip · {{length}} frames sent for review": [
-  "AICheckModal.jsx:549"
- ],
- "{{fmt}} still to go": [
-  "LockboxScreen.jsx:692",
-  "LockboxScreen.jsx:715"
+  "AICheckModal.jsx:588"
  ],
  "{{mins}} min left · {{p}} this week{{p2}}": [
   "ParentShell.jsx:318"
@@ -2332,20 +2241,18 @@
   "PaywallScreen.jsx:331"
  ],
  "{{minutes}} min of work saved": [
-  "TaskSession.jsx:169",
-  "TaskSession.jsx:284"
+  "TaskSession.jsx:133",
+  "TaskSession.jsx:243"
  ],
  "{{minutes}} min to go": [
-  "TaskSession.jsx:285"
+  "TaskSession.jsx:244"
  ],
  "{{minutes}} minutes": [
-  "TutorialOverlay.jsx:105"
- ],
- "{{minutes}} minutes in the box. +{{rewardMinutes}} minutes earned.": [
-  "lockbox.js:277"
+  "Recordings.jsx:68",
+  "TutorialOverlay.jsx:106"
  ],
  "{{missing}} more minutes of work unlocks {{minutes}} minutes of screen time.": [
-  "TaskSession.jsx:168"
+  "TaskSession.jsx:132"
  ],
  "{{name}} can wait.": [
   "ios/DriftShield"
@@ -2375,11 +2282,8 @@
  "{{price}}/yr": [
   "PaywallScreen.jsx:509"
  ],
- "{{p}}\n\nYou can try again, or run the session without the box — it works the same either way.": [
-  "LockboxScreen.jsx:566"
- ],
  "{{p}}and{{p}}": [
-  "OnboardingScreen.jsx:974"
+  "OnboardingScreen.jsx:989"
  ],
  "{{title}} · +{{minutes}} min": [
   "ParentShell.jsx:285"

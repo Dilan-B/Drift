@@ -2,7 +2,7 @@
 // Aesthetic direction: a living sky.
 // The app sits on a sky whose sun (moon, in dark mode) is your screen time: up
 // when you have some, below the horizon when you don't (Sky.jsx). Cobalt is the
-// interface colour. Ignition orange is kept for "go": start, hold, lift off.
+// interface colour. Meadow green is kept for "go": start, record, open the door.
 
 export const LIGHT = {
   ink: {
@@ -34,11 +34,11 @@ export const LIGHT = {
     greenD:  "#0A6B4B",
     blue:    "#2450F0",
     blueLo:  "#E0E9FF",
-    clay:    "#FF6A2B",   // ignition
-    clayLo:  "#FFE6D8",
-    bark:    "#C2552A",
-    barkLo:  "rgba(255,106,43,0.10)",
-    barkInk: "#9A3F1A",
+    clay:    "#2EC27E",   // go
+    clayLo:  "#DDF6EC",
+    bark:    "#0E8A5F",
+    barkLo:  "rgba(46,194,126,0.10)",
+    barkInk: "#0A6B4B",
   },
   danger: { fg: "#D33A4B", bg: "rgba(211,58,75,0.09)", border: "rgba(211,58,75,0.20)" },
 };
@@ -73,17 +73,18 @@ export const DARK = {
     greenD:  "#A6F3D3",
     blue:    "#8FB4FF",
     blueLo:  "rgba(143,180,255,0.15)",
-    clay:    "#FF8A4C",
-    clayLo:  "rgba(255,138,76,0.18)",
-    bark:    "#FFB37A",
-    barkLo:  "rgba(255,179,122,0.15)",
-    barkInk: "#FFD3B3",
+    clay:    "#4ADFA5",
+    clayLo:  "rgba(74,223,165,0.18)",
+    bark:    "#7FE8C0",
+    barkLo:  "rgba(127,232,192,0.15)",
+    barkInk: "#BDF5DE",
   },
   danger: { fg: "#FF8B96", bg: "rgba(255,139,150,0.13)", border: "rgba(255,139,150,0.26)" },
 };
 
-// The rocket's colours, the same in both modes.
-export const FIRE = { hot: "#FFD23F", main: "#FF6A2B", deep: "#E8431A", onFire: "#2A0E02" };
+// The accents, the same in both modes: `hot` is the sun, `main` the green of the
+// door and every "go" button. `onFire` is text on either.
+export const FIRE = { hot: "#FFD23F", main: "#2EC27E", deep: "#0E8A5F", onFire: "#04231A" };
 
 // ── Shared effects ───────────────────────────────────────────
 // The same visual language in both modes: primary CTAs are light sources

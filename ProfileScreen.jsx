@@ -3,6 +3,7 @@
  * The Profile tab: you, your friends, what gets blocked, and settings.
  */
 import React, { useEffect, useState } from "react";
+import steady from "./steady";
 import { ActivityIndicator, Alert, Linking, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import Reanimated from "react-native-reanimated";
 import Svg, { Path } from "react-native-svg";
@@ -12,6 +13,7 @@ import { cached, invalidateCache, rateLimited } from "./apiGuards";
 import { getBlockedSelectionCount } from "./blockedApps";
 import FeedbackModal from "./FeedbackModal";
 import Friends, { Avatar } from "./Friends";
+import Recordings from "./Recordings";
 import { CheckIcon, ClockIcon, LockIcon, PhoneIcon, SparkleIcon } from "./Icons";
 import { Press, rise } from "./Motion";
 import { tr } from "./i18n";
@@ -96,7 +98,7 @@ function Row({ Icon, color, title, value, onPress, dark }) {
   );
 }
 
-export default function ProfileScreen({
+export default steady(function ProfileScreen({
   userId, userEmail, username, visible, dark = false, subscribed, screenTimeStatus, blockedHours = [],
   onProfileChange, onRequestScreenTime, onOpenBlockedApps, onOpenBlockedHours, onReplayTour, onPreviewUpdateTour,
   onSwipeLockChange, onSignOut, onDeleteAccount,
@@ -312,13 +314,14 @@ export default function ProfileScreen({
 
         <Reanimated.View entering={rise(1)}>
           <Friends userId={userId} username={currentUsername} visible={visible} onSwipeLockChange={onSwipeLockChange} dark={dark} />
+          <Recordings userId={userId} visible={visible} onSwipeLockChange={onSwipeLockChange} dark={dark} />
         </Reanimated.View>
 
         <Group i={2} title={tr("Blocking")} dark={dark}>
           {/* Only when something is wrong: "approved" is a row nobody can act on,
               and "unavailable" (simulator, Expo Go) can't be fixed from here. */}
           {screenTimeStatus !== "approved" && screenTimeStatus !== "unavailable" && (
-            <Row Icon={PhoneIcon} color="#E8431A" title={tr("Screen Time access")} value={tr("Off")} onPress={onRequestScreenTime} dark={dark} />
+            <Row Icon={PhoneIcon} color="#D33A4B" title={tr("Screen Time access")} value={tr("Off")} onPress={onRequestScreenTime} dark={dark} />
           )}
           <Row Icon={LockIcon} color="#2450F0" title={tr("Blocked apps")} value={String(blockedCount)} dark={dark}
             onPress={async () => { await onOpenBlockedApps(); refreshBlocked(); }} />
@@ -326,7 +329,7 @@ export default function ProfileScreen({
         </Group>
 
         <Group i={3} title={tr("Drift")} dark={dark}>
-          <Row Icon={SparkleIcon} color="#E8431A" title={tr("Replay the tour")} onPress={onReplayTour} dark={dark} />
+          <Row Icon={SparkleIcon} color="#0E9F6E" title={tr("Replay the tour")} onPress={onReplayTour} dark={dark} />
           {!!onPreviewUpdateTour && <Row Icon={SparkleIcon} color="#55628A" title="Update tour (dev)" onPress={onPreviewUpdateTour} dark={dark} />}
           <View style={{ height: 6 }} />
           <LanguagePicker dark={dark} rowStyle={link} textStyle={linkText} chevronStyle={chevron} />
@@ -352,7 +355,7 @@ export default function ProfileScreen({
       <FeedbackModal visible={feedbackOpen} onClose={() => setFeedbackOpen(false)} userId={userId} username={username} dark={dark} />
     </View>
   );
-}
+});
 
 const s = StyleSheet.create({
   badge: { position: "absolute", right: -4, bottom: -4, width: 36, height: 36, borderRadius: 18, borderWidth: 4, alignItems: "center", justifyContent: "center" },

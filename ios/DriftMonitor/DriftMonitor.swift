@@ -46,7 +46,8 @@ class DriftMonitor: DeviceActivityMonitor {
       // The user is mid-session on their blocked apps and still has balance.
       // This is the only moment iOS actually tells us that, so it's where the
       // "is this still the move?" nudge belongs.
-      nudgeStillTheMove(minutesIn: checkpointSec / 60)
+      // Checkpoints are a minute apart, so only every fifth one may speak.
+      if checkpointSec % 300 == 0 { nudgeStillTheMove(minutesIn: checkpointSec / 60) }
       return
     }
 

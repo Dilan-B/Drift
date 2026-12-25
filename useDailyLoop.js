@@ -9,7 +9,6 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState } from "react-native";
-import * as Lockbox from "./lockbox";
 import { setPlannedDay } from "./screenTime";
 import {
   claimReward, emptyDay, loadDay, loadSession, planDayKey, saveDay, saveSession, workedMinutes,
@@ -56,19 +55,13 @@ export function useDailyLoop({ userId, enabled, family = false }) {
     let cancelled = false;
     (async () => {
       const [day, saved] = await Promise.all([loadDay(userId, planDayKey()), loadSession(userId)]);
-      let next = { day, session: saved?.task?.id && saved.phase === "running" ? saved : null };
-      if (next.session?.mode === "lockbox" && !(await Lockbox.getSession())) {
-        // Lockbox settled it but the app died before we heard. Its history knows.
-        const last = (await Lockbox.getHistory()).pop();
-        const won = last?.status === "completed" && last.startedAt >= next.session.openedAt;
-        next = won ? toProof(next.session, last.minutes, day) : { day, session: null };
-      }
+      const next = { day, session: saved?.task?.id && saved.phase === "running" ? saved : null };
       if (cancelled) return;
       apply({ uid: userId, ...next });
       setPlannedDay(next.day.planned ? next.day.day : "none");
     })();
     return () => { cancelled = true; };
-  }, [userId, enabled, family, apply, toProof]);
+  }, [userId, enabled, family, apply]);
 
   // ── New plan day, while the app is open or on return to it ──
   useEffect(() => {
@@ -87,12 +80,10 @@ export function useDailyLoop({ userId, enabled, family = false }) {
     setPlannedDay(ref.current.day.day);
   }, [apply]);
 
-  const begin = useCallback(async (task, mode) => {
-    // A Lockbox session left behind by the Drift In tab would otherwise be
-    // restored in place of this one.
-    if (mode === "lockbox") await Lockbox.clearSession();
+  /** Filming has a moment of setting up first; the plain timer starts at once. */
+  const begin = useCallback((task, mode) => {
     const now = Date.now();
-    apply({ session: { task, mode, phase: mode === "lockbox" ? "placing" : "running", openedAt: now, startedAt: now } });
+    apply({ session: { task, mode, phase: mode === "away" ? "running" : "placing", openedAt: now, startedAt: now } });
   }, [apply]);
 
   const setPhase = useCallback((phase) => {
@@ -102,7 +93,7 @@ export function useDailyLoop({ userId, enabled, family = false }) {
 
   const drop = useCallback(() => apply({ session: null }), [apply]);
 
-  /** Work is over. `minutes` comes from Lockbox; otherwise the clock decides. */
+  /** Work is over. `minutes` comes from a recording; otherwise the clock decides. */
   const finish = useCallback((minutes) => {
     const s = ref.current.session;
     if (!s) return null;

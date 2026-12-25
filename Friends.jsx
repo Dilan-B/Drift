@@ -7,7 +7,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator, Alert, Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View,
 } from "react-native";
-import Reanimated, { FadeOutLeft, LinearTransition, SlideInDown, ZoomIn } from "react-native-reanimated";
+import Reanimated, { Easing, FadeInDown, FadeOutLeft, LinearTransition } from "react-native-reanimated";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Svg, { Path } from "react-native-svg";
 import { supabase, getFriendsWithScreenTime } from "./supabase";
@@ -16,10 +16,10 @@ import { contactsAvailable, findContactsOnDrift, inviteContacts } from "./contac
 import { notifyFriendRequest } from "./notifications";
 import { CheckIcon, ShareIcon, UsersIcon } from "./Icons";
 import { FF, FIRE, getTheme } from "./theme";
-import { Press, rise } from "./Motion";
+import { Press, rise, settle } from "./Motion";
 import { tr } from "./i18n";
 
-const TINTS = ["#2450F0", "#0E9F6E", "#C63BE0", "#12A5C8", "#E8431A", "#7A5CFF"];
+const TINTS = ["#2450F0", "#0E9F6E", "#C63BE0", "#12A5C8", "#E0457B", "#7A5CFF"];
 const tintFor = (name = "") => TINTS[[...name].reduce((n, c) => n + c.charCodeAt(0), 0) % TINTS.length];
 const cleanUsername = (raw) => (raw || "").trim().toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 20);
 
@@ -40,7 +40,7 @@ function Sheet({ visible, onClose, dark, children }) {
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <KeyboardAvoidingView style={{ flex: 1, justifyContent: "flex-end" }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <Pressable style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(7,11,42,0.6)" }]} onPress={onClose} accessibilityLabel={tr("Close")} />
-        <Reanimated.View entering={SlideInDown.springify().damping(19).stiffness(210)} style={{
+        <Reanimated.View entering={FadeInDown.duration(240).easing(Easing.out(Easing.cubic))} style={{
           backgroundColor: paper.warm, borderTopLeftRadius: 38, borderTopRightRadius: 38,
           paddingHorizontal: 24, paddingTop: 28, paddingBottom: Platform.OS === "ios" ? 40 : 24,
         }}>
@@ -264,7 +264,7 @@ export default function Friends({ userId, username, visible, onSwipeLockChange, 
         </Press>
         {friends === null && <ActivityIndicator color={ink.mid} style={{ height: 62, marginLeft: 10 }} />}
         {friends?.map((f, i) => (
-          <Reanimated.View key={f.id} entering={ZoomIn.delay(Math.min(i, 8) * 50).springify().damping(13)} layout={LinearTransition}>
+          <Reanimated.View key={f.id} entering={settle(i)} layout={LinearTransition}>
             <Press onPress={() => setOpen(f)} style={{ width: 66, alignItems: "center", gap: 7 }}>
               <Avatar name={f.username} uri={f.avatar_url} />
               <Text style={{ fontFamily: FF.bodyMed, fontSize: 13, color: ink.deep }} numberOfLines={1}>{f.username}</Text>

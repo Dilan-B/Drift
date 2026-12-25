@@ -226,7 +226,7 @@ export default function PaywallScreen({
   };
 
   useEffect(() => {
-    Animated.spring(entrance, { toValue: 1, friction: 8, tension: 40, useNativeDriver: true }).start();
+    Animated.spring(entrance, { toValue: 1, friction: 8, tension: 40, overshootClamping: true, useNativeDriver: true }).start();
   }, [entrance]);
 
   const paper = dark
@@ -391,7 +391,7 @@ export default function PaywallScreen({
     ? tr("You set the rules. They earn their screen time with real tasks.")
     // What Pro adds over the free plan — the person reading this is already
     // using the free plan, so selling them what they have is wasted space.
-    : tr("Block every app, unlimited tasks, Lockbox and your full plant.");
+    : tr("Block every app and plan unlimited tasks.");
 
   // Loyalty pricing (loyaltyPricing.js): monthly gets cheaper the longer
   // someone stays. Shown only when the switch is on AND the floor offer exists

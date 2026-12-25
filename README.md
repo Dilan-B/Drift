@@ -20,10 +20,8 @@ the time is credited.
   picture of a living room just because it was told to look for them.
 - **Families.** Parents assign tasks, approve or reject proof, and set app
   policies on a child's device.
-- **Lockbox.** Put the phone in an AR box and leave it there. Lift it and a
-  countdown starts, driven by on-device motion detection.
-- **Sleep guard.** Tap an NFC tag in another room before bed; in the morning
-  Drift checks from motion history that the phone actually stayed there.
+- **Record yourself.** Film the session and get a ten-second timelapse, made and
+  kept on the phone. Five stills from it are the proof.
 - **Widgets, Live Activities and Siri intents**, plus 20 languages.
 
 ## Architecture
@@ -33,7 +31,7 @@ the time is credited.
 │iOS app (Expo / React Native)   │        │Supabase                            │
 │ Drift.jsx shell, JS/JSX        │──JWT──▶│ Edge Functions (Deno/TS)           │
 │ Native modules (Swift):        │        │  verify-task, evaluate-task        │
-│  ScreenTime, Lockbox,          │        │    -> OpenAI (server-side only)    │
+│  ScreenTime, timelapse,        │        │    -> OpenAI (server-side only)    │
 │  SleepGuard                    │        │  revenuecat-webhook <- RevenueCat  │
 └────────────────────────────────┘        │  family + push functions           │
                                           │ Postgres + RLS                     │
@@ -74,7 +72,7 @@ A few decisions worth calling out:
 | --- | --- |
 | `App.js`, `Drift.jsx`, `*.jsx` | App shell, screens and modals |
 | `screenTime.js`, `blockedApps.js` | JS side of the Screen Time bridge |
-| `ios/Drift/` | Native modules (Screen Time, Lockbox AR, Sleep Guard) |
+| `ios/Drift/` | Native modules (Screen Time, timelapse) |
 | `ios/DriftMonitor`, `ios/DriftShield`, `ios/DriftWidgets` | App extensions |
 | `supabase/functions/` | Edge functions |
 | `supabase/admin/` | Annotated schema history (`schema_v*.sql`): explains *why* |

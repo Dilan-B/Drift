@@ -38,6 +38,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import Svg, { Path, Circle as SvgCircle } from "react-native-svg";
 import {
   CheckIcon,
+  ClockIcon,
   CloseIcon,
 } from "./Icons";
 import {
@@ -63,13 +64,18 @@ import { claimReviewPrompt, readyForReview } from "./reviewPrompt";
 import TutorialOverlay from "./TutorialOverlay";
 import { markWhatsNewSeen, whatsNewDue } from "./whatsNew";
 import Sky from "./Sky";
-import Rocket from "./RocketArt";
+import steady from "./steady";
+import { GREEN, PAPER, drawVeil, useHoldOpening, useIntroDone, useOpened } from "./Opening";
+import { Door, Hills } from "./Land";
+import { Ground, useArrival } from "./Arrival";
+import { clearRecordings } from "./recordings";
 import { Burst, Press, RollingTime, rise } from "./Motion";
 import Reanimated, {
   FadeOutLeft, LinearTransition, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming,
 } from "react-native-reanimated";
 import { useDailyLoop } from "./useDailyLoop";
 import { PlanCard, StartTaskSheet, RewardSheet, SavedWorkRow, TaskSessionScreen } from "./TaskSession";
+import Tip, { useTip } from "./Tip";
 import {
   PLAN_GRANT_MINUTES, PLAN_LEDGER_REASON, PLAN_MIN_TASKS, balanceAfterPlan, planGrantedOnServer, repeatableTasks,
 } from "./dayPlan";
@@ -95,19 +101,15 @@ const ink = {
 const paper = { warm: "#F4F9F6", card: "#FFFFFF" };
 
 /**
- * The boot splash. Shown while fonts load, while the app hydrates, and — the
- * one that matters — while entitlement is still undecided. That last case is
- * why this is a shared component: the paywall gate must be able to show
- * *something that isn't the app* without triplicating this markup.
+ * Shown while fonts load, while the app hydrates, and — the one that matters —
+ * while entitlement is still undecided: the paywall gate must be able to show
+ * something that isn't the app. It's the opening's own green, and keeps the
+ * opening (Opening.jsx) in front until there is something to reveal.
  */
 function BootSplash() {
-  return (
-    <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: ink.void }}>
-      <StatusBar barStyle="light-content" />
-      <Text style={{ fontFamily: "Georgia", fontSize: 52, color: "#2FAB72" }}>D</Text>
-      <Text style={{ fontFamily: "Georgia", fontSize: 12, color: "#4A8060", letterSpacing: 5, marginTop: 4 }}>{tr("DRIFT")}</Text>
-    </View>
-  );
+  useHoldOpening();
+  const opened = useOpened();
+  return <View style={{ flex: 1, backgroundColor: opened ? PAPER : GREEN }} />;
 }
 // Legacy aliases, remapped onto the organic-editorial system (theme.js FF).
 // Older corners of this file still reference these names; pointing them at the
@@ -428,15 +430,21 @@ function AddTaskOverlay({ onSave, onClose }) {
   const [evalError,  setEvalError]  = useState("");
   const [saved,      setSaved]      = useState(false);
   const entrance = useRef(new Animated.Value(0)).current;
+  const titleRef = useRef(null);
 
   useEffect(() => {
     Animated.spring(entrance, {
       toValue: 1,
       useNativeDriver: true,
-      damping: 18,
+      damping: 24,
       stiffness: 180,
+      overshootClamping: true,
       mass: 0.8,
     }).start();
+    // Not autoFocus: iOS blocks the UI while it loads its first keyboard, so
+    // the screen has to be standing still by then.
+    const id = setTimeout(() => titleRef.current?.focus(), 380);
+    return () => clearTimeout(id);
   }, [entrance]);
 
   const closeWithAnimation = useCallback((success = false) => {
@@ -465,7 +473,7 @@ function AddTaskOverlay({ onSave, onClose }) {
         if (gs.dx > 100) {
           Animated.timing(slideX, { toValue: 400, duration: 180, useNativeDriver: true }).start(() => closeWithAnimation(false));
         } else {
-          Animated.spring(slideX, { toValue: 0, useNativeDriver: true }).start();
+          Animated.spring(slideX, { toValue: 0, useNativeDriver: true, overshootClamping: true }).start();
         }
       },
     })
@@ -572,7 +580,7 @@ function AddTaskOverlay({ onSave, onClose }) {
             showsVerticalScrollIndicator={false}
           >
             <TextInput
-              value={title} onChangeText={setTitle} autoFocus multiline submitBehavior="blurAndSubmit"
+              ref={titleRef} value={title} onChangeText={setTitle} multiline submitBehavior="blurAndSubmit"
               accessibilityLabel={tr("What needs doing?")}
               placeholder={tr("What needs doing?")}
               placeholderTextColor={ink.faint}
@@ -672,14 +680,14 @@ function StatPill({ label, value, dark }) {
   );
 }
 
-function TaskRow({ task: t, index, ready, onOpen, onDelete, onSwipeLockChange, dark }) {
+const TaskRow = steady(function TaskRow({ task: t, index, ready, onOpen, onDelete, onSwipeLockChange, dark }) {
   const { ink, paper, earn } = getTheme(dark);
   const askDelete = () => Alert.alert(tr("Delete {{title}} task?", { title: t.title }), tr("\"{{title}}\" will be removed from today.", { title: t.title }), [
     { text: tr("Cancel"), style: "cancel" },
     { text: tr("Delete"), style: "destructive", onPress: () => onDelete?.(t.id) },
   ]);
   return (
-    <Reanimated.View entering={rise(index + 2)} exiting={FadeOutLeft.duration(220)} layout={LinearTransition.springify().damping(18)} style={{ marginBottom: 12 }}>
+    <Reanimated.View entering={rise(index + 2)} exiting={FadeOutLeft.duration(220)} layout={LinearTransition.duration(240)} style={{ marginBottom: 12 }}>
       <Swipeable
         onDelete={() => onDelete?.(t.id)}
         confirmTitle={tr("Delete {{title}} task?", { title: t.title })}
@@ -705,21 +713,27 @@ function TaskRow({ task: t, index, ready, onOpen, onDelete, onSwipeLockChange, d
       </Swipeable>
     </Reanimated.View>
   );
-}
+});
 
 // The balance sits straight on the sky (Sky.jsx, behind the whole app). The task
 // list is a sheet over it, and the sun sets behind that sheet's edge.
-function TodayView({ tasks, credits, onOpenTask, plan, proofs, bankMinutes = 0, onOpenReward, onDelete, onAdd, scrollRef, onSwipeLockChange, dark, secLeft, burst }) {
+const TodayView = steady(function TodayView({ tasks, credits, onOpenTask, plan, proofs, bankMinutes = 0, onOpenReward, onDelete, onAdd, scrollRef, onSwipeLockChange, dark, secLeft, burst, arrival, outside }) {
   const { ink, paper, earn } = getTheme(dark);
   const { height: H } = useWindowDimensions();
   const onDeep = dark ? "#0A1230" : "#FFFFFF";
   const pending = tasks.filter(t => !t.done);
   const done = tasks.filter(t => t.done);
   const unlocked = secLeft > 0;
+  const mood = plan ? "locked" : unlocked ? "open" : "empty", hills = plan ? 104 : 132;
 
   return (
-    <ScrollView ref={scrollRef} style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false}>
-      <View style={{ paddingHorizontal: 24, minHeight: H * 0.33, justifyContent: "flex-end", paddingBottom: 26 }}>
+    <ScrollView ref={scrollRef} style={{ flex: 1, overflow: outside ? "visible" : "hidden" }} contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false}>
+      <View style={{ paddingHorizontal: 24, minHeight: H * 0.33, justifyContent: "flex-end", paddingBottom: plan ? 46 : 74 }}>
+        <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, bottom: -44 }}>
+          <Hills dark={dark} mood={mood} height={hills} />
+          {outside && <Ground dark={dark} mood={mood} hills={hills} />}
+        </View>
+        <Reanimated.View style={arrival.hero}>
         {plan ? (
           <PlanCard {...plan} onAdd={onAdd} taskCount={tasks.length} dark={dark} />
         ) : (
@@ -735,21 +749,17 @@ function TodayView({ tasks, credits, onOpenTask, plan, proofs, bankMinutes = 0, 
               <StatPill dark={dark} value={fmtMins(credits.earned || 0)} label={tr("earned")} />
               <StatPill dark={dark} value={fmtMins(credits.spent || 0)} label={tr("used")} />
             </View>
-            {/* Blocking can land a little after the balance hits zero; saying so
-                heads off "it didn't block instantly". */}
-            {unlocked && (
-              <Text style={{ fontFamily: FF.body, fontSize: 12, lineHeight: 17, color: ink.mid, marginTop: 12, maxWidth: 220 }}>
-                {tr("iOS enforces blocking in ~15-minute windows, so timing is approximate.")}
-              </Text>
-            )}
           </Reanimated.View>
         )}
+        </Reanimated.View>
       </View>
 
-      <View style={{ flexGrow: 1, backgroundColor: paper.warm, borderTopLeftRadius: 38, borderTopRightRadius: 38, paddingHorizontal: 18, paddingTop: 24, paddingBottom: 140 }}>
+      <Reanimated.View style={[{ flexGrow: 1, backgroundColor: paper.warm, borderTopLeftRadius: 38, borderTopRightRadius: 38, paddingHorizontal: 18, paddingTop: 24, paddingBottom: 140 }, arrival.sheet]}>
+        {/* Carries the sheet on behind the tab bar while the land is still there. */}
+        {outside && <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: "100%", height: H * 0.5, backgroundColor: paper.warm }} />}
         <SavedWorkRow bankMinutes={bankMinutes} onPress={onOpenReward} dark={dark} />
 
-        <Reanimated.View entering={rise(1)} layout={LinearTransition.springify().damping(18)} style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 18, paddingLeft: 6 }}>
+        <Reanimated.View entering={rise(1)} layout={LinearTransition.duration(240)} style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 18, paddingLeft: 6 }}>
           <Text style={{ fontFamily: FF.display, fontSize: 28, letterSpacing: -0.8, color: ink.deep }}>{tr("Today")}</Text>
           <Press onPress={onAdd} haptic="Medium" style={{ flexDirection: "row", alignItems: "center", gap: 7, height: 46, paddingHorizontal: 18, borderRadius: 23, backgroundColor: earn.deep }}>
             <PlusGlyph color={onDeep} />
@@ -759,7 +769,7 @@ function TodayView({ tasks, credits, onOpenTask, plan, proofs, bankMinutes = 0, 
 
         {tasks.length === 0 && (
           <Reanimated.View entering={rise(2)} style={{ alignItems: "center", paddingTop: 26 }}>
-            <Rocket width={74} />
+            <Door width={78} />
             <Text style={{ fontFamily: FF.display, fontSize: 22, color: ink.deep, marginTop: 16, letterSpacing: -0.4 }}>{tr("No tasks")}</Text>
             <Text style={{ fontFamily: FF.body, fontSize: 15, color: ink.mid, marginTop: 4 }}>{tr("Add one to begin.")}</Text>
           </Reanimated.View>
@@ -770,7 +780,7 @@ function TodayView({ tasks, credits, onOpenTask, plan, proofs, bankMinutes = 0, 
         ))}
 
         {done.length > 0 && (
-          <Reanimated.View layout={LinearTransition.springify().damping(18)} style={{ marginTop: pending.length ? 16 : 0, paddingHorizontal: 6 }}>
+          <Reanimated.View layout={LinearTransition.duration(240)} style={{ marginTop: pending.length ? 16 : 0, paddingHorizontal: 6 }}>
             <Text style={{ fontFamily: FF.bodyBold, fontSize: 15, color: ink.mid, marginBottom: 8 }}>{tr("Done")}</Text>
             {done.map((t, i) => (
               <Reanimated.View key={t.id} entering={rise(i)} style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 9 }}>
@@ -783,10 +793,10 @@ function TodayView({ tasks, credits, onOpenTask, plan, proofs, bankMinutes = 0, 
             ))}
           </Reanimated.View>
         )}
-      </View>
+      </Reanimated.View>
     </ScrollView>
   );
-}
+});
 
 function PlusGlyph({ color }) {
   return <Svg width={15} height={15} viewBox="0 0 16 16"><Path d="M8 2v12M2 8h12" stroke={color} strokeWidth={2.6} strokeLinecap="round" /></Svg>;
@@ -1060,7 +1070,7 @@ function ThemeToggleButton({ darkMode, onToggle, color }) {
   const handle = () => {
     turns.current += 1;
     Animated.spring(spin, {
-      toValue: turns.current, useNativeDriver: true, damping: 11, stiffness: 120, mass: 0.9,
+      toValue: turns.current, useNativeDriver: true, damping: 21, stiffness: 120, mass: 0.9, overshootClamping: true,
     }).start();
     onToggle();
   };
@@ -1088,14 +1098,14 @@ function ThemeToggleButton({ darkMode, onToggle, color }) {
   );
 }
 
-// ── Bottom-nav tab with bounce-on-select + press feedback ────
+// ── Bottom-nav tab with press feedback ────
 // Every tab but Today is a rounded sheet lying on the sky.
 const PANE_SHEET = { borderTopLeftRadius: 38, borderTopRightRadius: 38, overflow: "hidden" };
 
 function TabItem({ tab: t, active, onPress, on, off }) {
   const pop = useSharedValue(1);
   useEffect(() => {
-    if (active) pop.value = withSequence(withTiming(0.72, { duration: 70 }), withSpring(1, { damping: 7, stiffness: 300, mass: 0.6 }));
+    if (active) pop.value = withSequence(withTiming(0.92, { duration: 80 }), withTiming(1, { duration: 140 }));
   }, [active, pop]);
   const icon = useAnimatedStyle(() => ({ transform: [{ scale: pop.value }] }));
   return (
@@ -1112,8 +1122,8 @@ function TabBar({ tab, onTab, dark }) {
   const idx = Math.max(0, TABS.findIndex(t => t.id === tab));
   const x = useSharedValue(idx), stretch = useSharedValue(0);
   useEffect(() => {
-    x.value = withSpring(idx, { damping: 16, stiffness: 190, mass: 0.8 });
-    stretch.value = withSequence(withTiming(1, { duration: 110 }), withSpring(0, { damping: 10, stiffness: 200 }));
+    x.value = withSpring(idx, { damping: 25, stiffness: 190, mass: 0.8, overshootClamping: true });
+    stretch.value = withSequence(withTiming(1, { duration: 110 }), withTiming(0, { duration: 160 }));
   }, [idx, x, stretch]);
   const blob = useAnimatedStyle(() => ({ transform: [{ translateX: x.value * w }, { scaleX: 1 + stretch.value * 0.14 }, { scaleY: 1 - stretch.value * 0.1 }] }));
   return (
@@ -1170,8 +1180,12 @@ export default function App() {
   // (pick apps to block, then the tour). Deliberately a QUEUE rather than an
   // immediate trigger — see the effect that drains it.
   const [pendingFirstRun,      setPendingFirstRun]      = useState(false);
+  const introDone = useIntroDone();
+  const timingTip = useTip("timing_note");
   const [tour, setTour] = useState(null); // "first" (new account) | "update" (what's new)
   const [burst, setBurst] = useState(0); // bump when time is unlocked
+  const arrive = useSharedValue(1); // 0 = outside the tour's door, 1 = in the app
+  const arrival = useArrival(arrive);
   const [todayRun, setTodayRun] = useState(0); // bump to replay Today's entrance
   const todayScrollRef = useRef(null); // so the tour can reset Today to the top
   const [showReviewPrompt,   setShowReviewPrompt]   = useState(false);
@@ -1275,6 +1289,7 @@ export default function App() {
       useNativeDriver: true,
       tension: 80,
       friction: 13,
+      overshootClamping: true,
     }).start();
   }, [tab, TAB_W]);
 
@@ -1297,6 +1312,7 @@ export default function App() {
       useNativeDriver: true,
       tension: 80,
       friction: 13,
+      overshootClamping: true,
     }).start();
   };
   const tabSwipe = useRef(
@@ -1356,7 +1372,7 @@ export default function App() {
   // "time since Drift was last in the foreground" whenever iOS had not yet
   // reported usage, which billed a locked phone, a phone in a drawer, and time
   // in apps the user never blocked. The cost of usage-only counting is lag:
-  // iOS records usage at checkpoints (5–15 min apart), so the visible balance
+  // iOS records usage at checkpoints (a minute apart), so the visible balance
   // can trail real use by up to one step. Enforcement does not lag — the
   // extension shields at the exact threshold on its own.
   //
@@ -1430,6 +1446,17 @@ export default function App() {
     // Push the spent-down balance to the server too. Without this, the server
     // still holds the pre-drain balance and resurrects it on the next launch
     // (boot restore trusts server balanceSeconds > 0 over fresher local state).
+    // The running monitor has already counted this usage and still ends at the
+    // right moment, so move what it's "armed for" along with the balance. If the
+    // two differ, the shield effect re-arms, which restarts iOS's count and
+    // throws away whatever was watched since the last checkpoint.
+    if (rem > 0) {
+      const still = Math.max(60, rem);
+      setLastArmedSeconds(v => (v > 0 ? still : v));
+      AsyncStorage.getItem("drift_last_armed_seconds")
+        .then(v => { if (Number(v) > 0) return AsyncStorage.setItem("drift_last_armed_seconds", String(still)); })
+        .catch(() => {});
+    }
     if (userIdRef.current) {
       syncProfileStats(userIdRef.current, { balanceSeconds: rem }).catch(() => {});
       // Per-day spend ledger, separate from credits.spent — that one is a
@@ -1793,6 +1820,7 @@ export default function App() {
       }
     } catch {}
     setAppMode(acctType);
+    await drawVeil(); // sign-up clears into whatever comes next, once that has loaded
     setOnboarding(false);
     setSignInOnly(false);
     const hadOnboarded = await AsyncStorage.getItem("drift_onboarded");
@@ -1869,9 +1897,13 @@ export default function App() {
   useEffect(() => {
     if (!pendingFirstRun) return;
     if (screen !== "app" || appMode !== "personal") return;
-    setPendingFirstRun(false);
-    setFirstTimeBlockedApps(true);
-    setShowBlockedApps(true);
+    // Let them land in the app first.
+    const id = setTimeout(() => {
+      setPendingFirstRun(false);
+      setFirstTimeBlockedApps(true);
+      setShowBlockedApps(true);
+    }, 1300);
+    return () => clearTimeout(id);
   }, [pendingFirstRun, screen, appMode]);
 
   // Supabase email confirmation links open here before a user is signed in.
@@ -2425,8 +2457,9 @@ export default function App() {
             }
           }
         }
-        setScreen("app");
+        // Before the app shows, so the opening leads straight into the tour.
         if (await whatsNewDue(session.user)) setTour("update");
+        setScreen("app");
       } catch { setScreen("app"); }
     })();
   }, []);
@@ -2658,10 +2691,9 @@ export default function App() {
     loop.begin(task, mode);
   };
 
-  // Stable: LockboxScreen settles through closures from its first render.
+  // Stable: the session screens settle through closures from their first render.
   const { finish: loopFinish, setPhase: loopSetPhase } = loop;
   const taskRunning  = useCallback(() => loopSetPhase("running"), [loopSetPhase]);
-  const taskLost     = useCallback(() => loopSetPhase("lost"), [loopSetPhase]);
   const taskFinished = useCallback((minutes) => {
     const task = loopFinish(minutes);
     if (task) setProofTask(task);
@@ -2701,14 +2733,15 @@ export default function App() {
     syncScreenTime(userId, earned).catch(() => {});
   };
 
-  // Lock-screen countdown while a task runs, including after a relaunch.
-  const runningTask = loop.session?.phase === "running" ? loop.session : null;
+  // Lock-screen countdown while a task runs, including after a relaunch. Not for
+  // a recording: its clock stops when you leave the app, so this would be wrong.
+  const runningTask = loop.session?.phase === "running" && loop.session.mode !== "record" ? loop.session : null;
   useEffect(() => {
     if (!runningTask) return;
     const left = Math.round((runningTask.startedAt + runningTask.task.minutes * 60_000 - Date.now()) / 1000);
     if (left < 60) return;
     startDriftInLiveActivity(
-      runningTask.task.title, left, runningTask.mode === "lockbox" ? tr("Lockbox") : tr("On the go"),
+      runningTask.task.title, left, tr("Apps locked"),
     ).catch(() => {});
     return () => { endDriftInLiveActivity().catch(() => {}); };
   }, [runningTask?.task.id, runningTask?.startedAt]);
@@ -2890,6 +2923,7 @@ export default function App() {
         body: apple.code ? { apple_authorization_code: apple.code } : {},
       });
       if (error) throw error;
+      if (me?.id) await clearRecordings(me.id).catch(() => {});
       await signOut({ accountDeleted: true });
       Alert.alert(tr("Account deleted"), tr("Your account has been successfully deleted."));
     } catch (e) {
@@ -2900,7 +2934,7 @@ export default function App() {
 
   // Gate on fonts FIRST so onboarding (welcome / account-type / auth) always
   // renders in the real Drift typefaces, never a system-font fallback flash.
-  if (!fontsLoaded) return <BootSplash />;
+  if (!fontsLoaded || !introDone) return <BootSplash />;
 
   // Mandatory-update gate — blocks the ENTIRE app (onboarding, personal, parent,
   // child) with no way past it but updating. Placed before every other screen.
@@ -3019,20 +3053,21 @@ export default function App() {
     <ThemeContext.Provider value={{ dark: darkMode, theme: activeTheme }}>
     <TouchTracker style={{
       flex: 1,
-      paddingTop: Math.max(Constants.statusBarHeight || 0, 59),
       backgroundColor: th_paper.warm,
     }}>
+      <Reanimated.View style={[{ flex: 1, paddingTop: Math.max(Constants.statusBarHeight || 0, 59) }, arrival.world]}>
       <Sky
-        dark={darkMode} still={tab !== "today"}
+        arrive={arrive}
+        dark={darkMode} still={tab !== "today" || !!tour || !!loop.session}
         mood={loop.needsPlan ? "locked" : displaySecLeft > 0 ? "open" : "empty"}
         level={displaySecLeft / 3600}
       />
       <StatusBar barStyle={darkMode ? "light-content" : "dark-content"} />
 
-        <View style={{
+        <Reanimated.View style={[{
           flexDirection: "row", alignItems: "center",
           paddingHorizontal: 24, paddingTop: 10, paddingBottom: 12, minHeight: 56,
-        }}>
+        }, arrival.header]}>
           <Text style={{
             fontFamily: FF.mark,
             fontSize: 21,
@@ -3078,11 +3113,11 @@ export default function App() {
 
           {/* Theme toggle — moon/sun with a satisfying spin on toggle */}
           <ThemeToggleButton darkMode={darkMode} onToggle={toggleDark} color={th_ink.deep} />
-        </View>
+        </Reanimated.View>
 
       {/* Both tabs stay mounted; the row slides, following the finger on a swipe. */}
       <View
-        style={{ flex: 1, overflow: "hidden", backgroundColor: "transparent" }}
+        style={{ flex: 1, overflow: tour ? "visible" : "hidden", backgroundColor: "transparent" }}
         {...tabSwipe.panHandlers}
       >
         <Animated.View style={{
@@ -3094,6 +3129,8 @@ export default function App() {
           <View style={{ width: TAB_W, height: "100%" }}>
             <TodayView
               key={todayRun}
+              arrival={arrival}
+              outside={!!tour}
               tasks={tasks}
               credits={displayCredits}
               onOpenTask={openTask}
@@ -3145,12 +3182,13 @@ export default function App() {
       </View>
 
       {/* ── Floating tab island — icons with labels stacked beneath ── */}
-      <View style={{
+      <Reanimated.View style={[{
         paddingHorizontal: 16, paddingTop: 4, pointerEvents: "box-none",
         paddingBottom: Platform.OS === "ios" ? 28 : 12, // clears the home indicator
-      }}>
+      }, arrival.dock]}>
         <TabBar tab={tab} onTab={setTab} dark={darkMode} />
-      </View>
+      </Reanimated.View>
+      </Reanimated.View>
 
       {/* Add task overlay */}
       {overlay && (
@@ -3166,8 +3204,9 @@ export default function App() {
       <StartTaskSheet task={startTask} onPick={beginTask} onClose={() => setStartTask(null)} dark={darkMode} />
       <TaskSessionScreen
         session={loop.session}
+        userId={userId}
+        onFallback={() => loop.begin(loop.session.task, "away")}
         onRunning={taskRunning}
-        onLost={taskLost}
         onFinish={taskFinished}
         onCancel={loop.drop}
         dark={darkMode}
@@ -3186,6 +3225,14 @@ export default function App() {
           onClose={() => setRewardOpen(false)}
           dark={darkMode}
         />
+      )}
+
+      {/* Blocking can land a little after the balance hits zero; saying so once
+          heads off "it didn't block instantly". */}
+      {displaySecLeft > 0 && tab === "today" && !tour && !pendingFirstRun && !overlay && !startTask && !loop.session && !proofTask && !rewardOpen && !showBlockedApps && (
+        <Tip tip={timingTip} dark={darkMode} title={tr("Timing is approximate")} rows={[
+          { Icon: ClockIcon, text: tr("iOS checks blocked apps about every 15 minutes, so they can lock or unlock a little late. That's normal.") },
+        ]} />
       )}
 
       {/* Blocked apps modal (onboarding + ongoing management) */}
@@ -3207,7 +3254,9 @@ export default function App() {
         <TutorialOverlay
           key={tour}
           kind={tour}
-          // Clouds cover the screen here, so Today can start its entrance unseen.
+          arrive={arrive}
+          dark={darkMode}
+          // The tour hides the app here; Today is what waits behind its door.
           onCovered={() => { setTab("today"); setTodayRun(n => n + 1); }}
           onDone={() => {
             if (tour === "update") markWhatsNewSeen(userId);

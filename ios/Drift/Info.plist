@@ -63,7 +63,7 @@
 		<true/>
 	</dict>
 	<key>NSCameraUsageDescription</key>
-	<string>Drift uses your camera to take proof photos for your tasks, to set your profile picture, and to place the Lockbox on a real surface using augmented reality.</string>
+	<string>Drift uses your camera to take proof photos for your tasks, to record a timelapse of you working, and to set your profile picture.</string>
 	<key>NSContactsUsageDescription</key>
 	<string>Drift can match your contacts to find friends already on Drift. Contact emails are hashed on your device and never uploaded in plain text.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
@@ -71,11 +71,11 @@
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Drift uses your location to save the places you choose, so it can suggest a task when you arrive. Your location stays on your device.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Drift does not record audio. This permission is required by a camera component used for pose detection.</string>
+	<string>Drift does not record audio. This permission is required by a camera component.</string>
 	<key>NSMotionUsageDescription</key>
-	<string>Drift uses motion data to check your phone stays put during a Lockbox session, including while the screen is off. Motion data is read on your device and never uploaded.</string>
+	<string>Drift's camera uses motion data to tell which way up your phone is. It's read on your device and never uploaded.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>Drift may save a screenshot to your photo library if you choose to share your progress.</string>
+	<string>Drift saves your timelapses and screenshots to your photo library when you choose to.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Drift needs access to your photos to attach a proof image to a task or to set your profile avatar.</string>
 	<key>NSSupportsLiveActivities</key>
