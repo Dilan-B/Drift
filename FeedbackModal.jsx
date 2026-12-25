@@ -59,7 +59,7 @@ export default function FeedbackModal({ visible, onClose, userId, username, dark
           </TouchableOpacity>
           <Text style={[s.headerTitle, { color: ink.deep, fontFamily: FK }]}>{tr("Send feedback")}</Text>
           <TouchableOpacity onPress={submit}>
-            <Text style={[s.headerSend, { color: earn.green }]}>{tr("Send")}</Text>
+            <Text style={[s.headerSend, { color: earn.sage }]}>{tr("Send")}</Text>
           </TouchableOpacity>
         </View>
 
@@ -89,7 +89,7 @@ export default function FeedbackModal({ visible, onClose, userId, username, dark
 
           <TouchableOpacity onPress={() => openMail()} style={{ marginTop: 24, padding: 14, alignItems: "center" }}>
             <Text style={{ color: ink.mid, fontSize: 13 }}>
-              {tr("Tap to open Mail to")}{" "} <Text style={{ color: earn.green }}>{FEEDBACK_EMAIL}</Text>
+              {tr("Tap to open Mail to")}{" "} <Text style={{ color: earn.sage }}>{FEEDBACK_EMAIL}</Text>
             </Text>
           </TouchableOpacity>
         </ScrollView>

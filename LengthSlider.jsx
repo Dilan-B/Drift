@@ -1,8 +1,6 @@
 /**
- * PlantSlider.jsx
- * The length slider with leaves sprouting along the track. One component for
- * every duration/amount picker in the app (Drift In, add-task, Lockbox, the
- * action plan, sleep guard) so they all look and feel the same.
+ * LengthSlider.jsx
+ * The slider for every duration in the app, so they all look and feel the same.
  */
 import React, { useRef } from "react";
 import { View, Text, Animated } from "react-native";
@@ -10,7 +8,7 @@ import Slider from "@react-native-community/slider";
 import { FF } from "./theme";
 import { selectionTick } from "./haptics";
 
-export default function PlantSlider({
+export default function LengthSlider({
   value,
   onValueChange,
   minimumValue,
@@ -24,7 +22,6 @@ export default function PlantSlider({
   rightLabel,
 }) {
   const pct = Math.max(0, Math.min(1, (value - minimumValue) / (maximumValue - minimumValue)));
-  const leaves = [0.2, 0.4, 0.6, 0.8];
 
   // Feedback on each step crossing: a haptic tick plus a quick swell of the
   // filled track. Fired only when the value actually changes step, so dragging
@@ -71,30 +68,6 @@ export default function PlantSlider({
             opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 0.62] }),
           }} />
         </View>
-        {leaves.map((stop, i) => {
-          const grown = pct >= stop;
-          return (
-            <View
-              key={stop}
-              pointerEvents="none"
-              style={{
-                position: "absolute",
-                left: `${stop * 100}%`,
-                top: i % 2 === 0 ? 6 : 18,
-                width: 13,
-                height: 7,
-                borderTopLeftRadius: 9,
-                borderBottomRightRadius: 9,
-                backgroundColor: grown ? accent : soil,
-                opacity: grown ? 0.74 : 0.4,
-                transform: [
-                  { translateX: -6 },
-                  { rotate: i % 2 === 0 ? "-28deg" : "28deg" },
-                ],
-              }}
-            />
-          );
-        })}
         <Slider
           minimumValue={minimumValue}
           maximumValue={maximumValue}

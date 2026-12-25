@@ -547,6 +547,19 @@ class ScreenTimeModule: NSObject {
     resolve(nil)
   }
 
+  /// The last day the user planned (dayPlanRules.js planDayKey), so the shield
+  /// can say "plan your day" in the morning without Drift running. An empty
+  /// string removes it: family accounts have no morning plan.
+  @objc(setPlannedDay:resolver:rejecter:)
+  func setPlannedDay(_ day: String,
+                     resolver resolve: RCTPromiseResolveBlock,
+                     rejecter reject: RCTPromiseRejectBlock) {
+    let defaults = UserDefaults(suiteName: DRIFT_APP_GROUP)
+    if day.isEmpty { defaults?.removeObject(forKey: "drift_planned_day") }
+    else { defaults?.set(day, forKey: "drift_planned_day") }
+    resolve(nil)
+  }
+
   /// Mirror the in-app language into the App Group so the shield, the
   /// DriftMonitor notifications and the widgets use it (they can't see JS).
   @objc(setLanguage:resolver:rejecter:)

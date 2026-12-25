@@ -20,7 +20,7 @@ export default function FamilyProfileModal({
   const t = getTheme(dark);
   // Text sitting on an earn.deep button: light on the dark-green (light theme),
   // dark on the light-green (dark theme) — so it's always legible.
-  const onDeep = dark ? t.ink.void : "#FAF6EE";
+  const onDeep = dark ? t.ink.void : "#FFFFFF";
 
   function confirmDelete() {
     Alert.alert(
@@ -82,7 +82,7 @@ export default function FamilyProfileModal({
             <Text style={[st.rowText, { color: t.ink.deep }]}>{tr("Sign out")}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={[st.row, { borderColor: t.ink.border, backgroundColor: t.paper.card }]} onPress={confirmDelete}>
-            <Text style={[st.rowText, { color: "#B5564B" }]}>{tr("Delete account")}</Text>
+            <Text style={[st.rowText, { color: "#D33A4B" }]}>{tr("Delete account")}</Text>
           </TouchableOpacity>
         </ScrollView>
       </View>

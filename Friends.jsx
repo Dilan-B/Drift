@@ -1,0 +1,298 @@
+/**
+ * Friends.jsx
+ * The friends strip on Profile: who's on Drift with you, new requests, and a
+ * sheet to add someone or see how they're doing today.
+ */
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import {
+  ActivityIndicator, Alert, Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View,
+} from "react-native";
+import Reanimated, { FadeOutLeft, LinearTransition, SlideInDown, ZoomIn } from "react-native-reanimated";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import Svg, { Path } from "react-native-svg";
+import { supabase, getFriendsWithScreenTime } from "./supabase";
+import { cached, invalidateCache, rateLimited } from "./apiGuards";
+import { contactsAvailable, findContactsOnDrift, inviteContacts } from "./contacts";
+import { notifyFriendRequest } from "./notifications";
+import { CheckIcon, ShareIcon, UsersIcon } from "./Icons";
+import { FF, FIRE, getTheme } from "./theme";
+import { Press, rise } from "./Motion";
+import { tr } from "./i18n";
+
+const TINTS = ["#2450F0", "#0E9F6E", "#C63BE0", "#12A5C8", "#E8431A", "#7A5CFF"];
+const tintFor = (name = "") => TINTS[[...name].reduce((n, c) => n + c.charCodeAt(0), 0) % TINTS.length];
+const cleanUsername = (raw) => (raw || "").trim().toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 20);
+
+export function Avatar({ name = "?", uri, size = 62 }) {
+  const box = { width: size, height: size, borderRadius: size / 2 };
+  return uri && !uri.startsWith("data:image/")
+    ? <Image source={{ uri }} style={box} />
+    : (
+      <View style={[box, { backgroundColor: tintFor(name), alignItems: "center", justifyContent: "center" }]}>
+        <Text allowFontScaling={false} style={{ fontFamily: FF.display, fontSize: size * 0.36, color: "#FFFFFF" }}>{name.slice(0, 2).toUpperCase()}</Text>
+      </View>
+    );
+}
+
+function Sheet({ visible, onClose, dark, children }) {
+  const { paper } = getTheme(dark);
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+      <KeyboardAvoidingView style={{ flex: 1, justifyContent: "flex-end" }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+        <Pressable style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(7,11,42,0.6)" }]} onPress={onClose} accessibilityLabel={tr("Close")} />
+        <Reanimated.View entering={SlideInDown.springify().damping(19).stiffness(210)} style={{
+          backgroundColor: paper.warm, borderTopLeftRadius: 38, borderTopRightRadius: 38,
+          paddingHorizontal: 24, paddingTop: 28, paddingBottom: Platform.OS === "ios" ? 40 : 24,
+        }}>
+          {children}
+        </Reanimated.View>
+      </KeyboardAvoidingView>
+    </Modal>
+  );
+}
+
+function RowButton({ Icon, label, onPress, dark, busy }) {
+  const { ink, paper, earn } = getTheme(dark);
+  return (
+    <Press onPress={onPress} disabled={busy} style={{ flexDirection: "row", alignItems: "center", gap: 13, height: 58, borderRadius: 29, paddingHorizontal: 20, backgroundColor: paper.card, marginTop: 10 }}>
+      {busy ? <ActivityIndicator color={earn.deep} /> : <Icon size={20} color={earn.deep} strokeWidth={2.2} />}
+      <Text style={{ fontFamily: FF.bodyMed, fontSize: 16, color: ink.deep }}>{label}</Text>
+    </Press>
+  );
+}
+
+function AddFriend({ userId, username, onAdded, dark }) {
+  const { ink, paper, earn } = getTheme(dark);
+  const onDeep = dark ? "#0A1230" : "#FFFFFF";
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState("");
+  const [note, setNote] = useState(null); // { text, bad }
+  const [matches, setMatches] = useState(null);
+  const [asked, setAsked] = useState({});
+
+  /** Resolves to true once the request exists. */
+  const request = async (id) => {
+    const { error } = await rateLimited(`friend_request_${userId}`, { limit: 20, windowMs: 60_000 }, () =>
+      supabase.from("friendships").insert({ user_id: userId, friend_id: id, status: "pending" }));
+    if (error && error.code !== "23505") throw error;
+  };
+
+  const add = async (e) => {
+    // Return can fire before the last letter reaches state, so read the field.
+    const u = cleanUsername(e?.nativeEvent?.text ?? name);
+    if (!u || busy) return;
+    setBusy("name"); setNote(null);
+    try {
+      // Exact match only: a wildcard search would let anyone list usernames.
+      const { data: p, error } = await rateLimited(`friend_lookup_${userId}`, { limit: 30, windowMs: 60_000 }, () =>
+        cached(`profile_lookup_${u}`, 30_000, () => supabase.from("profiles").select("id, username").ilike("username", u).maybeSingle()));
+      if (error) throw error;
+      if (!p) return setNote({ bad: true, text: tr("@{{username}} doesn't have a Drift account.", { username: u }) });
+      if (p.id === userId) return setNote({ bad: true, text: tr("You can't add yourself.") });
+      // They may have asked first; then this is a yes.
+      const { data: theirs } = await supabase.from("friendships").select("id")
+        .eq("user_id", p.id).eq("friend_id", userId).eq("status", "pending").maybeSingle();
+      if (theirs) {
+        const { error: e } = await supabase.from("friendships").update({ status: "accepted" }).eq("id", theirs.id);
+        if (e) throw e;
+      } else await request(p.id);
+      setName("");
+      setNote({ text: theirs ? tr("You and @{{username}} are now friends", { username: p.username }) : tr("Friend request sent to @{{username}}", { username: p.username }) });
+      onAdded();
+    } catch (e) {
+      setNote({ bad: true, text: e?.message || tr("Please try again.") });
+    } finally { setBusy(""); }
+  };
+
+  const fromContacts = async () => {
+    setBusy("contacts"); setNote(null);
+    const r = await findContactsOnDrift();
+    setBusy("");
+    if (r.denied) return setNote({ bad: true, text: tr("Allow contacts for Drift in Settings to find friends.") });
+    if (r.error) return setNote({ bad: true, text: tr("Please try again.") });
+    const found = r.matches.filter((m) => m.id !== userId);
+    setMatches(found);
+    if (!found.length) setNote({ text: tr("None of your contacts are on Drift yet.") });
+  };
+
+  const askMatch = async (m) => {
+    setAsked((a) => ({ ...a, [m.id]: true }));
+    try { await request(m.id); onAdded(); } catch (e) {
+      setAsked((a) => ({ ...a, [m.id]: false }));
+      setNote({ bad: true, text: e?.message || tr("Please try again.") });
+    }
+  };
+
+  return (
+    <>
+      <Text style={{ fontFamily: FF.display, fontSize: 30, letterSpacing: -0.8, color: ink.deep, marginBottom: 16 }}>{tr("Add a friend")}</Text>
+      <View style={{ flexDirection: "row", gap: 10 }}>
+        <TextInput
+          value={name} onChangeText={(v) => { setName(v); setNote(null); }} placeholder={tr("@username")} placeholderTextColor={ink.mid}
+          autoCapitalize="none" autoCorrect={false} returnKeyType="send" onSubmitEditing={add} maxLength={30} selectionColor={FIRE.main}
+          style={{ flex: 1, height: 58, borderRadius: 29, paddingHorizontal: 22, backgroundColor: paper.card, fontFamily: FF.bodyMed, fontSize: 17, color: ink.deep }}
+        />
+        <Press onPress={add} disabled={!name.trim() || !!busy} haptic="Medium" style={{ height: 58, borderRadius: 29, paddingHorizontal: 24, alignItems: "center", justifyContent: "center", backgroundColor: name.trim() ? earn.deep : paper.sand }}>
+          {busy === "name" ? <ActivityIndicator color={onDeep} /> : <Text style={{ fontFamily: FF.display, fontSize: 16, color: name.trim() ? onDeep : ink.mid }}>{tr("Send")}</Text>}
+        </Press>
+      </View>
+      {!!note && <Text style={{ fontFamily: FF.body, fontSize: 14.5, lineHeight: 20, color: note.bad ? getTheme(dark).danger.fg : ink.deep, marginTop: 12, marginLeft: 8 }}>{note.text}</Text>}
+      {matches?.length > 0 && (
+        <ScrollView style={{ maxHeight: 210, marginTop: 14 }} keyboardShouldPersistTaps="handled">
+          {matches.map((m) => (
+            <View key={m.id} style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 7 }}>
+              <Avatar name={m.username} uri={m.avatar_url} size={42} />
+              <Text style={{ flex: 1, fontFamily: FF.bodyMed, fontSize: 16, color: ink.deep }} numberOfLines={1}>@{m.username}</Text>
+              <Press onPress={() => askMatch(m)} disabled={asked[m.id]} style={{ height: 40, borderRadius: 20, paddingHorizontal: 18, justifyContent: "center", backgroundColor: asked[m.id] ? paper.sand : earn.deep }}>
+                <Text style={{ fontFamily: FF.bodyBold, fontSize: 14, color: asked[m.id] ? ink.mid : onDeep }}>{asked[m.id] ? tr("Sent") : tr("Add")}</Text>
+              </Press>
+            </View>
+          ))}
+        </ScrollView>
+      )}
+      <View style={{ height: 8 }} />
+      {contactsAvailable() && <RowButton Icon={UsersIcon} label={tr("Find friends from contacts")} onPress={fromContacts} busy={busy === "contacts"} dark={dark} />}
+      {!!username && (
+        <RowButton Icon={ShareIcon} label={tr("Share my link")} dark={dark} onPress={() => {
+          const link = `drift://add-friend/${username}`;
+          Share.share({ message: tr("Add me on Drift: {{link}}", { link }) }).catch(() => {});
+        }} />
+      )}
+      <RowButton Icon={ShareIcon} label={tr("Invite someone new")} onPress={inviteContacts} dark={dark} />
+    </>
+  );
+}
+
+export default function Friends({ userId, username, visible, onSwipeLockChange, dark }) {
+  const { ink, paper, earn, danger } = getTheme(dark);
+  const onDeep = dark ? "#0A1230" : "#FFFFFF";
+  const [friends, setFriends] = useState(null);
+  const [requests, setRequests] = useState([]);
+  const [adding, setAdding] = useState(false);
+  const [open, setOpen] = useState(null);
+  const seen = useRef(null); // request ids already known; null until the first load
+
+  const loadFriends = useCallback(async () => {
+    const key = `drift_friends_cache_${userId}`;
+    const data = await getFriendsWithScreenTime(userId).catch(() => null);
+    if (data) { setFriends(data); AsyncStorage.setItem(key, JSON.stringify(data)).catch(() => {}); }
+    else setFriends((f) => f || []);
+  }, [userId]);
+
+  const loadRequests = useCallback(async () => {
+    const { data, error } = await cached(`friend_reqs_${userId}`, 10_000, () => supabase
+      .from("friendships").select("id, user_id, profiles!friendships_user_id_fkey(username, avatar_url)")
+      .eq("friend_id", userId).eq("status", "pending"));
+    if (error || !data) return;
+    // Tell them about requests that arrive now, not the backlog at launch.
+    if (seen.current) data.filter((r) => !seen.current.has(r.id)).forEach((r) => notifyFriendRequest(r.profiles?.username));
+    seen.current = new Set(data.map((r) => r.id));
+    setRequests(data);
+  }, [userId]);
+
+  const reload = useCallback(() => {
+    invalidateCache(`friend_reqs_${userId}`);
+    invalidateCache(`friends_screen_time_${userId}`);
+    loadFriends(); loadRequests();
+  }, [userId, loadFriends, loadRequests]);
+
+  useEffect(() => {
+    if (!userId) return;
+    seen.current = null;
+    setFriends(null); setRequests([]);
+    AsyncStorage.getItem(`drift_friends_cache_${userId}`).then((v) => { if (v) setFriends((f) => f || JSON.parse(v)); }).catch(() => {});
+    loadFriends(); loadRequests();
+    const ch = supabase.channel(`social:${userId}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "friendships" }, reload)
+      .subscribe();
+    return () => { supabase.removeChannel(ch); };
+  }, [userId, loadFriends, loadRequests, reload]);
+
+  // Minutes earned today go stale, so refresh when Profile comes back (cached for 15s).
+  useEffect(() => { if (visible && userId) { loadFriends(); loadRequests(); } }, [visible, userId, loadFriends, loadRequests]);
+
+  const accept = async (r) => {
+    setRequests((l) => l.filter((x) => x.id !== r.id));
+    const { error } = await supabase.from("friendships").update({ status: "accepted" }).eq("id", r.id);
+    if (error) Alert.alert(tr("Error"), error.message);
+    reload();
+  };
+
+  const remove = (f) => Alert.alert(tr("Remove @{{username}}?", { username: f.username }), tr("They won't be told."), [
+    { text: tr("Cancel"), style: "cancel" },
+    {
+      text: tr("Remove"), style: "destructive", onPress: async () => {
+        setOpen(null);
+        setFriends((l) => (l || []).filter((x) => x.id !== f.id));
+        const { error } = await supabase.from("friendships")
+          .update({ status: "removed", removed_at: new Date().toISOString() })
+          .or(`and(user_id.eq.${userId},friend_id.eq.${f.id}),and(user_id.eq.${f.id},friend_id.eq.${userId})`);
+        if (error) Alert.alert(tr("Couldn't remove"), error.message);
+        reload();
+      },
+    },
+  ]);
+
+  return (
+    <View style={{ backgroundColor: paper.card, borderRadius: 34, paddingVertical: 20 }}>
+      <Text style={{ fontFamily: FF.display, fontSize: 22, letterSpacing: -0.5, color: ink.deep, paddingHorizontal: 20 }}>{tr("Friends")}</Text>
+
+      {requests.map((r) => (
+        <Reanimated.View key={r.id} entering={rise(0)} exiting={FadeOutLeft} layout={LinearTransition} style={{ flexDirection: "row", alignItems: "center", gap: 12, marginTop: 14, marginHorizontal: 12, padding: 10, borderRadius: 32, backgroundColor: paper.sand }}>
+          <Avatar name={r.profiles?.username} uri={r.profiles?.avatar_url} size={44} />
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontFamily: FF.bodyBold, fontSize: 15.5, color: ink.deep }} numberOfLines={1}>@{r.profiles?.username}</Text>
+            <Text style={{ fontFamily: FF.body, fontSize: 13, color: ink.mid }}>{tr("Wants to be friends")}</Text>
+          </View>
+          <Press onPress={() => accept(r)} haptic="Medium" accessibilityLabel={tr("Accept")} style={{ width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: earn.deep }}>
+            <CheckIcon size={20} color={onDeep} strokeWidth={2.8} />
+          </Press>
+        </Reanimated.View>
+      ))}
+
+      {/* The strip scrolls sideways, so it holds the tab swipe while touched. */}
+      <ScrollView
+        horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 14, paddingHorizontal: 20, paddingTop: 16 }}
+        onTouchStart={() => onSwipeLockChange?.(true)} onTouchEnd={() => onSwipeLockChange?.(false)}
+        onTouchCancel={() => onSwipeLockChange?.(false)} onScrollEndDrag={() => onSwipeLockChange?.(false)}
+      >
+        <Press onPress={() => setAdding(true)} haptic="Medium" style={{ width: 66, alignItems: "center", gap: 7 }}>
+          <View style={{ width: 62, height: 62, borderRadius: 31, backgroundColor: FIRE.main, alignItems: "center", justifyContent: "center" }}>
+            <Svg width={24} height={24} viewBox="0 0 16 16"><Path d="M8 2v12M2 8h12" stroke={FIRE.onFire} strokeWidth={2.4} strokeLinecap="round" /></Svg>
+          </View>
+          <Text style={{ fontFamily: FF.bodyMed, fontSize: 13, color: ink.deep }}>{tr("Add")}</Text>
+        </Press>
+        {friends === null && <ActivityIndicator color={ink.mid} style={{ height: 62, marginLeft: 10 }} />}
+        {friends?.map((f, i) => (
+          <Reanimated.View key={f.id} entering={ZoomIn.delay(Math.min(i, 8) * 50).springify().damping(13)} layout={LinearTransition}>
+            <Press onPress={() => setOpen(f)} style={{ width: 66, alignItems: "center", gap: 7 }}>
+              <Avatar name={f.username} uri={f.avatar_url} />
+              <Text style={{ fontFamily: FF.bodyMed, fontSize: 13, color: ink.deep }} numberOfLines={1}>{f.username}</Text>
+            </Press>
+          </Reanimated.View>
+        ))}
+        {friends?.length === 0 && (
+          <Text style={{ width: 190, alignSelf: "center", marginBottom: 20, fontFamily: FF.body, fontSize: 14.5, lineHeight: 20, color: ink.mid }}>{tr("Add someone who should put their phone down too.")}</Text>
+        )}
+      </ScrollView>
+
+      <Sheet visible={adding} onClose={() => setAdding(false)} dark={dark}>
+        <AddFriend userId={userId} username={username} onAdded={reload} dark={dark} />
+      </Sheet>
+      <Sheet visible={!!open} onClose={() => setOpen(null)} dark={dark}>
+        {!!open && (
+          <View style={{ alignItems: "center" }}>
+            <Avatar name={open.username} uri={open.avatar_url} size={104} />
+            <Text style={{ fontFamily: FF.display, fontSize: 28, letterSpacing: -0.6, color: ink.deep, marginTop: 14 }}>@{open.username}</Text>
+            <Text style={{ fontFamily: FF.body, fontSize: 16, color: ink.mid, marginTop: 4, marginBottom: 20 }}>
+              {open.minutes > 0 ? tr("Earned {{minutes}} minutes today", { minutes: open.minutes }) : tr("Nothing earned yet today")}
+            </Text>
+            <Press onPress={() => remove(open)} style={{ height: 54, borderRadius: 27, paddingHorizontal: 28, justifyContent: "center", backgroundColor: danger.bg }}>
+              <Text style={{ fontFamily: FF.bodyBold, fontSize: 16, color: danger.fg }}>{tr("Remove friend")}</Text>
+            </Press>
+          </View>
+        )}
+      </Sheet>
+    </View>
+  );
+}

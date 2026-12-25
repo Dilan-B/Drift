@@ -97,6 +97,23 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
     ]
   }
 
+  /// Before the day is planned, planning is what unlocks apps, not a task.
+  private func planVoices() -> [ShieldVoice] {
+    [
+      ShieldVoice(title: driftL("Plan your day first."), subtitle: driftL("Add today's tasks in Drift to unlock 30 minutes.")),
+    ]
+  }
+
+  /// True when the app has recorded a planned day and it isn't today's. The
+  /// day turns over at 4am: keep in step with DAY_START_HOUR in dayPlanRules.js.
+  private func needsPlan(_ defaults: UserDefaults?) -> Bool {
+    guard let planned = defaults?.string(forKey: "drift_planned_day") else { return false }
+    guard let shifted = Calendar.current.date(byAdding: .hour, value: -4, to: Date()) else { return false }
+    let c = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: shifted)
+    let today = String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+    return planned != today
+  }
+
   private func focusVoices(_ name: String?) -> [ShieldVoice] {
     guard let n = named(name) else {
       return [
@@ -151,7 +168,7 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
     let p = isDark ? dark : light
 
     let balanceSec = defaults?.integer(forKey: "drift_widget_balance_seconds") ?? 0
-    let voices = balanceSec > 0 ? focusVoices(name) : earnVoices(name)
+    let voices = needsPlan(defaults) ? planVoices() : balanceSec > 0 ? focusVoices(name) : earnVoices(name)
     let voice = voices[Int.random(in: 0..<voices.count)]
 
     // `nil` here draws an opaque colour. That looks correct while the shield is
@@ -215,6 +232,8 @@ fileprivate let DRIFT_L10N: [String: [String: String]] = [
     "Breathe.": "深呼吸。",
     "Focus.": "专注。",
     "I'll come back later": "我待会儿再来",
+    "Plan your day first.": "先规划你的一天。",
+    "Add today's tasks in Drift to unlock 30 minutes.": "在 Drift 添加今天的任务，解锁 30 分钟。",
   ],
   "zh-Hant": [
     "{{name}} unlocks when you complete a task in Drift.": "在 Drift 完成一個任務即可解鎖 {{name}}。",
@@ -245,6 +264,8 @@ fileprivate let DRIFT_L10N: [String: [String: String]] = [
     "Breathe.": "深呼吸。",
     "Focus.": "專注。",
     "I'll come back later": "我等等再來",
+    "Plan your day first.": "先規劃你的一天。",
+    "Add today's tasks in Drift to unlock 30 minutes.": "在 Drift 新增今天的任務，解鎖 30 分鐘。",
   ],
   "hi": [
     "{{name}} unlocks when you complete a task in Drift.": "Drift में काम पूरा करने पर {{name}} खुलेगा।",
@@ -275,6 +296,8 @@ fileprivate let DRIFT_L10N: [String: [String: String]] = [
     "Breathe.": "साँस लें।",
     "Focus.": "फ़ोकस।",
     "I'll come back later": "मैं बाद में आऊँगा",
+    "Plan your day first.": "पहले अपना दिन प्लान करें।",
+    "Add today's tasks in Drift to unlock 30 minutes.": "30 मिनट अनलॉक करने के लिए Drift में आज के टास्क जोड़ें।",
   ],
   "es": [
     "{{name}} unlocks when you complete a task in Drift.": "{{name}} se desbloquea cuando completas una tarea en Drift.",
@@ -305,6 +328,8 @@ fileprivate let DRIFT_L10N: [String: [String: String]] = [
     "Breathe.": "Respira.",
     "Focus.": "Concéntrate.",
     "I'll come back later": "Volveré más tarde",
+    "Plan your day first.": "Primero planifica tu día.",
+    "Add today's tasks in Drift to unlock 30 minutes.": "Añade las tareas de hoy en Drift para desbloquear 30 minutos.",
   ],
   "fr": [
     "{{name}} unlocks when you complete a task in Drift.": "{{name}} se déverrouille quand vous terminez une tâche dans Drift.",
@@ -335,6 +360,8 @@ fileprivate let DRIFT_L10N: [String: [String: String]] = [
     "Breathe.": "Respirez.",
     "Focus.": "Concentration.",
     "I'll come back later": "Je reviendrai plus tard",
+    "Plan your day first.": "Planifie d'abord ta journée.",
+    "Add today's tasks in Drift to unlock 30 minutes.": "Ajoute les tâches du jour dans Drift pour débloquer 30 minutes.",
   ],
   "ar": [
     "{{name}} unlocks when you complete a task in Drift.": "يُفتح {{name}} عندما تكمل مهمة في Drift.",
@@ -365,6 +392,8 @@ fileprivate let DRIFT_L10N: [String: [String: String]] = [
     "Breathe.": "تنفّس.",
     "Focus.": "ركّز.",
     "I'll come back later": "سأعود لاحقًا",
+    "Plan your day first.": "خطّط ليومك أولًا.",
+    "Add today's tasks in Drift to unlock 30 minutes.": "أضف مهام اليوم في Drift لفتح 30 دقيقة.",
   ],
   "pt": [
     "{{name}} unlocks when you complete a task in Drift.": "{{name}} desbloqueia quando você conclui uma tarefa no Drift.",
@@ -395,6 +424,8 @@ fileprivate let DRIFT_L10N: [String: [String: String]] = [
     "Breathe.": "Respire.",
     "Focus.": "Foco.",
     "I'll come back later": "Volto mais tarde",
+    "Plan your day first.": "Planeje seu dia primeiro.",
+    "Add today's tasks in Drift to unlock 30 minutes.": "Adicione as tarefas de hoje no Drift para desbloquear 30 minutos.",
   ],
   "ru": [
     "{{name}} unlocks when you complete a task in Drift.": "{{name}} откроется, когда вы выполните задачу в Drift.",
@@ -425,6 +456,8 @@ fileprivate let DRIFT_L10N: [String: [String: String]] = [
     "Breathe.": "Дышите.",
     "Focus.": "Фокус.",
     "I'll come back later": "Вернусь позже",
+    "Plan your day first.": "Сначала спланируйте день.",
+    "Add today's tasks in Drift to unlock 30 minutes.": "Добавьте задачи на сегодня в Drift, чтобы открыть 30 минут.",
   ],
   "id": [
     "{{name}} unlocks when you complete a task in Drift.": "{{name}} terbuka saat kamu menyelesaikan tugas di Drift.",
@@ -455,6 +488,8 @@ fileprivate let DRIFT_L10N: [String: [String: String]] = [
     "Breathe.": "Tarik napas.",
     "Focus.": "Fokus.",
     "I'll come back later": "Nanti saya kembali",
+    "Plan your day first.": "Rencanakan harimu dulu.",
+    "Add today's tasks in Drift to unlock 30 minutes.": "Tambahkan tugas hari ini di Drift untuk membuka 30 menit.",
   ],
   "de": [
     "{{name}} unlocks when you complete a task in Drift.": "{{name}} wird frei, wenn du eine Aufgabe in Drift erledigst.",
@@ -485,6 +520,8 @@ fileprivate let DRIFT_L10N: [String: [String: String]] = [
     "Breathe.": "Atme.",
     "Focus.": "Fokus.",
     "I'll come back later": "Ich komme später wieder",
+    "Plan your day first.": "Plane zuerst deinen Tag.",
+    "Add today's tasks in Drift to unlock 30 minutes.": "Füge in Drift die Aufgaben für heute hinzu, um 30 Minuten freizuschalten.",
   ],
   "ja": [
     "{{name}} unlocks when you complete a task in Drift.": "Driftでタスクを完了すると{{name}}が解除されます。",
@@ -515,6 +552,8 @@ fileprivate let DRIFT_L10N: [String: [String: String]] = [
     "Breathe.": "深呼吸。",
     "Focus.": "集中。",
     "I'll come back later": "また後で",
+    "Plan your day first.": "まず今日の計画を立てましょう。",
+    "Add today's tasks in Drift to unlock 30 minutes.": "Driftで今日のタスクを追加すると30分使えます。",
   ],
   "tr": [
     "{{name}} unlocks when you complete a task in Drift.": "Drift'te bir görev tamamladığında {{name}} açılır.",
@@ -545,6 +584,8 @@ fileprivate let DRIFT_L10N: [String: [String: String]] = [
     "Breathe.": "Nefes al.",
     "Focus.": "Odaklan.",
     "I'll come back later": "Sonra geleceğim",
+    "Plan your day first.": "Önce gününü planla.",
+    "Add today's tasks in Drift to unlock 30 minutes.": "30 dakikanın kilidini açmak için bugünün görevlerini Drift'e ekle.",
   ],
   "vi": [
     "{{name}} unlocks when you complete a task in Drift.": "{{name}} mở khóa khi bạn hoàn thành một việc trong Drift.",
@@ -575,6 +616,8 @@ fileprivate let DRIFT_L10N: [String: [String: String]] = [
     "Breathe.": "Hít thở.",
     "Focus.": "Tập trung.",
     "I'll come back later": "Để sau",
+    "Plan your day first.": "Hãy lên kế hoạch cho ngày trước.",
+    "Add today's tasks in Drift to unlock 30 minutes.": "Thêm nhiệm vụ hôm nay trong Drift để mở khóa 30 phút.",
   ],
   "ko": [
     "{{name}} unlocks when you complete a task in Drift.": "Drift에서 할 일을 완료하면 {{name}}이(가) 열려요.",
@@ -605,6 +648,8 @@ fileprivate let DRIFT_L10N: [String: [String: String]] = [
     "Breathe.": "숨 쉬세요.",
     "Focus.": "집중.",
     "I'll come back later": "나중에 다시 올게요",
+    "Plan your day first.": "먼저 하루를 계획하세요.",
+    "Add today's tasks in Drift to unlock 30 minutes.": "Drift에서 오늘 할 일을 추가하면 30분이 열려요.",
   ],
   "it": [
     "{{name}} unlocks when you complete a task in Drift.": "{{name}} si sblocca quando completi un'attività in Drift.",
@@ -635,6 +680,8 @@ fileprivate let DRIFT_L10N: [String: [String: String]] = [
     "Breathe.": "Respira.",
     "Focus.": "Concentrati.",
     "I'll come back later": "Torno più tardi",
+    "Plan your day first.": "Prima pianifica la giornata.",
+    "Add today's tasks in Drift to unlock 30 minutes.": "Aggiungi le attività di oggi in Drift per sbloccare 30 minuti.",
   ],
   "pl": [
     "{{name}} unlocks when you complete a task in Drift.": "{{name}} odblokuje się, gdy ukończysz zadanie w Drift.",
@@ -665,6 +712,8 @@ fileprivate let DRIFT_L10N: [String: [String: String]] = [
     "Breathe.": "Oddychaj.",
     "Focus.": "Skup się.",
     "I'll come back later": "Wrócę później",
+    "Plan your day first.": "Najpierw zaplanuj dzień.",
+    "Add today's tasks in Drift to unlock 30 minutes.": "Dodaj dzisiejsze zadania w Drift, aby odblokować 30 minut.",
   ],
   "uk": [
     "{{name}} unlocks when you complete a task in Drift.": "{{name}} відкриється, коли ви виконаєте завдання в Drift.",
@@ -695,6 +744,8 @@ fileprivate let DRIFT_L10N: [String: [String: String]] = [
     "Breathe.": "Дихайте.",
     "Focus.": "Фокус.",
     "I'll come back later": "Повернуся пізніше",
+    "Plan your day first.": "Спершу сплануйте день.",
+    "Add today's tasks in Drift to unlock 30 minutes.": "Додайте завдання на сьогодні в Drift, щоб відкрити 30 хвилин.",
   ],
   "th": [
     "{{name}} unlocks when you complete a task in Drift.": "{{name}} จะปลดล็อกเมื่อคุณทำงานใน Drift เสร็จ",
@@ -725,6 +776,8 @@ fileprivate let DRIFT_L10N: [String: [String: String]] = [
     "Breathe.": "หายใจ",
     "Focus.": "โฟกัส",
     "I'll come back later": "ไว้กลับมาทีหลัง",
+    "Plan your day first.": "วางแผนวันของคุณก่อน",
+    "Add today's tasks in Drift to unlock 30 minutes.": "เพิ่มงานของวันนี้ใน Drift เพื่อปลดล็อก 30 นาที",
   ],
   "nl": [
     "{{name}} unlocks when you complete a task in Drift.": "{{name}} gaat open als je een taak in Drift voltooit.",
@@ -755,6 +808,8 @@ fileprivate let DRIFT_L10N: [String: [String: String]] = [
     "Breathe.": "Adem in.",
     "Focus.": "Focus.",
     "I'll come back later": "Ik kom later terug",
+    "Plan your day first.": "Plan eerst je dag.",
+    "Add today's tasks in Drift to unlock 30 minutes.": "Voeg de taken van vandaag toe in Drift om 30 minuten te ontgrendelen.",
   ],
 ]
 

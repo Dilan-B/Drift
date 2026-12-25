@@ -17,7 +17,6 @@ import {
   getScreenTimeAuthStatus, pickBlockedAppsNative, getBlockedSelectionCount,
 } from "./blockedApps";
 import { FF, getTheme } from "./theme";
-import { FREE_BLOCK_LIMIT } from "./freeTier";
 
 import { tr } from "./i18n";
 // Remapped onto the organic-editorial system — see theme.js FF.
@@ -26,10 +25,7 @@ const FOM = FF.kicker;
 const FK  = FF.bodyMed;
 const FB  = FF.body;
 
-// Everyone picks their own apps. Free users are capped at FREE_BLOCK_LIMIT
-// picks — the native picker enforces it (Done is disabled over the cap), this
-// sheet only says so and offers Pro when someone ran into it.
-export default function BlockedAppsModal({ visible, onClose, dark = false, firstTime = false, isPro = false, onUpgrade }) {
+export default function BlockedAppsModal({ visible, onClose, dark = false, firstTime = false }) {
   const theme = getTheme(dark);
   const { ink, paper, earn } = theme;
 
@@ -73,18 +69,8 @@ export default function BlockedAppsModal({ visible, onClose, dark = false, first
 
   const openPicker = async () => {
     if (!(await ensureAccess())) return;
-    const res = await pickBlockedAppsNative();
+    await pickBlockedAppsNative();
     await refreshSelection();
-    // Not during first-run: that sheet is the onboarding gate, and stacking
-    // the paywall on it mid-setup is exactly the onboarding upsell the free
-    // tier exists to remove. The cap line below still says what happened.
-    if (res?.hitLimit && !isPro && !firstTime && onUpgrade) {
-      Alert.alert(
-        tr("Free plan blocks up to {{FREE_BLOCK_LIMIT}}", { FREE_BLOCK_LIMIT }),
-        tr("Drift Pro blocks as many apps, categories and websites as you like."),
-        [{ text: tr("Not now"), style: "cancel" }, { text: tr("See Pro"), onPress: onUpgrade }],
-      );
-    }
   };
 
   return (
@@ -118,13 +104,12 @@ export default function BlockedAppsModal({ visible, onClose, dark = false, first
         <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
           {/* Explainer */}
           <View style={{
-            backgroundColor: earn.blueLo, padding: 14, borderRadius: 12, marginBottom: 18,
-            borderWidth: 1, borderColor: "rgba(90,180,212,0.2)",
-          }}>
-            <Text style={{ fontFamily: FOM, fontSize: 9, color: "#2A7FA0", letterSpacing: 1.5, marginBottom: 6 }}>
+            backgroundColor: earn.blueLo, padding: 18, borderRadius: 22, marginBottom: 14,
+                      }}>
+            <Text style={{ fontFamily: FOM, fontSize: 10, color: earn.sage, letterSpacing: 1.5, marginBottom: 6 }}>
               {tr("HOW THIS WORKS")}
             </Text>
-            <Text style={{ fontFamily: FB, fontSize: 12, color: "#2A7FA0", lineHeight: 18 }}>
+            <Text style={{ fontFamily: FB, fontSize: 13.5, color: ink.mid, lineHeight: 19 }}>
               {tr("Pick apps to block when your balance hits zero. iOS enforces it even when Drift is closed, and may kick in up to ~15 min late.")}
             </Text>
           </View>
@@ -136,16 +121,16 @@ export default function BlockedAppsModal({ visible, onClose, dark = false, first
           <TouchableOpacity
             onPress={openPicker}
             style={{
-              paddingVertical: 18, paddingHorizontal: 16, borderRadius: 14, marginBottom: 12,
-              borderWidth: 1.5, borderColor: earn.green, backgroundColor: earn.greenLo,
+              paddingVertical: 22, paddingHorizontal: 18, borderRadius: 22, marginBottom: 14,
+              borderWidth: 1.5, borderColor: earn.deep, backgroundColor: paper.card,
               alignItems: "center",
             }}
           >
-            <Text style={{ fontFamily: FK, fontSize: 16, color: earn.green }}>
+            <Text style={{ fontFamily: FK, fontSize: 17, color: earn.sage }}>
               {selectionCount > 0 ? tr("Change blocked apps") : tr("Pick apps with Apple Screen Time")}
             </Text>
             <Text style={{ fontFamily: FB, fontSize: 12, color: ink.mid, marginTop: 4, textAlign: "center" }}>
-              {isPro ? tr("Apps, categories, or web domains.") : tr("Up to {{FREE_BLOCK_LIMIT}} apps, categories, or web domains on the free plan.", { FREE_BLOCK_LIMIT })}
+              {tr("Apps, categories, or web domains.")}
             </Text>
           </TouchableOpacity>
 
@@ -156,7 +141,7 @@ export default function BlockedAppsModal({ visible, onClose, dark = false, first
             }}>
               <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: earn.green }} />
               <Text style={{ fontFamily: FB, fontSize: 12, color: ink.mid }}>
-                {isPro ? `${selectionCount} ${selectionCount === 1 ? "selection" : "selections"} saved` : tr("{{selectionCount}} of {{FREE_BLOCK_LIMIT}} saved", { selectionCount, FREE_BLOCK_LIMIT })}
+                {tr("{{count}} saved", { count: selectionCount })}
               </Text>
             </View>
           )}
@@ -174,16 +159,16 @@ export default function BlockedAppsModal({ visible, onClose, dark = false, first
                 onPress={canFinish ? onClose : null}
                 activeOpacity={canFinish ? 0.8 : 1}
                 style={{
-                  paddingVertical: 14, borderRadius: 14, alignItems: "center",
-                  backgroundColor: canFinish ? earn.green : ink.ghost,
+                  paddingVertical: 19, borderRadius: 30, alignItems: "center",
+                  backgroundColor: canFinish ? earn.deep : ink.ghost,
                   ...(canFinish ? theme.fx.glow : null),
                 }}
               >
                 <Text style={{
-                  fontFamily: FO, fontSize: 12, letterSpacing: 2,
-                  color: canFinish ? (dark ? "#16261C" : "#fff") : ink.faint,
+                  fontFamily: FO, fontSize: 16,
+                  color: canFinish ? (dark ? "#0A1230" : "#fff") : ink.faint,
                 }}>
-                  {canBlock ? tr("DONE") : tr("CONTINUE")}
+                  {canBlock ? tr("Done") : tr("Continue")}
                 </Text>
               </TouchableOpacity>
               {!canFinish && (

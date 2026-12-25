@@ -30,7 +30,6 @@ try { Constants = require("expo-constants")?.default; } catch {}
 const OUT_OF_TIME_ID = "drift-out-of-time";
 const LOW_TIME_ID    = "drift-low-time";
 const DAILY_ID       = "drift-daily-reminder";
-const SLEEP_TAG_ID   = "drift-sleepguard-bedtime";
 
 // ── "Time's up" / "running low" latches ──────────────────────
 // Running out of time is ONE event, but several code paths notice it (the
@@ -148,44 +147,6 @@ export async function notifyLowTime(minutesLeft) {
  * next depletion is a new episode and deserves exactly one new notification.
  * Also dismisses any stale "Time's up" banner still sitting in the tray.
  */
-/**
- * Morning result for the overnight "phone in another room" guard. Fired on the
- * first foreground after a night is verified, so the outcome reaches the user
- * even if they don't open Drift.
- *
- * Not latched: a night is verified exactly once (verifyNight consumes the armed
- * session), so there is no repeat to guard against.
- */
-export async function notifySleepGuardResult({ status, rewardMinutes, firstMovementAt }) {
-  if (status === "success") {
-    await fireImmediate(
-      "drift-sleepguard-result",
-      tr("Your phone stayed put"),
-      tr("A full night in the other room. +{{max}} minutes earned.", { max: Math.max(1, Math.round(rewardMinutes || 0)) }),
-    );
-    return;
-  }
-  if (status === "moved") {
-    const when = firstMovementAt
-      ? new Date(firstMovementAt * 1000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
-      : null;
-    await fireImmediate(
-      "drift-sleepguard-result",
-      tr("Your phone moved last night"),
-      when ? tr("It was picked up around {{when}}. No bonus this time.", { when }) : tr("No bonus this time."),
-    );
-  }
-}
-
-/**
- * The user left Drift while a Lockbox session was running.
- *
- * iOS gives an app no way to prevent the home swipe — Guided Access is the only
- * mechanism that does, and only a person can turn it on, never an app. So this
- * is the honest substitute: leaving is caught the instant it happens, and the
- * countdown follows them out of the app instead of being invisible on a screen
- * they walked away from.
- */
 export async function notifyLockboxBreach(graceSeconds) {
   await fireImmediate(
     "drift-lockbox-breach",
@@ -256,7 +217,10 @@ export async function notifyLockboxDone(rewardMinutes) {
   await fireImmediate(
     "drift-lockbox-done",
     tr("Session complete"),
-    tr("Your phone stayed in the box. +{{max}} minutes earned.", { max: Math.max(1, Math.round(rewardMinutes || 0)) }),
+    // 0 = a task session: nothing is earned until the task is proven.
+    rewardMinutes > 0
+      ? tr("Your phone stayed in the box. +{{max}} minutes earned.", { max: Math.max(1, Math.round(rewardMinutes)) })
+      : tr("Open Drift to prove your task."),
   );
 }
 
@@ -283,8 +247,8 @@ export async function scheduleDailyReminder(hour = 10, minute = 0) {
     await Notifications.scheduleNotificationAsync({
       identifier: DAILY_ID,
       content: {
-        title: tr("Keep your streak"),
-        body: tr("Complete a task today to earn screen time."),
+        title: tr("Plan your day"),
+        body: tr("Add two tasks and you get 30 minutes."),
       },
       trigger,
     });
@@ -292,36 +256,6 @@ export async function scheduleDailyReminder(hour = 10, minute = 0) {
 }
 
 /** A friend request just arrived. Unique id per sender so several can stack. */
-/**
- * Nightly nudge to go tap the sleep-guard tag. Repeats daily at the given time.
- *
- * Only worth scheduling for someone who has actually registered a tag —
- * otherwise it advertises a feature they never set up. Callers are expected to
- * cancel it once a night is armed (they already tapped, so the reminder would
- * just be noise) and reschedule when the night settles.
- */
-export async function scheduleSleepGuardReminder(hour = 21, minute = 45) {
-  if (!(await ensureGranted())) return;
-  try {
-    await Notifications.cancelScheduledNotificationAsync(SLEEP_TAG_ID).catch(() => {});
-    const trigger = Notifications.SchedulableTriggerInputTypes
-      ? { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour, minute }
-      : { hour, minute, repeats: true }; // fallback for older versions
-    await Notifications.scheduleNotificationAsync({
-      identifier: SLEEP_TAG_ID,
-      content: {
-        title: tr("Time to put your phone to bed"),
-        body: tr("Take it to the other room and tap your tag to start the night."),
-      },
-      trigger,
-    });
-  } catch {}
-}
-
-export async function cancelSleepGuardReminder() {
-  try { await Notifications.cancelScheduledNotificationAsync(SLEEP_TAG_ID); } catch {}
-}
-
 export async function notifyFriendRequest(fromUsername) {
   if (!(await ensureGranted())) return;
   try {
@@ -357,88 +291,6 @@ export async function notifyChildSubmittedTask(taskTitle) {
 export async function notifyTaskApproved(minutes) {
   const m = Math.max(1, Math.round(minutes || 0));
   await fireImmediate("drift-task-approved", tr("Task approved"), tr("You earned {{m}} more minutes of screen time.", { m }));
-}
-
-/**
- * A friend challenged you.
- *
- * Identifier is keyed on the challenge id, not the sender: two challenges from
- * the same person are two events, and reusing an identifier makes the second
- * REPLACE the first rather than stack — the same bug the place-arrival
- * notifications had.
- */
-export async function notifyChallengeReceived(fromUsername, title, challengeId) {
-  if (!(await ensureGranted())) return;
-  const who = fromUsername ? `@${fromUsername}` : "A friend";
-  try {
-    await Notifications.scheduleNotificationAsync({
-      identifier: `drift-challenge-${challengeId || Date.now()}`,
-      content: {
-        title: tr("{{who}} challenged you", { who }),
-        body: title ? tr("\"{{title}}\" — open Drift to accept or decline.", { title }) : tr("Open Drift to accept or decline."),
-        data: { type: "challenge_received", challengeId },
-      },
-      trigger: null,
-    });
-  } catch {}
-}
-
-// ── Leaderboard nudge ────────────────────────────────────────
-// At most ONE per local day, and only when the user is actually behind.
-//
-// The latch is keyed by day rather than being a boolean, so it self-clears at
-// midnight without needing a reset call — the same trick would have saved the
-// out-of-time latch a reset path. Written BEFORE the notification is scheduled:
-// a duplicate nudge is worse than a missed one, and this is called from a
-// foreground handler that can fire twice in quick succession.
-const LEADERBOARD_LATCH_KEY = "drift_notified_leaderboard_day";
-
-const localDayKey = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-};
-
-/**
- * "You're behind on the leaderboard today."
- *
- * @param aheadCount how many friends have LESS screen time than you
- * @param total      how many friends are on today's board
- * @param leaderName the friend currently in first place
- * @returns true if a notification was posted
- *
- * Deliberately not sent when the user is winning, and not sent when nobody has
- * reported — a nudge that fires every day regardless of standing is just noise,
- * and people turn the whole category off after a week of it.
- */
-export async function notifyLosingOnLeaderboard({ aheadCount, total, leaderName, myMinutes } = {}) {
-  if (!aheadCount || aheadCount < 1) return false;
-  if (!(await ensureGranted())) return false;
-
-  const today = localDayKey();
-  try {
-    if ((await AsyncStorage.getItem(LEADERBOARD_LATCH_KEY)) === today) return false;
-    await AsyncStorage.setItem(LEADERBOARD_LATCH_KEY, today);
-  } catch {
-    // Storage unavailable: skip rather than risk notifying on every foreground.
-    return false;
-  }
-
-  const mins = Math.max(0, Math.round(myMinutes || 0));
-  const spent = mins < 60 ? `${mins}m` : `${Math.floor(mins / 60)}h ${mins % 60}m`;
-  const body = aheadCount === 1 && leaderName
-    ? tr("@{{leaderName}} is on less screen time than you today. You're at {{spent}}.", { leaderName, spent })
-    : tr("{{aheadCount}} of your {{total}} friends are on less screen time than you today. You're at {{spent}}.", { aheadCount, total, spent });
-
-  try {
-    await Notifications.scheduleNotificationAsync({
-      identifier: `drift-leaderboard-${today}`,
-      content: { title: tr("You're slipping down the grove"), body, data: { type: "leaderboard_nudge" } },
-      trigger: null,
-    });
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 // ── Remote push token registration ──────────────────────────

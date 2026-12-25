@@ -24,7 +24,8 @@ import { verifyFamilyPin } from "./family";
 import { tr } from "./i18n";
 const MIN = 4;
 const MAX = 8;
-const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "del", "0", "ok"];
+// Explicit rows: letting the keys wrap put four on a row on wider iPhones.
+const ROWS = [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"], ["del", "0", "ok"]];
 
 // Copy for a refused PIN. "locked" comes from the server's attempt limiter
 // (family-pin / check_family_pin): 5 wrong guesses lock the PIN, for longer
@@ -127,32 +128,36 @@ export default function ParentPinPad({ visible, onClose, dark, familyId }) {
         </View>
 
         <View style={s.pad}>
-          {KEYS.map((k) => {
-            const isOk = k === "ok";
-            const okReady = isOk && pin.length >= MIN && !busy;
-            return (
-              <TouchableOpacity
-                key={k}
-                onPress={() => press(k)}
-                disabled={(isOk && !okReady) || (k === "del" && !pin)}
-                activeOpacity={0.6}
-                style={[s.key, {
-                  backgroundColor: isOk ? (okReady ? t.earn.deep : "transparent")
-                    : k === "del" ? "transparent" : t.paper.card,
-                  borderColor: k === "del" || isOk ? "transparent" : t.ink.border,
-                }]}
-                accessibilityLabel={k === "del" ? tr("Delete") : isOk ? tr("Confirm") : k}
-              >
-                {k === "del" ? (
-                  <Text style={[s.keyAlt, { color: pin ? t.ink.mid : t.ink.faint }]}>⌫</Text>
-                ) : isOk ? (
-                  <CheckIcon size={24} color={okReady ? (dark ? t.ink.void : "#FAF6EE") : t.ink.faint} />
-                ) : (
-                  <Text style={[s.keyText, { color: t.ink.deep }]}>{k}</Text>
-                )}
-              </TouchableOpacity>
-            );
-          })}
+          {ROWS.map((row) => (
+            <View key={row[0]} style={s.row}>
+              {row.map((k) => {
+                const isOk = k === "ok";
+                const okReady = isOk && pin.length >= MIN && !busy;
+                return (
+                  <TouchableOpacity
+                    key={k}
+                    onPress={() => press(k)}
+                    disabled={(isOk && !okReady) || (k === "del" && !pin)}
+                    activeOpacity={0.6}
+                    style={[s.key, {
+                      backgroundColor: isOk ? (okReady ? t.earn.deep : "transparent")
+                        : k === "del" ? "transparent" : t.paper.card,
+                      borderColor: k === "del" || isOk ? "transparent" : t.ink.border,
+                    }]}
+                    accessibilityLabel={k === "del" ? tr("Delete") : isOk ? tr("Confirm") : k}
+                  >
+                    {k === "del" ? (
+                      <Text style={[s.keyAlt, { color: pin ? t.ink.mid : t.ink.faint }]}>⌫</Text>
+                    ) : isOk ? (
+                      <CheckIcon size={24} color={okReady ? (dark ? t.ink.void : "#FFFFFF") : t.ink.faint} />
+                    ) : (
+                      <Text style={[s.keyText, { color: t.ink.deep }]}>{k}</Text>
+                    )}
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          ))}
         </View>
       </View>
     </Modal>
@@ -167,11 +172,9 @@ const s = StyleSheet.create({
   sub: { fontFamily: FF.body, fontSize: 14, marginTop: 6, textAlign: "center" },
   dots: { flexDirection: "row", gap: 16, marginTop: 34, marginBottom: 12 },
   dot: { width: 14, height: 14, borderRadius: 7, borderWidth: 1.5 },
-  err: { color: "#B5564B", fontFamily: FF.bodyMed, fontSize: 13 },
-  pad: {
-    flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between",
-    rowGap: 16, paddingHorizontal: 44, marginTop: "auto", marginBottom: 56,
-  },
+  err: { color: "#D33A4B", fontFamily: FF.bodyMed, fontSize: 13 },
+  pad: { gap: 16, marginTop: "auto", marginBottom: 56 },
+  row: { flexDirection: "row", justifyContent: "center", gap: 26 },
   key: {
     width: 76, height: 76, borderRadius: 38, borderWidth: 1,
     alignItems: "center", justifyContent: "center",

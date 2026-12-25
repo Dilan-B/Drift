@@ -15,13 +15,15 @@
  */
 import React, { useState, useEffect, useRef } from "react";
 import {
-  View, Text, TouchableOpacity, TextInput, StyleSheet,
-  ScrollView, Modal, ActivityIndicator, Alert, Image, KeyboardAvoidingView, Platform,
+  View, Text, TextInput, StyleSheet, Dimensions,
+  ScrollView, Modal, Alert, Image, KeyboardAvoidingView, Platform,
 } from "react-native";
 import { supabase } from "./supabase";
-import { FF, getTheme } from "./theme";
+import Reanimated, { Easing, ZoomIn, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
+import { FF, FIRE, getTheme } from "./theme";
+import { Burst, Press, RollingTime, rise } from "./Motion";
 import { Spinner } from "./Skeleton";
-import { CloseIcon, CameraIcon, ImageIcon, SparkleIcon, CheckIcon, VideoIcon, ClockIcon } from "./Icons";
+import { CloseIcon, CameraIcon, ImageIcon, CheckIcon, VideoIcon } from "./Icons";
 import { rateLimited } from "./apiGuards";
 import {
   preparePhoto, prepareVideo, videoSupported, photoSupported,
@@ -29,12 +31,6 @@ import {
 } from "./proofMedia";
 
 import { tr, getLanguage } from "./i18n";
-import { freeLimitCopy } from "./freeTier";
-// Remapped onto the organic-editorial system — see theme.js FF.
-const FO  = FF.bodyBold;
-const FOM = FF.kicker;
-const FK  = FF.bodyMed;
-const FB  = FF.body;
 
 // ── Attempt to import expo-image-picker ───────────────────────
 let ImagePicker = null;
@@ -99,16 +95,12 @@ function withTimeout(promise, ms) {
 }
 
 // ── Main Modal Component ──────────────────────────────────────
-export default function AICheckModal({ visible, task, onVerified, onCancel, onUpgrade, dark = false }) {
+export default function AICheckModal({ visible, task, onVerified, onCancel, dark = false }) {
   const theme = getTheme(dark);
-  const BG   = theme.paper.card;
-  const SURF = theme.paper.warm;
-  const TXT  = theme.ink.deep;
-  const MID  = theme.ink.mid;
-  const BRD  = theme.ink.border;
-  const GRN  = theme.earn.green;
-  const RED  = "#B5564B";
 
+  const scroller = useRef(null);
+  const [gap, setGap] = useState(0);
+  const [typing, setTyping] = useState(false);
   const [proofText, setProofText] = useState("");
   const [photo,     setPhoto]     = useState(null); // { uri, base64 } | null
   const [video,     setVideo]     = useState(null); // { uri, frames, durationSec } | null
@@ -352,26 +344,10 @@ export default function AICheckModal({ visible, task, onVerified, onCancel, onUp
         invokeErr = e;
       }
 
-      // Out of free checks for today (free_limit), or a server that predates
-      // the free tier and still turns non-Pro callers away outright
-      // (subscription_required). Either way the way forward is Pro or
-      // tomorrow — never a direct OpenAI fallback.
+      // Only while the server's one-task limit is still switched on
+      // (app_config.enforce_pro_gating); the app itself has no limit.
       if (body?.error === "free_limit" || body?.error === "subscription_required" || status === 402) {
-        // free_limit carries the allowance, so the copy can be the app's own
-        // translated text rather than the server's English message.
-        const limit = Number(body?.limit);
-        const [title, msg] = body?.error === "free_limit" && Number.isFinite(limit)
-          ? freeLimitCopy(limit)
-          : [body?.error === "free_limit" ? tr("That's today's free tasks") : tr("Pro feature"),
-             body?.message || tr("You've used today's free verified tasks. Go Pro for unlimited tasks, or come back tomorrow.")];
-        Alert.alert(
-          title,
-          msg,
-          onUpgrade
-            ? [{ text: tr("Not now"), style: "cancel", onPress: onCancel },
-               { text: tr("See Pro"), onPress: () => { onCancel?.(); onUpgrade(); } }]
-            : [{ text: tr("OK"), onPress: onCancel }]
-        );
+        Alert.alert(tr("Can't verify this"), tr("This task can't be verified right now."), [{ text: tr("OK"), onPress: onCancel }]);
         return;
       }
 
@@ -384,8 +360,11 @@ export default function AICheckModal({ visible, task, onVerified, onCancel, onUp
         return;
       }
 
-      // Already done, or burned through the per-task attempts.
-      if (body?.error === "already_verified" || body?.error === "too_many_attempts" ||
+      // Verified before, but the app closed (or was closed) before it counted.
+      if (body?.error === "already_verified") { onVerified(); return; }
+
+      // Burned through the per-task attempts, or a row we can't check.
+      if (body?.error === "too_many_attempts" ||
           body?.error === "task_not_found" || body?.error === "task_untimed") {
         Alert.alert(tr("Can't verify this"), body?.message || tr("This task can't be verified right now."), [
           { text: tr("OK"), onPress: onCancel },
@@ -482,350 +461,220 @@ export default function AICheckModal({ visible, task, onVerified, onCancel, onUp
   if (!task) return null;
 
   const busy = loading || !!preparing;
+  // The server checks a task once, so leaving a "Verified" screen has to count
+  // as accepting it. Cancelling there would strand the task for good.
+  const dismiss = result?.verified ? onVerified : onCancel;
 
-  const captureBtn = (label, Icon, onPress, disabled) => (
-    <TouchableOpacity
-      onPress={onPress}
-      disabled={disabled}
-      style={{
-        flex: 1, paddingVertical: 12, borderRadius: 12,
-        borderWidth: 1, borderColor: BRD, backgroundColor: SURF,
-        alignItems: "center", opacity: disabled ? 0.45 : 1,
-      }}
-    >
-      <View style={{ marginBottom: 4 }}><Icon size={22} color={MID} /></View>
-      <Text style={{ fontFamily: FOM, fontSize: 9, color: MID, letterSpacing: 1 }}>{label}</Text>
-    </TouchableOpacity>
-  );
+  const { ink, paper, earn } = theme;
+  const onPrimary = dark ? "#0A1230" : "#FFFFFF";
+
+  const field = {
+    backgroundColor: paper.card, borderRadius: 26, padding: 18, paddingTop: 16, color: ink.deep,
+    fontFamily: FF.body, fontSize: 16, lineHeight: 23, minHeight: 116, textAlignVertical: "top",
+  };
+  const note = { fontFamily: FF.body, fontSize: 14, lineHeight: 20, color: ink.mid };
+  const placeholder = ink.faint;
+  const passed = !!result?.verified;
 
   return (
-    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onCancel}>
-      <KeyboardAvoidingView
-        style={{ flex: 1, backgroundColor: BG }}
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
-      >
+    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={dismiss}>
+      {/* The page sheet starts below the top of the screen, which the avoiding
+          view can't see, so that gap is measured and handed to it. */}
+      <View style={{ flex: 1, backgroundColor: paper.warm }} onLayout={(e) => setGap(Math.max(0, Dimensions.get("window").height - e.nativeEvent.layout.height))}>
+      <KeyboardAvoidingView style={{ flex: 1 }} keyboardVerticalOffset={gap} behavior={Platform.OS === "ios" ? "padding" : "height"}>
         <ScrollView
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ padding: 24, paddingTop: 36, paddingBottom: 48 }}
-          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" showsVerticalScrollIndicator={false} ref={scroller}
+          contentContainerStyle={{ flexGrow: 1, padding: 22, paddingTop: 26, paddingBottom: 40 }}
         >
-          {/* Header */}
-          <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 24 }}>
+          <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 14, marginBottom: 22 }}>
             <View style={{ flex: 1 }}>
-              <Text style={{ fontFamily: FOM, fontSize: 9, color: GRN, letterSpacing: 2.5, marginBottom: 4 }}>
-                {tr("AI CHECK")}
+              <Text style={{ fontFamily: FF.display, fontSize: 32, lineHeight: 37, letterSpacing: -1, color: ink.deep }}>
+                {passed ? tr("Verified") : tr("Show what you did")}
               </Text>
-              <Text style={{ fontFamily: FK, fontSize: 20, color: TXT }}>{task.title}</Text>
-              <Text style={{ fontFamily: FB, fontSize: 12, color: MID, marginTop: 2 }}>
-                {tr("{{minutes}} min · {{credits}} credits at stake", { minutes: task.minutes, credits: task.credits })}
-              </Text>
+              <Text style={[note, { fontSize: 16, marginTop: 4 }]}>{task.title}</Text>
             </View>
-            <TouchableOpacity
-              onPress={onCancel}
-              style={{
-                width: 32, height: 32, borderRadius: 16,
-                backgroundColor: dark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)",
-                alignItems: "center", justifyContent: "center",
-              }}
-            >
-              <CloseIcon size={14} color={MID} />
-            </TouchableOpacity>
+            <Press onPress={dismiss} accessibilityLabel={tr("Close")} hitSlop={10} style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: paper.sand, alignItems: "center", justifyContent: "center" }}>
+              <CloseIcon size={17} color={ink.deep} strokeWidth={2.4} />
+            </Press>
           </View>
 
-          {/* Rate limit message */}
           {!!rateLimitMsg && (
-            <View style={{
-              backgroundColor: "rgba(224,80,80,0.1)", borderRadius: 12, padding: 14, marginBottom: 16,
-              borderWidth: 1, borderColor: "rgba(224,80,80,0.2)",
-            }}>
-              <Text style={{ fontFamily: FB, fontSize: 13, color: RED, textAlign: "center" }}>{rateLimitMsg}</Text>
+            <View style={{ backgroundColor: theme.danger.bg, borderRadius: 22, padding: 16, marginBottom: 16 }}>
+              <Text style={[note, { color: theme.danger.fg }]}>{rateLimitMsg}</Text>
             </View>
           )}
 
-          {/* Unlock countdown. Shown instead of the proof form — there is
-              nothing useful to do until it expires, and letting people fill the
-              form out first only to be refused would be worse. */}
+          {/* Shown instead of the form: there is nothing useful to do until it
+              expires, and filling the form in only to be refused would be worse. */}
           {!result && locked && (
-            <View style={{
-              backgroundColor: SURF, borderRadius: 16, padding: 22, alignItems: "center",
-              borderWidth: 1, borderColor: BRD,
-            }}>
-              <ClockIcon size={34} color={MID} />
-              <Text style={{
-                fontFamily: FO, fontSize: 12, color: TXT, letterSpacing: 2,
-                marginTop: 14, marginBottom: 6,
-              }}>
-                {tr("UNLOCKS IN {{mmss}}", { mmss: mmss(remaining) })}
-              </Text>
-              <Text style={{ fontFamily: FB, fontSize: 13, color: MID, textAlign: "center", lineHeight: 20 }}>
+            <View style={{ alignItems: "center", paddingTop: 40 }}>
+              <RollingTime seconds={remaining / 1000} size={58} color={ink.deep} />
+              <Text style={[note, { textAlign: "center", marginTop: 16, marginBottom: 20 }]}>
                 {tr("This is a {{minutes}}-minute task, so proof opens {{mmss}} after you add it. Go do it — we'll be here.", { minutes: task.minutes, mmss: mmss(gateMs) })}
               </Text>
-              <TouchableOpacity onPress={onCancel} style={{ paddingVertical: 16, paddingHorizontal: 24 }}>
-                <Text style={{ fontFamily: FOM, fontSize: 10, color: MID, letterSpacing: 1.5 }}>{tr("CLOSE")}</Text>
-              </TouchableOpacity>
+              <Quiet dark={dark} label={tr("Close")} onPress={onCancel} />
             </View>
           )}
 
           {/* One clarifying question, in place of a rejection. */}
           {!result && !locked && !!question && (
-            <>
-              <Text style={{ fontFamily: FOM, fontSize: 9, color: GRN, letterSpacing: 2, marginBottom: 10 }}>
-                {tr("ONE QUICK CHECK")}
-              </Text>
-              <View style={{
-                backgroundColor: SURF, borderRadius: 14, padding: 16, marginBottom: 14,
-                borderWidth: 1, borderColor: BRD,
-              }}>
-                <Text style={{ fontFamily: FK, fontSize: 15, color: TXT, lineHeight: 22 }}>
-                  {question}
-                </Text>
-              </View>
-
+            <Reanimated.View entering={rise(0)}>
+              <Text style={{ fontFamily: FF.bodyBold, fontSize: 20, lineHeight: 27, color: ink.deep, marginBottom: 16 }}>{question}</Text>
               <TextInput
-                value={answer}
-                onChangeText={setAnswer}
-                placeholder={tr("Your answer…")}
-                placeholderTextColor={dark ? "#5C7263" : "#A8BFB5"}
-                multiline
-                maxLength={1000}
-                autoFocus
-                style={{
-                  backgroundColor: SURF, borderRadius: 12, padding: 14,
-                  borderWidth: 1, borderColor: BRD,
-                  color: TXT, fontFamily: FB, fontSize: 14,
-                  minHeight: 80, textAlignVertical: "top", marginBottom: 14,
-                }}
+                value={answer} onChangeText={setAnswer} placeholder={tr("Your answer…")} placeholderTextColor={placeholder}
+                multiline maxLength={1000} autoFocus style={[field, { marginBottom: 14 }]}
               />
-
-              <TouchableOpacity
-                onPress={() => submit({ answering: true })}
-                disabled={busy}
-                style={{
-                  paddingVertical: 15, borderRadius: 14,
-                  backgroundColor: busy ? "rgba(47,171,114,0.4)" : GRN,
-                  alignItems: "center", justifyContent: "center",
-                  ...(busy ? null : theme.fx.glow),
-                }}
-              >
-                {loading
-                  ? <Spinner size={22} color={dark ? "#16261C" : "#fff"} />
-                  : <Text style={{ fontFamily: FO, fontSize: 12, color: dark ? "#16261C" : "#fff", letterSpacing: 2 }}>
-                      {tr("SEND ANSWER")}
-                    </Text>
-                }
-              </TouchableOpacity>
-
-              <Text style={{ fontFamily: FB, fontSize: 11, color: MID, textAlign: "center", marginTop: 10, lineHeight: 16 }}>
+              <Primary dark={dark} label={tr("Send answer")} onPress={() => submit({ answering: true })} disabled={busy} waiting={loading} />
+              <Text style={[note, { textAlign: "center", marginTop: 12 }]}>
                 {tr("This doesn't count as an attempt — we just need one detail to be sure.")}
               </Text>
-            </>
+            </Reanimated.View>
           )}
 
-          {/* Proof input */}
           {!result && !locked && !question && (
             <>
-              <Text style={{ fontFamily: FOM, fontSize: 9, color: MID, letterSpacing: 2, marginBottom: 10 }}>
-                {tr("YOUR PROOF")}
-              </Text>
-
-              <TextInput
-                value={proofText}
-                onChangeText={setProofText}
-                placeholder={tr("Describe how you completed \"{{title}}\"...", { title: task.title })}
-                placeholderTextColor={dark ? "#5C7263" : "#A8BFB5"}
-                multiline
-                maxLength={1000}
-                style={{
-                  backgroundColor: SURF, borderRadius: 12, padding: 14,
-                  borderWidth: 1, borderColor: BRD,
-                  color: TXT, fontFamily: FB, fontSize: 14,
-                  minHeight: 100, textAlignVertical: "top", marginBottom: 14,
-                }}
-              />
-
-              {/* Media area */}
               {photo ? (
-                <View style={{ marginBottom: 14 }}>
-                  <Image
-                    source={{ uri: photo.uri }}
-                    style={{ width: "100%", height: 180, borderRadius: 12, marginBottom: 8 }}
-                  />
-                  <TouchableOpacity onPress={() => setPhoto(null)} style={{ alignItems: "center" }}>
-                    <Text style={{ fontFamily: FOM, fontSize: 10, color: MID, letterSpacing: 1 }}>
-                      {tr("REMOVE PHOTO")}
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-              ) : video ? (
-                <View style={{ marginBottom: 14 }}>
-                  <View style={{ flexDirection: "row", gap: 6, marginBottom: 8 }}>
-                    {video.frames.slice(0, 5).map((_, i) => (
-                      <View
-                        key={i}
-                        style={{
-                          flex: 1, height: 62, borderRadius: 8,
-                          backgroundColor: SURF, borderWidth: 1, borderColor: BRD,
-                          alignItems: "center", justifyContent: "center",
-                        }}
-                      >
-                        <Text style={{ fontFamily: FOM, fontSize: 9, color: MID }}>{i + 1}</Text>
-                      </View>
-                    ))}
+                <Reanimated.View entering={rise(0)} style={{ marginBottom: 14 }}>
+                  <View style={{ borderRadius: 30, overflow: "hidden" }}>
+                    <Image source={{ uri: photo.uri }} style={{ width: "100%", height: 300 }} />
+                    {loading && <ScanLine height={300} />}
                   </View>
-                  <Text style={{ fontFamily: FB, fontSize: 12, color: MID, textAlign: "center" }}>
-                    {tr("{{durationSec}}s clip · {{length}} frames sent for review", { durationSec: video.durationSec, length: video.frames.length })}
-                  </Text>
-                  <TouchableOpacity onPress={() => setVideo(null)} style={{ alignItems: "center", paddingTop: 8 }}>
-                    <Text style={{ fontFamily: FOM, fontSize: 10, color: MID, letterSpacing: 1 }}>
-                      {tr("REMOVE VIDEO")}
+                  {!loading && <Quiet dark={dark} label={tr("Remove photo")} onPress={() => setPhoto(null)} />}
+                </Reanimated.View>
+              ) : video ? (
+                <Reanimated.View entering={rise(0)} style={{ marginBottom: 14 }}>
+                  <View style={{ borderRadius: 30, overflow: "hidden", backgroundColor: "#2450F0", height: 170, alignItems: "center", justifyContent: "center", gap: 10 }}>
+                    <VideoIcon size={44} color="#FFFFFF" strokeWidth={2} />
+                    <Text style={{ fontFamily: FF.bodyBold, fontSize: 16, color: "#FFFFFF" }}>
+                      {tr("{{durationSec}}s clip · {{length}} frames sent for review", { durationSec: video.durationSec, length: video.frames.length })}
                     </Text>
-                  </TouchableOpacity>
-                </View>
+                    {loading && <ScanLine height={170} />}
+                  </View>
+                  {!loading && <Quiet dark={dark} label={tr("Remove video")} onPress={() => setVideo(null)} />}
+                </Reanimated.View>
               ) : (
                 <>
-                  <View style={{ flexDirection: "row", gap: 10, marginBottom: 10 }}>
-                    {captureBtn("TAKE PHOTO", CameraIcon, takePhoto, busy)}
-                    {captureBtn("RECORD VIDEO", VideoIcon, recordVideo, busy)}
-                    {captureBtn("UPLOAD", ImageIcon, pickPhoto, busy)}
+                  <View style={{ flexDirection: "row", gap: 12, marginBottom: 12 }}>
+                    <Capture dark={dark} disabled={busy} label={tr("Take a photo")} Icon={CameraIcon} onPress={takePhoto} color="#2450F0" fg="#FFFFFF" />
+                    <Capture dark={dark} disabled={busy} label={tr("Record a video")} Icon={VideoIcon} onPress={recordVideo} color={FIRE.main} fg={FIRE.onFire} />
                   </View>
-                  <Text style={{
-                    fontFamily: FB, fontSize: 11, color: MID,
-                    textAlign: "center", marginBottom: 18, lineHeight: 16,
-                  }}>
-                    {/* Said plainly, because it changes what people capture:
-                        a still can't count reps, and users otherwise submit one
-                        and feel cheated by the rejection. */}
+                  <View style={{ flexDirection: "row", marginBottom: 14 }}>
+                    <Capture dark={dark} disabled={busy} wide label={tr("Choose from library")} Icon={ImageIcon} onPress={pickPhoto} color={paper.sand} fg={ink.deep} />
+                  </View>
+                  {/* Said plainly, because it changes what people capture: a still
+                      can't count reps, and a rejection for that feels unfair. */}
+                  <Text style={[note, { marginBottom: 20, paddingHorizontal: 4 }]}>
                     {tr("Counting something — reps, laps, pages? Record a video. A single photo can't show a number.")}
                   </Text>
                 </>
               )}
 
+              <TextInput
+                value={proofText} onChangeText={setProofText}
+                onFocus={() => { setTyping(true); setTimeout(() => scroller.current?.scrollToEnd({ animated: true }), 280); }} onBlur={() => setTyping(false)}
+                placeholder={tr("Describe how you completed \"{{title}}\"...", { title: task.title })} placeholderTextColor={placeholder}
+                multiline maxLength={1000} style={[field, { marginBottom: 16 }]}
+              />
+
               {!!preparing && (
                 <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginBottom: 14 }}>
-                  <Spinner size={16} color={MID} />
-                  <Text style={{ fontFamily: FB, fontSize: 12, color: MID }}>{preparing}</Text>
+                  <Spinner size={16} color={ink.mid} />
+                  <Text style={note}>{preparing}</Text>
                 </View>
               )}
 
-              {/* Submit */}
-              <TouchableOpacity
-                onPress={() => submit()}
-                disabled={busy}
-                style={{
-                  paddingVertical: 15, borderRadius: 14,
-                  backgroundColor: busy ? "rgba(47,171,114,0.4)" : GRN,
-                  alignItems: "center", flexDirection: "row", justifyContent: "center", gap: 8,
-                  ...(busy ? null : theme.fx.glow),
-                }}
-              >
-                {loading
-                  ? <Spinner size={22} color={dark ? "#16261C" : "#fff"} />
-                  : <Text style={{ fontFamily: FO, fontSize: 12, color: dark ? "#16261C" : "#fff", letterSpacing: 2 }}>
-                      {tr("SUBMIT FOR VERIFICATION")}
-                    </Text>
-                }
-              </TouchableOpacity>
-
-              <Text style={{ fontFamily: FOM, fontSize: 9, color: MID, textAlign: "center", marginTop: 10, letterSpacing: 1 }}>
-                {tr("5/HOUR · 20/DAY LIMIT")}
-              </Text>
+              <Text style={[note, { fontSize: 13, textAlign: "center" }]}>{tr("5 checks an hour, 20 a day")}</Text>
             </>
           )}
 
-          {/* Result */}
           {result && (
-            <>
-              <View style={{
-                borderRadius: 16, padding: 20,
-                backgroundColor: result.verified ? "rgba(47,171,114,0.12)" : "rgba(224,80,80,0.1)",
-                borderWidth: 1,
-                borderColor: result.verified ? "rgba(47,171,114,0.3)" : "rgba(224,80,80,0.2)",
-                marginBottom: 20,
-              }}>
-                <View style={{ alignItems: "center", marginBottom: 12 }}>
-                  {result.verified
-                    ? <SparkleIcon size={44} color={GRN} />
-                    : <CloseIcon size={40} color={RED} />}
-                </View>
-                <Text style={{
-                  fontFamily: FO, fontSize: 14, letterSpacing: 1.5,
-                  textAlign: "center", marginBottom: 10,
-                  color: result.verified ? GRN : RED,
-                }}>
-                  {result.verified ? tr("VERIFIED") : tr("NOT VERIFIED")}
-                </Text>
-                <Text style={{
-                  fontFamily: FB, fontSize: 14, color: TXT,
-                  textAlign: "center", lineHeight: 21,
-                }}>
-                  {result.message}
-                </Text>
-                {/* The specific gap, not just the verdict. "Not verified" with
-                    no reason is what makes an honest rejection feel arbitrary. */}
-                {!result.verified && !!result.shortfall && (
-                  <View style={{
-                    marginTop: 14, paddingTop: 12,
-                    borderTopWidth: 1, borderTopColor: "rgba(181,86,75,0.18)",
+            <View style={{ flex: 1, justifyContent: "space-between" }}>
+              <View style={{ alignItems: "center", paddingTop: 44 }}>
+                <View style={{ alignItems: "center", justifyContent: "center", marginBottom: 28 }}>
+                  <View style={{ position: "absolute" }}><Burst fire={passed ? 1 : 0} radius={210} /></View>
+                  <Reanimated.View entering={ZoomIn.springify().damping(9).stiffness(190)} style={{
+                    width: 148, height: 148, borderRadius: 74, alignItems: "center", justifyContent: "center",
+                    backgroundColor: passed ? earn.green : theme.danger.bg,
                   }}>
-                    <Text style={{ fontFamily: FOM, fontSize: 9, color: MID, letterSpacing: 1.5, marginBottom: 4 }}>
-                      {tr("WHAT WAS MISSING")}
-                    </Text>
-                    <Text style={{ fontFamily: FB, fontSize: 13, color: TXT, lineHeight: 19 }}>
-                      {result.shortfall}
-                    </Text>
+                    {passed ? <CheckIcon size={76} color={onPrimary} strokeWidth={2.6} /> : <CloseIcon size={60} color={theme.danger.fg} strokeWidth={2.6} />}
+                  </Reanimated.View>
+                </View>
+                {!passed && <Text style={{ fontFamily: FF.display, fontSize: 28, letterSpacing: -0.8, color: ink.deep, marginBottom: 10 }}>{tr("Not verified")}</Text>}
+                <Text style={{ fontFamily: FF.body, fontSize: 17, lineHeight: 25, color: ink.deep, textAlign: "center" }}>{result.message}</Text>
+                {/* The specific gap. "Not verified" with no reason feels arbitrary. */}
+                {!passed && !!result.shortfall && (
+                  <View style={{ alignSelf: "stretch", backgroundColor: paper.card, borderRadius: 26, padding: 18, marginTop: 20 }}>
+                    <Text style={{ fontFamily: FF.bodyBold, fontSize: 15, color: ink.deep, marginBottom: 4 }}>{tr("What was missing")}</Text>
+                    <Text style={note}>{result.shortfall}</Text>
                   </View>
                 )}
-                <Text style={{
-                  fontFamily: FOM, fontSize: 9, color: MID,
-                  letterSpacing: 1.5, textAlign: "center", marginTop: 8,
-                }}>
-                  {tr("CONFIDENCE: {{p}}", { p: result.confidence?.toUpperCase() })}
-                </Text>
-                {/* On a rejection, tell them how many tries are left. Finding
-                    out you're locked out only when it happens reads as a bug. */}
-                {!result.verified && typeof result.attemptsLeft === "number" && (
-                  <Text style={{
-                    fontFamily: FOM, fontSize: 9, color: MID,
-                    letterSpacing: 1.5, textAlign: "center", marginTop: 4,
-                  }}>
-                    {result.attemptsLeft > 0 ? (result.attemptsLeft === 1 ? tr("1 ATTEMPT LEFT") : tr("{{attemptsLeft}} ATTEMPTS LEFT", { attemptsLeft: result.attemptsLeft })) : tr("NO ATTEMPTS LEFT ON THIS TASK")}
+                {/* Finding out you're locked out only when it happens reads as a bug. */}
+                {!passed && typeof result.attemptsLeft === "number" && (
+                  <Text style={[note, { marginTop: 16 }]}>
+                    {result.attemptsLeft > 0
+                      ? (result.attemptsLeft === 1 ? tr("1 try left") : tr("{{attemptsLeft}} tries left", { attemptsLeft: result.attemptsLeft }))
+                      : tr("No tries left on this task")}
                   </Text>
                 )}
               </View>
-
-              {result.verified ? (
-                <TouchableOpacity
-                  onPress={onVerified}
-                  style={{ paddingVertical: 15, borderRadius: 14, backgroundColor: GRN, alignItems: "center" }}
-                >
-                  <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-                    <Text style={{ fontFamily: FO, fontSize: 12, color: dark ? "#16261C" : "#fff", letterSpacing: 2 }}>
-                      {tr("CLAIM {{credits}}m CREDITS", { credits: task.credits })}
-                    </Text>
-                    <CheckIcon size={14} color="#fff" />
-                  </View>
-                </TouchableOpacity>
-              ) : result.attemptsLeft === 0 ? null : (
-                <TouchableOpacity
-                  onPress={() => setResult(null)}
-                  style={{
-                    paddingVertical: 15, borderRadius: 14,
-                    backgroundColor: SURF, borderWidth: 1, borderColor: BRD, alignItems: "center",
-                  }}
-                >
-                  <Text style={{ fontFamily: FO, fontSize: 11, color: MID, letterSpacing: 1.5 }}>
-                    {tr("TRY AGAIN")}
-                  </Text>
-                </TouchableOpacity>
-              )}
-
-              <TouchableOpacity onPress={onCancel} style={{ paddingVertical: 12, alignItems: "center" }}>
-                <Text style={{ fontFamily: FB, fontSize: 13, color: MID }}>{tr("Cancel")}</Text>
-              </TouchableOpacity>
-            </>
+              <View style={{ marginTop: 28 }}>
+                {passed
+                  ? <Primary dark={dark} label={tr("Continue")} onPress={onVerified} />
+                  : result.attemptsLeft !== 0 && <Primary dark={dark} label={tr("Try again")} onPress={() => setResult(null)} />}
+                {!passed && <Quiet dark={dark} label={tr("Cancel")} onPress={onCancel} />}
+              </View>
+            </View>
           )}
         </ScrollView>
+        {/* Docked, so the keyboard can never cover it. */}
+        {!result && !locked && !question && (
+          <View style={{ paddingHorizontal: 22, paddingTop: 10, paddingBottom: typing ? 12 : 34 }}>
+            <Primary dark={dark} label={tr("Check my proof")} onPress={() => submit()} disabled={busy} waiting={loading} />
+          </View>
+        )}
       </KeyboardAvoidingView>
+      </View>
     </Modal>
+  );
+}
+
+function Capture({ label, Icon, onPress, color, fg, wide, disabled }) {
+  return (
+    <Press onPress={onPress} disabled={disabled} haptic="Medium" to={0.94} style={{
+      flexGrow: 1, flexBasis: 0, minHeight: wide ? 60 : 132, borderRadius: 28, padding: 16, backgroundColor: color, opacity: disabled ? 0.5 : 1,
+      flexDirection: wide ? "row" : "column", justifyContent: wide ? "center" : "space-between", alignItems: wide ? "center" : "flex-start", gap: 8,
+    }}>
+      <Icon size={wide ? 20 : 30} color={fg} strokeWidth={2.1} />
+      <Text style={{ fontFamily: FF.bodyBold, fontSize: 16, color: fg }}>{label}</Text>
+    </Press>
+  );
+}
+
+function Primary({ label, onPress, disabled, waiting, dark }) {
+  const fg = dark ? "#0A1230" : "#FFFFFF";
+  return (
+    <Press onPress={onPress} disabled={disabled} haptic="Medium" style={{ height: 60, borderRadius: 30, alignItems: "center", justifyContent: "center", backgroundColor: getTheme(dark).earn.deep, opacity: disabled && !waiting ? 0.5 : 1 }}>
+      {waiting ? <Spinner size={24} color={fg} /> : <Text style={{ fontFamily: FF.display, fontSize: 17, color: fg }}>{label}</Text>}
+    </Press>
+  );
+}
+
+function Quiet({ label, onPress, dark }) {
+  return (
+    <Press onPress={onPress} haptic="Soft" style={{ height: 52, alignItems: "center", justifyContent: "center" }}>
+      <Text style={{ fontFamily: FF.bodyMed, fontSize: 16, color: getTheme(dark).ink.mid }}>{label}</Text>
+    </Press>
+  );
+}
+
+/** Sweeps over the proof while it's being checked. */
+function ScanLine({ height }) {
+  const y = useSharedValue(0);
+  useEffect(() => { y.value = withRepeat(withTiming(1, { duration: 1100, easing: Easing.inOut(Easing.quad) }), -1, true); }, [y]);
+  const a = useAnimatedStyle(() => ({ transform: [{ translateY: y.value * (height - 6) }] }));
+  return (
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(7,11,42,0.35)" }]}>
+      <Reanimated.View style={[{ height: 6, borderRadius: 3, backgroundColor: FIRE.hot }, a]} />
+    </View>
   );
 }

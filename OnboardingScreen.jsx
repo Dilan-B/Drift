@@ -3,8 +3,6 @@
  * Opal-style onboarding: stats → goals → login
  */
 import React, { useState, useRef, useEffect } from "react";
-import { useFonts, Orbitron_700Bold, Orbitron_400Regular } from "@expo-google-fonts/orbitron";
-import { Oswald_700Bold } from "@expo-google-fonts/oswald";
 import {
   View, Text, TouchableOpacity, StyleSheet, Dimensions,
   ScrollView, Animated, StatusBar, TextInput, KeyboardAvoidingView,
@@ -16,46 +14,28 @@ import { useGoogleSignIn } from "./oauthSignIn";
 import { AppleSignInButton } from "./appleSignIn";
 import { joinFamily, normalizeFamilyCode } from "./family";
 import { cached, rateLimited } from "./apiGuards";
-import { PhoneIcon, HoleIcon, CakeIcon, TargetIcon, WaveIcon, CheckIcon, LockIcon, ClipboardIcon, SparkleIcon, UsersIcon, BellIcon, LeafIcon, MicIcon } from "./Icons";
+import { WaveIcon, CheckIcon, LockIcon, ClipboardIcon, SparkleIcon, UsersIcon } from "./Icons";
 import Svg, { Circle as SvgCircle, Path as SvgPath } from "react-native-svg";
-import Sprout, { Sprig, SeedDots } from "./SproutArt";
+import WelcomeSky from "./WelcomeSky";
+import { Press } from "./Motion";
 import { FF } from "./theme";
 
 import { tr, getLanguage } from "./i18n";
-function ClockIcon({ size = 56, color = ACCENT }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      <SvgCircle cx="12" cy="13" r="8" stroke={color} strokeWidth={2} />
-      <SvgPath d="M12 9v4l3 2 M9 3h6 M5 5l-1.5 1.5 M19 5l1.5 1.5" stroke={color} strokeWidth={2} strokeLinecap="round" />
-    </Svg>
-  );
-}
-
-const STEP_ICONS = {
-  usage: PhoneIcon,
-  wakeup: ClockIcon,
-  distractions: HoleIcon,
-  age: CakeIcon,
-  goals: TargetIcon,
-};
+const STEP_ICONS = { tasks: ClipboardIcon };
 
 const { width, height } = Dimensions.get("window");
-const BG = "#F7F7F4";
+const BG = "#F3F7FE";
 const CARD_BG = "#FFFFFF";
-const ACCENT = "#3E6B4E";
-const TEXT = "#1A2820";
-const MUTED = "#6B7A6E";
-const FAINT = "#A8B0A8";
-const BORDER = "rgba(26,40,32,0.08)";
-const HAIRLINE = "rgba(26,40,32,0.06)";
-const SAGE_LO = "#E4ECE0";
-const CLAY = "#B0764E";
-// Welcome "cover" — the first screen is a deep-forest moment with light type,
-// like a book cover; the rest of the flow opens up into the cream interior.
-const COVER_BG = "#16301F";
-const COVER_INK = "#F0F7EA";
-const COVER_MID = "#AFC7AF";
-const COVER_MINT = "#C6F2A0";
+const ACCENT = "#2450F0";
+const TEXT = "#0E1B3D";
+const MUTED = "#55628A";
+const FAINT = "#8592B5";
+const BORDER = "rgba(14,27,61,0.08)";
+const TOP_PAD = Platform.OS === "ios" ? 56 : 34;
+const BACK_ROW = 34;
+const HAIRLINE = "rgba(14,27,61,0.06)";
+const SAGE_LO = "#E0E9FF";
+const CLAY = "#FF6A2B";
 
 // ─── Dev tools ──────────────────────────────────────────────────────────────
 // TEMPORARY. Jump straight into either onboarding flow without wiping the app
@@ -88,8 +68,6 @@ const STEPS = [
   { id: "how1" },
   { id: "how2" },
   { id: "how3" },
-  { id: "how4" },
-  { id: "how5" },
   // Account type is chosen here — PERMANENTLY — before auth. It decides the
   // whole downstream flow: personal → normal signup + questionnaire; parent →
   // signup only (management account); child → passwordless join by family code.
@@ -120,54 +98,23 @@ const STEPS = [
       { id: "practice", get label() { return tr("Practice a skill"); }, get sub() { return tr("20 min · Music, art, code, etc."); } },
     ],
   },
-  // NOTE: the old "How strict should Drift be?" step (1/3/7/15 min per tap) was
-  // removed, and so is the "Take 15m" button it configured — unearned screen
-  // time on a tap was working against the entire premise. Nothing in
-  // onboarding sets a grant size any more because nothing grants.
-  //
-  // Last stop: offer the hands-off sources. One decision, skippable, and it's
-  // the only place in onboarding that asks for a system permission.
-  { id: "auto_tasks" },
 ];
 
 // ─── Welcome Screen ──────────────────────────────────────────────────────────
 
 function WelcomeSlide({ onNext, onDevPre, onDevPost }) {
-  const [fontsLoaded] = useFonts({ Orbitron_700Bold, Orbitron_400Regular, Oswald_700Bold });
-  const heroAnim = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    Animated.spring(heroAnim, { toValue: 1, useNativeDriver: true, tension: 50, friction: 9 }).start();
-  }, []);
   return (
     <View style={styles.slide}>
-      {/* aurora pools — soft light in the forest */}
-      <View pointerEvents="none" style={styles.welcomeAuroraA} />
-      <View pointerEvents="none" style={styles.welcomeAuroraB} />
-      <View pointerEvents="none" style={styles.welcomeSprig}>
-        <Sprig size={150} color={COVER_MINT} opacity={0.09} flip />
-      </View>
-      <View pointerEvents="none" style={styles.welcomeSeeds}>
-        <SeedDots size={160} color={COVER_MINT} opacity={0.09} />
-      </View>
-      <View style={styles.welcomeContent}>
-        <Text style={[styles.welcomeLogo, { fontFamily: "Orbitron_700Bold" }]}>{tr("DRIFT")}</Text>
-        <Animated.View style={[styles.welcomeHero, {
-          opacity: heroAnim,
-          transform: [{ scale: heroAnim.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1] }) }],
-        }]}>
-          <View style={styles.welcomeHeroRing}>
-            <Sprout size={150} tone="fresh" />
-          </View>
-        </Animated.View>
-        <Text style={[styles.welcomeHeadline, { fontFamily: FF.display }]}>{tr("Welcome to\nDrift")}</Text>
-        <Text style={styles.welcomeSub}>
-          {tr("Earn your screen time by getting real things done. Your phone unlocks when you do.")}
-        </Text>
-      </View>
-      <TouchableOpacity style={[styles.ctaBtn, styles.ctaBtnCover]} onPress={onNext} activeOpacity={0.85}>
-        <Text style={[styles.ctaBtnText, { color: "#16261C" }]}>{tr("Get Started")}</Text>
-      </TouchableOpacity>
-      <Text style={[styles.legal, { color: COVER_MID }]}>{tr("Takes 60 seconds")}</Text>
+      <Text style={styles.welcomeLogo}>{tr("DRIFT")}</Text>
+      <View style={{ flex: 1 }} />
+      <Text style={styles.welcomeHeadline}>{tr("Welcome to\nDrift")}</Text>
+      <Text style={styles.welcomeSub}>
+        {tr("Earn your screen time by getting real things done. Your phone unlocks when you do.")}
+      </Text>
+      <Press onPress={onNext} haptic="Medium" style={styles.welcomeBtn}>
+        <Text style={styles.welcomeBtnText}>{tr("Get Started")}</Text>
+      </Press>
+      <Text style={[styles.legal, { color: "rgba(255,255,255,0.82)" }]}>{tr("Takes 60 seconds")}</Text>
 
       {SHOW_DEV_TOOLS && (
         <View style={styles.devRow}>
@@ -187,13 +134,13 @@ const HOW_SLIDES = [
     Icon: ClipboardIcon,
     get headline() { return tr("Add real tasks"); },
     get body() { return tr("Reading, working out, studying, cooking.\nAnything productive you'd actually do."); },
-    get detail() { return tr("Each task has a time estimate and earns you screen time when you complete it."); },
+    get detail() { return tr("Every morning your apps stay locked until you plan your day."); },
   },
   {
     id: "how2",
     Icon: SparkleIcon,
     get headline() { return tr("Earn your time"); },
-    get body() { return tr("Complete a task, earn minutes.\nThe harder the task, the more you earn."); },
+    get body() { return tr("Do a task, show what you did,\nthen take 15 or 30 minutes."); },
     get detail() { return tr("Your balance ticks down while you use blocked apps. Run out and they lock."); },
   },
   {
@@ -202,20 +149,6 @@ const HOW_SLIDES = [
     get headline() { return tr("Apps lock when\nyou're out"); },
     get body() { return tr("Choose which apps to block.\nDrift enforces it even when closed."); },
     get detail() { return tr("No willpower needed. The system does the hard part."); },
-  },
-  {
-    id: "how4",
-    Icon: BellIcon,
-    get headline() { return tr("Tasks can add\nthemselves"); },
-    get body() { return tr("Save places like your gym, and Drift offers\nthe task when you arrive. It can pull in\ntoday's calendar events too."); },
-    get detail() { return tr("Both are optional, off until you turn them on, and stay on your device. Find them in Profile → Automatic tasks."); },
-  },
-  {
-    id: "how5",
-    Icon: MicIcon,
-    get headline() { return tr("Just ask Siri"); },
-    get body() { return tr("“Hey Siri, check my Drift balance”\n“Hey Siri, create a task in Drift”\n“Hey Siri, start a Drift In session”"); },
-    get detail() { return tr("Nothing to set up — the commands work as soon as Drift is installed. They show up in Shortcuts too."); },
   },
 ];
 
@@ -277,7 +210,7 @@ function HowItWorksSlide({ slideData, stepNum, onNext }) {
             <Text style={{
               fontFamily: FF.bodyMed,
               fontSize: 14,
-              color: "#2D5A3E",
+              color: "#1B3BC0",
               textAlign: "center",
               lineHeight: 20,
             }}>
@@ -296,7 +229,7 @@ function HowItWorksSlide({ slideData, stepNum, onNext }) {
             <View key={s.id} style={{
               width: i === stepNum ? 22 : 7,
               height: 7, borderRadius: 4,
-              backgroundColor: i === stepNum ? ACCENT : "#DCE5DC",
+              backgroundColor: i === stepNum ? ACCENT : "#DCE6FA",
             }} />
           ))}
         </View>
@@ -305,162 +238,6 @@ function HowItWorksSlide({ slideData, stepNum, onNext }) {
       <TouchableOpacity style={styles.ctaBtn} onPress={onNext}>
         <Text style={styles.ctaBtnText}>
           {stepNum === HOW_SLIDES.length - 1 ? tr("Let's set you up") : tr("Next")}
-        </Text>
-      </TouchableOpacity>
-    </View>
-  );
-}
-
-// ─── Automatic tasks opt-in ──────────────────────────────────────────────────
-// Deliberately a single yes/no. Turning it on requests the two permissions in
-// sequence; declining either one just leaves that half off, and the app is
-// fully functional either way.
-/**
- * The little "two sources → one task" diagram that sits between the copy and
- * the buttons. Purely decorative, but it shows the shape of the feature faster
- * than another paragraph would.
- */
-function AutoTasksDiagram() {
-  const chip = {
-    flexDirection: "row", alignItems: "center", gap: 7,
-    backgroundColor: CARD_BG, borderRadius: 12,
-    borderWidth: 1, borderColor: BORDER,
-    paddingVertical: 9, paddingHorizontal: 12,
-  };
-  const chipText = { fontFamily: FF.bodyMed, fontSize: 12, color: TEXT };
-
-  return (
-    <View style={{ alignItems: "center", width: "100%" }}>
-      <View style={{ flexDirection: "row", gap: 10 }}>
-        <View style={chip}>
-          <ClipboardIcon size={13} color={ACCENT} strokeWidth={1.8} />
-          <Text style={chipText}>{tr("9:00 Standup")}</Text>
-        </View>
-        <View style={chip}>
-          <LeafIcon size={13} color={CLAY} strokeWidth={1.8} />
-          <Text style={chipText}>{tr("At the gym")}</Text>
-        </View>
-      </View>
-
-      {/* Converging arms down into the single task card. */}
-      <View style={{ flexDirection: "row", alignItems: "flex-start", height: 22 }}>
-        <View style={{ width: 70, height: 11, borderRightWidth: 1.5, borderBottomWidth: 1.5, borderColor: "#CFDCD0", borderBottomRightRadius: 10 }} />
-        <View style={{ width: 70, height: 11, borderLeftWidth: 1.5, borderBottomWidth: 1.5, borderColor: "#CFDCD0", borderBottomLeftRadius: 10 }} />
-      </View>
-      <View style={{ width: 1.5, height: 10, backgroundColor: "#CFDCD0", marginTop: -11 }} />
-
-      <View style={{
-        flexDirection: "row", alignItems: "center", gap: 9, marginTop: 10,
-        backgroundColor: SAGE_LO, borderRadius: 14,
-        borderWidth: 1, borderColor: "rgba(62,107,78,0.18)",
-        paddingVertical: 11, paddingHorizontal: 16,
-      }}>
-        <CheckIcon size={14} color={ACCENT} strokeWidth={2} />
-        <Text style={{ fontFamily: FF.bodyMed, fontSize: 13, color: "#2D5A3E" }}>
-          {tr("Added to today — if you confirm")}
-        </Text>
-      </View>
-    </View>
-  );
-}
-
-function AutoTasksSlide({ onNext }) {
-  // "idle" → "working" → "done". The done beat is held briefly on purpose:
-  // permission dialogs resolve instantly once granted, and dropping straight
-  // to Today made it feel like the tap did nothing.
-  const [phase, setPhase] = useState("idle");
-  const doneOp = useRef(new Animated.Value(0)).current;
-
-  const enable = async () => {
-    if (phase !== "idle") return;
-    setPhase("working");
-    try {
-      // Calendar first: it's the less intrusive prompt, so a user who bails
-      // after the first dialog still gets the more likely-useful half.
-      try {
-        const { setCalendarSyncEnabled, requestCalendarPermission, applyDefaultCalendarSelection } = require("./calendarSync");
-        const ok = await requestCalendarPermission();
-        if (ok) {
-          await setCalendarSyncEnabled(true);
-          await applyDefaultCalendarSelection();
-        }
-      } catch {}
-      try {
-        const { setSuggestionsEnabled } = require("./places");
-        await setSuggestionsEnabled(true);
-      } catch {}
-    } finally {
-      setPhase("done");
-    }
-  };
-
-  // Hold the confirmation ~1.6s, then hand off.
-  useEffect(() => {
-    if (phase !== "done") return;
-    Animated.timing(doneOp, { toValue: 1, duration: 320, useNativeDriver: true }).start();
-    const t = setTimeout(onNext, 1600);
-    return () => clearTimeout(t);
-  }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  if (phase === "done") {
-    return (
-      <View style={[styles.slide, { alignItems: "center", justifyContent: "center" }]}>
-        <Animated.View style={{ opacity: doneOp, alignItems: "center" }}>
-          <View style={styles.howIconRing}>
-            <View style={styles.howIconDisc}>
-              <CheckIcon size={30} color={ACCENT} strokeWidth={2} />
-            </View>
-          </View>
-          <Text style={{
-            fontFamily: FF.display, fontSize: 27, color: TEXT,
-            textAlign: "center", lineHeight: 34, letterSpacing: -0.3,
-          }}>
-            {tr("Getting it all\nset up for you")}
-          </Text>
-          <ActivityIndicator color={ACCENT} style={{ marginTop: 20 }} />
-        </Animated.View>
-      </View>
-    );
-  }
-
-  return (
-    <View style={styles.slide}>
-      <View style={{ flex: 1, justifyContent: "center", alignItems: "center", paddingBottom: 16 }}>
-        {/* Kicker sits above the icon on its own line — it used to collide
-            with the bell disc. */}
-        <Text style={[styles.howKicker, { marginBottom: 16 }]}>{tr("OPTIONAL")}</Text>
-
-        <View style={styles.howIconRing}>
-          <View style={styles.howIconDisc}>
-            <BellIcon size={30} color={ACCENT} strokeWidth={1.8} />
-          </View>
-        </View>
-
-        <Text style={{
-          fontFamily: FF.display, fontSize: 30, color: TEXT,
-          textAlign: "center", lineHeight: 37, letterSpacing: -0.3, marginBottom: 12,
-        }}>
-          {tr("Let tasks add\nthemselves?")}
-        </Text>
-
-        <Text style={{
-          fontFamily: FF.body, fontSize: 16, color: MUTED,
-          textAlign: "center", lineHeight: 23, marginBottom: 26, paddingHorizontal: 18,
-        }}>
-          {tr("Your calendar and your places, turned into tasks.")}
-        </Text>
-
-        <AutoTasksDiagram />
-      </View>
-
-      <TouchableOpacity style={styles.ctaBtn} onPress={enable} disabled={phase !== "idle"}>
-        <Text style={styles.ctaBtnText}>
-          {phase === "working" ? tr("Setting up…") : tr("Yes, set it up")}
-        </Text>
-      </TouchableOpacity>
-      <TouchableOpacity onPress={onNext} disabled={phase !== "idle"} style={{ paddingVertical: 14, alignItems: "center" }}>
-        <Text style={{ fontFamily: FF.body, fontSize: 14, color: MUTED }}>
-          {tr("Not now")}
         </Text>
       </TouchableOpacity>
     </View>
@@ -484,6 +261,7 @@ function QuestionSlide({ step, answers, onToggle, onNext, canContinue, onSkip })
 
         <ScrollView
           style={styles.optionsScroll}
+          contentContainerStyle={{ paddingHorizontal: 22 }}
           showsVerticalScrollIndicator={false}
         >
           {step.options.map((opt) => {
@@ -519,7 +297,7 @@ function QuestionSlide({ step, answers, onToggle, onNext, canContinue, onSkip })
         onPress={canContinue ? onNext : null}
         activeOpacity={canContinue ? 0.8 : 1}
       >
-        <Text style={styles.ctaBtnText}>{tr("Continue")}</Text>
+        <Text style={[styles.ctaBtnText, !canContinue && styles.ctaBtnTextOff]}>{tr("Continue")}</Text>
       </TouchableOpacity>
 
       {onSkip && (
@@ -577,6 +355,32 @@ function validateUsername(raw) {
   if (u.length > 20) return tr("Username can be at most 20 characters.");
   if (!/^[a-z0-9_]+$/.test(u)) return tr("Use letters, numbers, and underscores only.");
   return null;
+}
+
+// ─── Keyboard ────────────────────────────────────────────────────────────────
+// iOS says so before the keyboard moves, so the form reflows with it.
+const IOS = Platform.OS === "ios";
+function useKeyboardUp() {
+  const [up, setUp] = useState(false);
+  useEffect(() => {
+    const show = Keyboard.addListener(IOS ? "keyboardWillShow" : "keyboardDidShow", () => setUp(true));
+    const hide = Keyboard.addListener(IOS ? "keyboardWillHide" : "keyboardDidHide", () => setUp(false));
+    return () => { show.remove(); hide.remove(); };
+  }, []);
+  return up;
+}
+
+/** A slide with a form: while typing, everything stays above the keyboard. */
+function FormSlide({ keyboardUp, children }) {
+  return (
+    <KeyboardAvoidingView
+      style={[styles.slide, keyboardUp && { paddingBottom: 14 }]}
+      behavior={IOS ? "height" : undefined}
+      keyboardVerticalOffset={TOP_PAD + BACK_ROW}
+    >
+      {children}
+    </KeyboardAvoidingView>
+  );
 }
 
 // ─── Form field with focus ring ──────────────────────────────────────────────
@@ -747,15 +551,9 @@ function AuthSlide({ onDone, defaultMode = "signup", accountType = "personal", o
   const [notice,   setNotice]   = useState("");
   // When the keyboard is up we hide the social buttons / terms / switch link so
   // they don't crowd the form the user is typing into.
-  const [keyboardUp, setKeyboardUp] = useState(false);
+  const keyboardUp = useKeyboardUp();
   const emailRef    = useRef(null);
   const passwordRef = useRef(null);
-
-  useEffect(() => {
-    const show = Keyboard.addListener("keyboardDidShow", () => setKeyboardUp(true));
-    const hide = Keyboard.addListener("keyboardDidHide", () => setKeyboardUp(false));
-    return () => { show.remove(); hide.remove(); };
-  }, []);
 
   // Client-side rate limiting (anti-spam, not a security boundary)
   const resendAttemptsRef = useRef([]);
@@ -1004,16 +802,10 @@ function AuthSlide({ onDone, defaultMode = "signup", accountType = "personal", o
 
   if (verificationEmail) {
     return (
-      <View style={styles.slide}>
-        <View pointerEvents="none" style={styles.authSeeds}>
-          <SeedDots size={170} color={ACCENT} opacity={0.045} />
-        </View>
-        <View pointerEvents="none" style={styles.authSprig}>
-          <Sprig size={130} color={CLAY} opacity={0.052} />
-        </View>
+      <FormSlide keyboardUp={keyboardUp}>
 
         <View style={styles.verifyContent}>
-          <View style={styles.stepBadge}><WaveIcon size={24} color={ACCENT} /></View>
+          {!keyboardUp && <View style={styles.stepBadge}><WaveIcon size={24} color={ACCENT} /></View>}
           <Text style={styles.question}>{tr("Enter your code")}</Text>
           <Text style={styles.questionSub}>
             {tr("We emailed an 8-digit code to {{verificationEmail}}. Enter it below — or tap the link in that email on this phone.", { verificationEmail })}
@@ -1049,11 +841,13 @@ function AuthSlide({ onDone, defaultMode = "signup", accountType = "personal", o
           onPress={handleVerifyOtp}
           disabled={verifying || verifyCode.length !== 8}
         >
-          {verifying ? <ActivityIndicator color="#FAF6EE" /> : <Text style={styles.ctaBtnText}>{tr("Verify")}</Text>}
+          {verifying ? <ActivityIndicator color={ACCENT} /> : <Text style={[styles.ctaBtnText, verifyCode.length !== 8 && styles.ctaBtnTextOff]}>{tr("Verify")}</Text>}
         </TouchableOpacity>
 
+        {!keyboardUp && (
+        <>
         <TouchableOpacity
-          style={[styles.secondaryBtn, resending && styles.ctaBtnDisabled]}
+          style={[styles.secondaryBtn, resending && styles.ctaBtnBusy]}
           onPress={handleResendVerification}
           disabled={resending}
         >
@@ -1070,34 +864,29 @@ function AuthSlide({ onDone, defaultMode = "signup", accountType = "personal", o
         >
           <Text style={styles.switchMode}>{tr("Back to sign in")}</Text>
         </TouchableOpacity>
-      </View>
+        </>
+        )}
+      </FormSlide>
     );
   }
 
   return (
-    <KeyboardAvoidingView
-      style={styles.slide}
-      behavior={Platform.OS === "ios" ? "height" : undefined}
-    >
-      <View pointerEvents="none" style={styles.authSeeds}>
-        <SeedDots size={170} color={ACCENT} opacity={0.045} />
-      </View>
-      <View pointerEvents="none" style={styles.authSprig}>
-        <Sprig size={130} color={CLAY} opacity={0.052} />
-      </View>
+    <FormSlide keyboardUp={keyboardUp}>
       <ScrollView
-        style={{ flex: 1 }}
-        contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}
+        style={styles.optionsScroll}
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: 28, paddingHorizontal: 22 }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.stepBadge}><WaveIcon size={24} color={ACCENT} /></View>
+        {!keyboardUp && <View style={styles.stepBadge}><WaveIcon size={24} color={ACCENT} /></View>}
         <Text style={styles.question}>
           {mode === "signup" ? tr("Create your account") : tr("Welcome back")}
         </Text>
-        <Text style={styles.questionSub}>
-          {mode === "signup" ? tr("Your progress saves across devices.") : tr("Sign in to pick up where you left off.")}
-        </Text>
+        {!keyboardUp && (
+          <Text style={styles.questionSub}>
+            {mode === "signup" ? tr("Your progress saves across devices.") : tr("Sign in to pick up where you left off.")}
+          </Text>
+        )}
 
         <View style={styles.authForm}>
           {mode === "signup" && (
@@ -1142,8 +931,7 @@ function AuthSlide({ onDone, defaultMode = "signup", accountType = "personal", o
             maxLength={72}
           />
 
-          {error ? <Text style={styles.errorText}>{error}</Text> : null}
-          {mode === "signup" ? (
+          {mode === "signup" && !error && !keyboardUp ? (
             <Text style={styles.authHint}>
               {tr("Email accounts must be verified before Drift unlocks.")}
             </Text>
@@ -1151,8 +939,10 @@ function AuthSlide({ onDone, defaultMode = "signup", accountType = "personal", o
         </View>
       </ScrollView>
 
+      {/* Outside the scroller: always in view, and never pushes the form under the button. */}
+      {error ? <Text style={[styles.errorText, { textAlign: "center" }]}>{error}</Text> : null}
       <TouchableOpacity
-        style={[styles.ctaBtn, loading && styles.ctaBtnDisabled]}
+        style={[styles.ctaBtn, loading && styles.ctaBtnBusy]}
         onPress={handleSubmit}
         disabled={loading}
       >
@@ -1205,7 +995,7 @@ function AuthSlide({ onDone, defaultMode = "signup", accountType = "personal", o
         </Text>
       </TouchableOpacity>
       )}
-    </KeyboardAvoidingView>
+    </FormSlide>
   );
 }
 
@@ -1307,7 +1097,7 @@ function AgeGateModal({ visible, accountType, onPass, onCancel, onChildInstead }
                 onPress={confirm}
                 activeOpacity={month && year ? 0.8 : 1}
               >
-                <Text style={styles.ctaBtnText}>{tr("Continue")}</Text>
+                <Text style={[styles.ctaBtnText, !(month && year) && styles.ctaBtnTextOff]}>{tr("Continue")}</Text>
               </TouchableOpacity>
               <TouchableOpacity style={styles.skipBtn} onPress={onCancel}>
                 <Text style={styles.skipText}>{tr("Back")}</Text>
@@ -1321,14 +1111,14 @@ function AgeGateModal({ visible, accountType, onPass, onCancel, onChildInstead }
 }
 
 const ageStyles = StyleSheet.create({
-  wrap: { flex: 1, backgroundColor: "rgba(20,30,24,0.35)", justifyContent: "flex-end" },
-  card: { backgroundColor: "#FAF6EE", borderTopLeftRadius: 26, borderTopRightRadius: 26, padding: 24, paddingBottom: 36, maxHeight: "86%" },
+  wrap: { flex: 1, backgroundColor: "rgba(10,16,38,0.35)", justifyContent: "flex-end" },
+  card: { backgroundColor: "#FFFFFF", borderTopLeftRadius: 26, borderTopRightRadius: 26, padding: 24, paddingBottom: 36, maxHeight: "86%" },
   cols: { flexDirection: "row", gap: 12, height: 260 },
   col: { flex: 1, borderRadius: 16, backgroundColor: "#fff" },
   cell: { paddingVertical: 12, paddingHorizontal: 14 },
-  cellOn: { backgroundColor: "#3A6B4F" },
-  cellText: { fontFamily: FF.body, fontSize: 16, color: "#1F3A2A" },
-  cellTextOn: { color: "#FAF6EE", fontFamily: FF.bodyMed },
+  cellOn: { backgroundColor: "#2450F0", borderRadius: 14 },
+  cellText: { fontFamily: FF.body, fontSize: 16, color: "#10204A" },
+  cellTextOn: { color: "#FFFFFF", fontFamily: FF.bodyMed },
 });
 
 function AccountTypeSlide({ selected, onSelect, onNext }) {
@@ -1345,7 +1135,7 @@ function AccountTypeSlide({ selected, onSelect, onNext }) {
         <View style={styles.stepBadge}><UsersIcon size={24} color={ACCENT} /></View>
         <Text style={styles.question}>{tr("Who's using{{p}}Drift?", { p: "\n" })}</Text>
         <Text style={styles.questionSub}>{tr("Pick the one that fits — this can't be changed later.")}</Text>
-        <ScrollView style={styles.optionsScroll} showsVerticalScrollIndicator={false}>
+        <ScrollView style={styles.optionsScroll} contentContainerStyle={{ paddingHorizontal: 22 }} showsVerticalScrollIndicator={false}>
           {ACCOUNT_TYPES.map((opt) => {
             const sel = selected === opt.id;
             return (
@@ -1373,7 +1163,7 @@ function AccountTypeSlide({ selected, onSelect, onNext }) {
         onPress={selected ? proceed : null}
         activeOpacity={selected ? 0.8 : 1}
       >
-        <Text style={styles.ctaBtnText}>{tr("Continue")}</Text>
+        <Text style={[styles.ctaBtnText, !selected && styles.ctaBtnTextOff]}>{tr("Continue")}</Text>
       </TouchableOpacity>
       <AgeGateModal
         visible={ageOpen}
@@ -1391,6 +1181,7 @@ function AccountTypeSlide({ selected, onSelect, onNext }) {
 function ChildJoinSlide({ onDone }) {
   const [name,    setName]    = useState("");
   const [code,    setCode]    = useState("");
+  const keyboardUp = useKeyboardUp();
   const [loading, setLoading] = useState(false);
   const [error,   setError]   = useState("");
 
@@ -1425,16 +1216,15 @@ function ChildJoinSlide({ onDone }) {
   }
 
   return (
-    <KeyboardAvoidingView style={styles.slide} behavior={Platform.OS === "ios" ? "height" : undefined}>
-      <View pointerEvents="none" style={styles.authSeeds}>
-        <SeedDots size={170} color={ACCENT} opacity={0.045} />
-      </View>
+    <FormSlide keyboardUp={keyboardUp}>
       <View style={{ flex: 1 }}>
-        <View style={styles.stepBadge}><WaveIcon size={24} color={ACCENT} /></View>
-        <Text style={styles.question}>{tr("Join your{{p}}family", { p: "\n" })}</Text>
-        <Text style={styles.questionSub}>
-          {tr("Type your name and the family code your parent gives you. No email needed.")}
-        </Text>
+        {!keyboardUp && <View style={styles.stepBadge}><WaveIcon size={24} color={ACCENT} /></View>}
+        <Text style={styles.question}>{tr("Join your{{p}}family", { p: keyboardUp ? " " : "\n" })}</Text>
+        {!keyboardUp && (
+          <Text style={styles.questionSub}>
+            {tr("Type your name and the family code your parent gives you. No email needed.")}
+          </Text>
+        )}
         <View style={styles.authForm}>
           <Field
             label={tr("Your name")}
@@ -1462,13 +1252,13 @@ function ChildJoinSlide({ onDone }) {
         </View>
       </View>
       <TouchableOpacity
-        style={[styles.ctaBtn, loading && styles.ctaBtnDisabled]}
+        style={[styles.ctaBtn, loading && styles.ctaBtnBusy]}
         onPress={submit}
         disabled={loading}
       >
         {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.ctaBtnText}>{tr("Join family")}</Text>}
       </TouchableOpacity>
-    </KeyboardAvoidingView>
+    </FormSlide>
   );
 }
 
@@ -1510,8 +1300,7 @@ export default function OnboardingScreen({ onComplete, signInOnly = false }) {
   const canGoBack =
     step.id?.startsWith("how") ||
     step.id === "account_type" ||
-    (step.id === "auth" && isNewSignup) ||
-    step.id === "auto_tasks";
+    (step.id === "auth" && isNewSignup);
 
   function goBack() {
     if (!canGoBack) return;
@@ -1627,11 +1416,11 @@ export default function OnboardingScreen({ onComplete, signInOnly = false }) {
   const onCover = step.id === "welcome";
 
   return (
-    <View style={[styles.container, onCover && { backgroundColor: COVER_BG }]}>
+    <View style={[styles.container, onCover && { backgroundColor: "#24318F" }]}>
+      {onCover && <WelcomeSky />}
       <StatusBar barStyle={onCover ? "light-content" : "dark-content"} />
 
-      {/* Quiet aurora pools behind the cream interior — same language as the
-          forest cover and the in-app hero card. */}
+      {/* Quiet aurora pools behind the light interior. */}
       {!onCover && (
         <>
           <View pointerEvents="none" style={styles.interiorAuroraA} />
@@ -1651,7 +1440,7 @@ export default function OnboardingScreen({ onComplete, signInOnly = false }) {
       </View>
 
       {/* Progress bar (hidden on welcome/account-type/auth/how slides) */}
-      {step.id !== "welcome" && step.id !== "auth" && step.id !== "account_type" && step.id !== "auto_tasks" && !step.id?.startsWith("how") && (
+      {step.id !== "welcome" && step.id !== "auth" && step.id !== "account_type" && !step.id?.startsWith("how") && (
         <View style={styles.progressWrap}>
           {Array.from({ length: totalQuestions }).map((_, i) => (
             <View
@@ -1688,7 +1477,6 @@ export default function OnboardingScreen({ onComplete, signInOnly = false }) {
             onNext={goNext}
           />
         )}
-        {step.id === "auto_tasks" && <AutoTasksSlide onNext={goNext} />}
         {step.id === "auth" && accountType === "child" && isNewSignup && (
           <ChildJoinSlide onDone={handleAuthDone} />
         )}
@@ -1726,9 +1514,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: BG,
-    paddingTop: Platform.OS === "ios" ? 56 : 34,
+    paddingTop: TOP_PAD,
   },
-  backRow: { height: 34, justifyContent: "center", paddingHorizontal: 12 },
+  backRow: { height: BACK_ROW, justifyContent: "center", paddingHorizontal: 12 },
   backBtn: { width: 40, height: 34, justifyContent: "center" },
   slide: {
     flex: 1,
@@ -1745,7 +1533,7 @@ const styles = StyleSheet.create({
     width: 300,
     height: 300,
     borderRadius: 150,
-    backgroundColor: "rgba(62,107,78,0.05)",
+    backgroundColor: "rgba(36,80,240,0.05)",
   },
   interiorAuroraB: {
     position: "absolute",
@@ -1754,77 +1542,15 @@ const styles = StyleSheet.create({
     width: 280,
     height: 280,
     borderRadius: 140,
-    backgroundColor: "rgba(176,118,78,0.04)",
+    backgroundColor: "rgba(255,106,43,0.04)",
   },
 
-  // Welcome (forest cover)
-  welcomeContent: { flex: 1, justifyContent: "center", alignItems: "center", paddingBottom: 28 },
-  welcomeAuroraA: {
-    position: "absolute",
-    top: -110,
-    right: -90,
-    width: 300,
-    height: 300,
-    borderRadius: 150,
-    backgroundColor: "rgba(127,227,165,0.10)",
-  },
-  welcomeAuroraB: {
-    position: "absolute",
-    bottom: -70,
-    left: -110,
-    width: 280,
-    height: 280,
-    borderRadius: 140,
-    backgroundColor: "rgba(240,185,132,0.07)",
-  },
-  welcomeSprig: {
-    position: "absolute",
-    left: -32,
-    top: 52,
-  },
-  welcomeSeeds: {
-    position: "absolute",
-    right: -30,
-    bottom: 130,
-  },
-  welcomeLogo: {
-    fontFamily: FF.kicker,
-    fontSize: 12,
-    color: COVER_MINT,
-    letterSpacing: 4.2,
-    textTransform: "uppercase",
-    marginBottom: 30,
-  },
-  welcomeHero: {
-    marginBottom: 30,
-  },
-  welcomeHeroRing: {
-    width: 186,
-    height: 186,
-    borderRadius: 93,
-    backgroundColor: "rgba(240,247,234,0.07)",
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1,
-    borderColor: "rgba(198,242,160,0.24)",
-  },
-  welcomeHeadline: {
-    fontFamily: FF.display,
-    fontSize: 40,
-    color: COVER_INK,
-    lineHeight: 47,
-    letterSpacing: -0.2,
-    marginBottom: 14,
-    textAlign: "center",
-  },
-  welcomeSub: {
-    fontFamily: FF.body,
-    fontSize: 16,
-    color: COVER_MID,
-    lineHeight: 24,
-    textAlign: "center",
-    paddingHorizontal: 14,
-  },
+  // Welcome
+  welcomeLogo: { fontFamily: FF.mark, fontSize: 20, color: "#FFFFFF", textAlign: "center" },
+  welcomeHeadline: { fontFamily: FF.display, fontSize: 46, lineHeight: 50, letterSpacing: -1.4, color: "#FFFFFF", marginBottom: 12 },
+  welcomeSub: { fontFamily: FF.body, fontSize: 17, lineHeight: 25, color: "rgba(255,255,255,0.88)", marginBottom: 26 },
+  welcomeBtn: { height: 66, borderRadius: 33, alignItems: "center", justifyContent: "center", backgroundColor: "#FFFFFF" },
+  welcomeBtnText: { fontFamily: FF.display, fontSize: 19, letterSpacing: -0.2, color: TEXT },
 
   // How-it-works
   howIconRing: {
@@ -1845,7 +1571,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderWidth: 1,
     borderColor: HAIRLINE,
-    shadowColor: "#1F3A2A",
+    shadowColor: "#10204A",
     shadowOpacity: 0.08,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 4 },
@@ -1878,7 +1604,7 @@ const styles = StyleSheet.create({
     marginTop: 6,
     borderWidth: 1,
     borderColor: BORDER,
-    shadowColor: "#1F3A2A",
+    shadowColor: "#10204A",
     shadowOpacity: 0.07,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 4 },
@@ -1899,7 +1625,8 @@ const styles = StyleSheet.create({
     marginBottom: 24,
     lineHeight: 22,
   },
-  optionsScroll: { flex: 1 },
+  // Runs to the screen edges, so card shadows aren't cut off at the sides.
+  optionsScroll: { flex: 1, marginHorizontal: -22 },
   optionCard: {
     flexDirection: "row",
     alignItems: "center",
@@ -1910,7 +1637,7 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     paddingHorizontal: 18,
     marginBottom: 10,
-    shadowColor: "#1F3A2A",
+    shadowColor: "#10204A",
     shadowOpacity: 0.04,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 3 },
@@ -1926,20 +1653,20 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: TEXT,
   },
-  optionLabelSelected: { color: "#1F3A2A" },
+  optionLabelSelected: { color: "#10204A" },
   optionSub: {
     fontFamily: FF.body,
     fontSize: 13,
     color: MUTED,
     marginTop: 3,
   },
-  optionSubSelected: { color: "#2D5A3E" },
+  optionSubSelected: { color: "#1B3BC0" },
   check: {
     width: 26,
     height: 26,
     borderRadius: 13,
     borderWidth: 1.5,
-    borderColor: "#D3DCD3",
+    borderColor: "#C9D5F2",
     backgroundColor: CARD_BG,
     alignItems: "center",
     justifyContent: "center",
@@ -1951,16 +1678,6 @@ const styles = StyleSheet.create({
   },
 
   // Auth
-  authSeeds: {
-    position: "absolute",
-    right: -28,
-    top: 40,
-  },
-  authSprig: {
-    position: "absolute",
-    left: -28,
-    bottom: 170,
-  },
   verifyContent: {
     flex: 1,
     justifyContent: "center",
@@ -1973,7 +1690,7 @@ const styles = StyleSheet.create({
     backgroundColor: CARD_BG,
     borderWidth: 1,
     borderColor: HAIRLINE,
-    shadowColor: "#1F3A2A",
+    shadowColor: "#10204A",
     shadowOpacity: 0.06,
     shadowRadius: 16,
     shadowOffset: { width: 0, height: 6 },
@@ -1996,6 +1713,7 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     fontFamily: FF.body,
     fontSize: 16,
+    letterSpacing: 0, // iOS reuses text boxes; without this one keeps the code field's spacing
     color: TEXT,
   },
   inputFocused: {
@@ -2003,7 +1721,7 @@ const styles = StyleSheet.create({
     backgroundColor: CARD_BG,
   },
   errorText: {
-    color: "#B5564B",
+    color: "#D33A4B",
     fontFamily: FF.bodyMed,
     fontSize: 14,
     marginTop: 8,
@@ -2042,39 +1760,31 @@ const styles = StyleSheet.create({
 
   // Buttons
   ctaBtn: {
-    backgroundColor: "#3A6B4F",   // lifted from #1F3A2A — see theme.js earn.deep
-    borderRadius: 16,
-    paddingVertical: 17,
+    backgroundColor: "#2450F0",
+    borderRadius: 30,
+    paddingVertical: 19,
     alignItems: "center",
     marginTop: 16,
-    shadowColor: "#1F3A2A",
+    shadowColor: "#10204A",
     shadowOpacity: 0.24,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 6 },
     elevation: 4,
   },
-  ctaBtnDisabled: {
-    backgroundColor: "#C7D5C9",
-    shadowOpacity: 0,
-    elevation: 0,
-  },
+  ctaBtnDisabled: { backgroundColor: "#DFE7F8", shadowOpacity: 0, elevation: 0 },
+  ctaBtnTextOff: { color: MUTED },
+  ctaBtnBusy: { opacity: 0.7 },
   // Deliberately quiet: an escape hatch, not a second call to action.
   skipBtn: { paddingVertical: 12, alignItems: "center" },
   skipText: { fontFamily: FF.body, fontSize: 13, color: FAINT },
   // TEMPORARY dev-tool row — see SHOW_DEV_TOOLS.
   devRow: { flexDirection: "row", justifyContent: "center", gap: 8, marginTop: 12 },
-  // Cover variant — a light source against the forest
-  ctaBtnCover: {
-    backgroundColor: COVER_MINT,
-    shadowColor: COVER_MINT,
-    shadowOpacity: 0.3,
-  },
   secondaryBtn: {
     backgroundColor: CARD_BG,
-    borderRadius: 16,
+    borderRadius: 30,
     borderWidth: 1,
     borderColor: BORDER,
-    paddingVertical: 16,
+    paddingVertical: 18,
     alignItems: "center",
     marginTop: 10,
   },
@@ -2084,7 +1794,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
   ctaBtnText: {
-    color: "#FAF6EE",
+    color: "#FFFFFF",
     fontFamily: FF.bodyMed,
     fontSize: 16,
     letterSpacing: 0.2,
@@ -2109,8 +1819,8 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 4,
     borderRadius: 2,
-    backgroundColor: "#E2E9E1",
+    backgroundColor: "#DCE6FA",
   },
-  progressDotDone: { backgroundColor: "#5B8A6D" },
+  progressDotDone: { backgroundColor: ACCENT },
   progressDotActive: { backgroundColor: ACCENT },
 });

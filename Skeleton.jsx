@@ -17,8 +17,8 @@ const AnimatedCircle = Animated.createAnimatedComponent(SvgCircle);
 // ── Base shimmer block ───────────────────────────────────────
 export function Skeleton({ w = "100%", h = 14, r = 8, style, dark }) {
   const theme = getTheme(dark);
-  const base    = dark ? "rgba(255,255,255,0.05)" : "rgba(26,43,31,0.05)";
-  const shimmer = dark ? "rgba(255,255,255,0.09)" : "rgba(26,43,31,0.09)";
+  const base    = dark ? "rgba(255,255,255,0.05)" : "rgba(14,27,61,0.05)";
+  const shimmer = dark ? "rgba(255,255,255,0.09)" : "rgba(14,27,61,0.09)";
   const opacity = useRef(new Animated.Value(0.4)).current;
 
   useEffect(() => {
@@ -84,7 +84,7 @@ export function SkeletonBank({ dark }) {
 // ── Clean circular spinner ───────────────────────────────────
 export function Spinner({ size = 28, color, dark }) {
   const theme = getTheme(dark);
-  const c     = color || theme.earn.green;
+  const c     = color || theme.earn.deep;
   const rot   = useRef(new Animated.Value(0)).current;
   const r     = (size - 4) / 2;
   const circumference = 2 * Math.PI * r;

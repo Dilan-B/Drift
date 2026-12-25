@@ -116,7 +116,7 @@ export default function UsernameSetupModal({ visible, userId, onDone, dark = fal
               }}
             />
             {!!error && (
-              <Text style={{ color: "#B5564B", fontSize: 13, marginTop: 10 }}>{error}</Text>
+              <Text style={{ color: "#D33A4B", fontSize: 13, marginTop: 10 }}>{error}</Text>
             )}
           </View>
 
@@ -124,14 +124,14 @@ export default function UsernameSetupModal({ visible, userId, onDone, dark = fal
             onPress={submit}
             disabled={busy || !value}
             style={{
-              backgroundColor: value && !busy ? earn.green : "#C2DDD3",
+              backgroundColor: value && !busy ? earn.deep : paper.sand,
               ...(value && !busy ? theme.fx.glow : null),
               paddingVertical: 16, borderRadius: 14, alignItems: "center",
             }}
           >
             {busy
-              ? <ActivityIndicator color={dark ? "#16261C" : "#fff"} />
-              : <Text style={{ fontFamily: FO, fontSize: 13, color: dark ? "#16261C" : "#fff", letterSpacing: 2 }}>
+              ? <ActivityIndicator color={earn.deep} />
+              : <Text style={{ fontFamily: FO, fontSize: 13, color: !value ? ink.mid : dark ? "#0A1230" : "#fff", letterSpacing: 2 }}>
                   {tr("CLAIM USERNAME")}
                 </Text>}
           </TouchableOpacity>

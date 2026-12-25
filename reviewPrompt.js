@@ -27,6 +27,15 @@ const YEAR_MS      = 365 * DAY_MS;
 const MAX_PER_YEAR = 3;            // Apple's own ceiling; asking more is waste
 const MIN_GAP_MS   = 90 * DAY_MS;
 
+/**
+ * Only ask someone who has come back: three finished tasks over two days.
+ * Straight after the very first task it interrupts the moment it should enjoy.
+ */
+export function readyForReview(finishedTasks) {
+  const days = new Set(finishedTasks.map(t => t.completedDate).filter(Boolean));
+  return finishedTasks.length >= 3 && days.size >= 2;
+}
+
 let inFlight = null;
 
 /**

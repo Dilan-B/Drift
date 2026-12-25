@@ -1,6 +1,13 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const memory = new Map();
+// prefix -> when it was last invalidated. Deleting from storage takes a moment,
+// and a read in between would bring the old value straight back.
+const dropped = new Map();
+const isDropped = (key, ts) => {
+  for (const [prefix, at] of dropped) if (ts <= at && key.startsWith(prefix)) return true;
+  return false;
+};
 
 const now = () => Date.now();
 
@@ -45,7 +52,7 @@ export async function cached(key, ttlMs, fn, { force = false } = {}) {
       const raw = await AsyncStorage.getItem(storageKey);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (t - parsed.ts < ttlMs) {
+        if (t - parsed.ts < ttlMs && !isDropped(key, parsed.ts)) {
           memory.set(key, parsed);
           return parsed.value;
         }
@@ -54,6 +61,7 @@ export async function cached(key, ttlMs, fn, { force = false } = {}) {
   }
 
   const value = await fn();
+  if (isDropped(key, t)) return value; // invalidated while loading: don't keep it
   const payload = { ts: t, value };
   memory.set(key, payload);
   AsyncStorage.setItem(storageKey, JSON.stringify(payload)).catch(() => {});
@@ -61,6 +69,7 @@ export async function cached(key, ttlMs, fn, { force = false } = {}) {
 }
 
 export function invalidateCache(prefix) {
+  dropped.set(prefix, now());
   for (const key of memory.keys()) {
     if (key.startsWith(prefix)) memory.delete(key);
   }

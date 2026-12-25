@@ -23,9 +23,6 @@
 		C9D2621DA58127DB323B2D8D /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40E67FB59A2F59FB64009250 /* ExpoModulesProvider.swift */; };
 		DR70010000000000000000A1 /* ScreenTimeModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = DR70020000000000000000B1 /* ScreenTimeModule.swift */; };
 		DR70010000000000000000A2 /* ScreenTimeModule.m in Sources */ = {isa = PBXBuildFile; fileRef = DR70020000000000000000B2 /* ScreenTimeModule.m */; };
-		DR70010000000000000000A5 /* DriftAppIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = DR70020000000000000000B5 /* DriftAppIntents.swift */; };
-		DR70010000000000000000A6 /* SleepGuardModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = DR70020000000000000000B6 /* SleepGuardModule.swift */; };
-		DR70010000000000000000A7 /* SleepGuardModule.m in Sources */ = {isa = PBXBuildFile; fileRef = DR70020000000000000000B7 /* SleepGuardModule.m */; };
 		DR70010000000000000000A8 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = DR70020000000000000000B8 /* SceneDelegate.swift */; };
 		DR70010000000000000000C1 /* FamilyControls.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = DR70020000000000000000D1 /* FamilyControls.framework */; settings = {ATTRIBUTES = (Weak, ); }; };
 		DR70010000000000000000C2 /* ManagedSettings.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = DR70020000000000000000D2 /* ManagedSettings.framework */; settings = {ATTRIBUTES = (Weak, ); }; };
@@ -115,9 +112,6 @@
 		D21CD62B1DE4EF14B3CDB1BE /* vi */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = vi; path = Drift/vi.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		DR70020000000000000000B1 /* ScreenTimeModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ScreenTimeModule.swift; path = Drift/ScreenTimeModule.swift; sourceTree = "<group>"; };
 		DR70020000000000000000B2 /* ScreenTimeModule.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = ScreenTimeModule.m; path = Drift/ScreenTimeModule.m; sourceTree = "<group>"; };
-		DR70020000000000000000B5 /* DriftAppIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DriftAppIntents.swift; path = Drift/DriftAppIntents.swift; sourceTree = "<group>"; };
-		DR70020000000000000000B6 /* SleepGuardModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SleepGuardModule.swift; path = Drift/SleepGuardModule.swift; sourceTree = "<group>"; };
-		DR70020000000000000000B7 /* SleepGuardModule.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = SleepGuardModule.m; path = Drift/SleepGuardModule.m; sourceTree = "<group>"; };
 		DR70020000000000000000B8 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SceneDelegate.swift; path = Drift/SceneDelegate.swift; sourceTree = "<group>"; };
 		DR70020000000000000000D1 /* FamilyControls.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = FamilyControls.framework; path = System/Library/Frameworks/FamilyControls.framework; sourceTree = SDKROOT; };
 		DR70020000000000000000D2 /* ManagedSettings.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ManagedSettings.framework; path = System/Library/Frameworks/ManagedSettings.framework; sourceTree = SDKROOT; };
@@ -245,10 +239,7 @@
 				F11748412D0307B40044C1D9 /* AppDelegate.swift */,
 				F11748442D0722820044C1D9 /* Drift-Bridging-Header.h */,
 				DR70020000000000000000B1 /* ScreenTimeModule.swift */,
-				DR70020000000000000000B5 /* DriftAppIntents.swift */,
 				DR70020000000000000000B8 /* SceneDelegate.swift */,
-				DR70020000000000000000B7 /* SleepGuardModule.m */,
-				DR70020000000000000000B6 /* SleepGuardModule.swift */,
 				DR70030000000000000000F2 /* LockboxModule.m */,
 				DR70030000000000000000F1 /* LockboxModule.swift */,
 				DR70040000000000000000B2 /* LockboxARViewManager.m */,
@@ -682,10 +673,7 @@
 				C9D2621DA58127DB323B2D8D /* ExpoModulesProvider.swift in Sources */,
 				DRP2010000000000000000A1 /* DriftPhase2Shared.swift in Sources */,
 				DR70010000000000000000A1 /* ScreenTimeModule.swift in Sources */,
-				DR70010000000000000000A5 /* DriftAppIntents.swift in Sources */,
 				DR70010000000000000000A8 /* SceneDelegate.swift in Sources */,
-				DR70010000000000000000A7 /* SleepGuardModule.m in Sources */,
-				DR70010000000000000000A6 /* SleepGuardModule.swift in Sources */,
 				DR70030000000000000000E2 /* LockboxModule.m in Sources */,
 				DR70030000000000000000E1 /* LockboxModule.swift in Sources */,
 				DR70040000000000000000A2 /* LockboxARViewManager.m in Sources */,

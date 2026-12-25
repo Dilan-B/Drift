@@ -14,22 +14,26 @@ Expo / React Native productivity app. You earn screen-time by completing tasks; 
   `pro_overrides` grant (manual or redeemed cohort code), a beta unlock, and a
   child's seat under a paying parent. Add new entitlement sources there, never by
   hand-rolling the OR in an edge function — that is how they drifted apart before.
-- Personal accounts have a **free tier** (`freeTier.js` lists the limits): up to 2
-  blocked picks, 1 photo-verified task a day (3 until `schema_v25`), plant
-  stages 1–2, and the Drift In timer only (Lockbox is Pro), which pays screen
-  time for 1 session a day (device-local, `FREE_FOCUS_SESSIONS_KEY`). It is not an
-  entitlement source — it is what a "no" from `is_pro()` means for a personal
-  account. The task allowance is enforced in `verify-task` (approved rows in
-  `ai_check_usage` since the caller's local midnight, limit in
-  `app_config.free_daily_tasks`); the pick cap in the native picker
-  (`DRIFT_FREE_BLOCK_LIMIT`). Family (parent accounts) is still a hard paywall.
+- Personal accounts are **free with no limits** until pricing returns (after
+  2027-01-30): `proAccess` in `Drift.jsx` is true for everyone but parents.
+  Family (parent accounts) is still a hard paywall. The old free tier survives
+  only on the server: `verify-task` allows `app_config.free_daily_tasks` a day
+  while `app_config.enforce_pro_gating` is `'true'`. It has been `'false'` since
+  2026-12-24 and must stay off while the app is free, or a second task of the
+  day can't be proven. The native pick cap (`DRIFT_FREE_BLOCK_LIMIT`) is kept for later.
+- **Daily loop** (`dayPlanRules.js`, `useDailyLoop.js`, `TaskSession.jsx`): apps
+  lock at 4am until 2 tasks are added (+30 min); start a task (Lockbox or On the
+  go), prove it, then trade banked work for 15 or 30 minutes.
+- `whatsNew.js` shows existing personal accounts the update tour once, until
+  2027-01-30. `retired.js` stops reminders and geofences left by cut features.
 - **Loyalty pricing** (`loyaltyPricing.js`, `schema_v22`): monthly Pro drops 50¢
   every 2 months of unbroken paid subscription, $4.99 → $2.99; unsubscribing or
   lapsing resets it. Apple won't let an app change one subscriber's price, so
   each step is a promotional offer (`loyalty_449` … `loyalty_299` on
   `com.drift.pro.month`) the user confirms once. The webhook owns the clock
   (`profiles.sub_paid_since`, guarded). Off until `app_config.loyalty_pricing`
-  is `'true'` AND the offers exist in App Store Connect.
+  is `'true'` AND the offers exist in App Store Connect. The app no longer
+  redeems these steps (personal subscriptions were cut in the relaunch).
 - OpenAI calls are server-only (never in the client bundle).
 - iOS Screen Time (Family Controls / ManagedSettings) via native `screenTime.js` bridge — only works in a dev/standalone build, not Expo Go.
 
@@ -152,7 +156,7 @@ is behind, every install (TestFlight included) decides it is outdated and
 blocks behind `ForceUpdateModal`, which has no dismiss. This shipped once and
 locked the whole team out; see the 2026-07-29 rows in the changelog.
 
-Escape hatch if it happens again: seven taps on the sprout in the update
+Escape hatch if it happens again: seven taps on the rocket in the update
 screen reveals a dev override (visible outright under `__DEV__`). The grant is
 keyed to the version it was issued for, so it self-clears on the next update.
 
@@ -178,7 +182,10 @@ extensions never hit this because their Info.plists don't declare these keys.
 
 ## Key files
 - `Drift.jsx` — app shell, screen-time timer, modals, tab nav
-- `useSubscription.js`, `useBetaMode.js` — entitlement state (server is source of truth)
+- `useSubscription.js` — entitlement state (server is source of truth)
+- `ProfileScreen.jsx`, `Friends.jsx` — the Profile tab (the only other tab is Today)
+- `TutorialOverlay.jsx`, `LaunchScene.jsx` — tutorial, update tour, hold-to-launch
+- `Motion.jsx`, `Sky.jsx`, `RocketArt.jsx` — the visual language; reuse these
 - `blockedApps.js` / `screenTime.js` — app-blocking bridge
 - `Anim.jsx` — animation toolkit (origin-grow panels, Pop, etc.)
 - `supabase/admin/schema_v*.sql` — run in order in the SQL editor

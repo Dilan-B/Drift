@@ -986,7 +986,7 @@
 989	Broto
 990	Agachamentos
 991	Estádio
-992	Início
+992	Começar
 993	Comece uma sessão de foco pela barra de abas. Seus apps ficam bloqueados enquanto você foca — e você ganha tempo por isso.
 994	Começar a ganhar
 995	Comece deitado · suba até os cotovelos tocarem os joelhos
@@ -1463,3 +1463,103 @@
 1471	Tentativas erradas demais. Tente de novo em {{n}} min.
 1472	Quando o tempo de {{display_name}} acabar, os apps sociais e de entretenimento são bloqueados automaticamente.
 1473	Quando o tempo de {{display_name}} acabar, os apps que você escolheu nesse celular são bloqueados.
+1474	APPS BLOQUEADOS
+1475	Adicione pelo menos {{count}} tarefas para desbloquear {{minutes}} minutos.
+1476	Adicione as tarefas de hoje no Drift para desbloquear 30 minutos.
+1477	Resgatar
+1478	Dia planejado
+1479	Toda manhã, os apps escolhidos ficam bloqueados até você adicionar suas tarefas. Aí você ganha 30 minutos.
+1480	Você pode concluir em {{time}}
+1481	Terminei
+1482	Fique com o celular. Para corridas, compromissos na rua e trabalho no celular.
+1483	Faltam mais {{minutes}} minutos de trabalho
+1484	Bom trabalho
+1485	Não, guardar para depois
+1486	Em movimento
+1487	Abra o Drift para comprovar sua tarefa.
+1488	Planeje seu dia
+1489	Planeje seu dia primeiro.
+1490	Comprovar
+1491	Deixe o celular de lado durante toda a tarefa.
+1492	COMEÇAR TAREFA
+1493	Igual à última vez ({{count}})
+1494	Parar
+1495	Parar tarefa
+1496	Parar esta tarefa?
+1497	Desbloquear {{minutes}} minutos
+1498	Usa {{minutes}} minutos de trabalho
+1499	Quer tempo de tela?
+1500	Você já desbloqueou os {{minutes}} minutos de hoje.
+1501	Os apps que distraem você ficam bloqueados até terminar.
+1502	bloqueado
+1503	{{minutes}} MIN DE TRABALHO GUARDADOS
+1504	{{minutes}} min de trabalho guardados
+1505	faltam {{minutes}} min
+1506	{{minutes}} minutos
+1507	Mais {{missing}} minutos de trabalho desbloqueiam {{minutes}} minutos de tempo de tela.
+1508	1 tentativa restante
+1509	5 verificações por hora, 20 por dia
+1510	Adicione duas tarefas e ganhe 30 minutos.
+1511	Apps bloqueados
+1512	Verificar minha prova
+1513	Escolher da galeria
+1514	Faça o trabalho
+1515	Toda manhã, os apps que roubam seu tempo ficam fechados.
+1516	Terminar minha redação
+1517	Sair para correr
+1518	Segure o botão e não solte.
+1519	Segure para decolar
+1520	Continue segurando
+1521	Decolagem
+1522	Fique com o celular.
+1523	Sem tentativas restantes nesta tarefa
+1524	Não verificado
+1525	Prove e ganhe tempo
+1526	Pronto para decolar
+1527	Gravar um vídeo
+1528	Remover foto
+1529	Remover vídeo
+1530	Repetir
+1531	Enviar resposta
+1532	Mostre o que você fez
+1533	Mostre o que você fez e escolha 15 ou 30 minutos de tempo de tela.
+1534	Comece uma tarefa e seus apps são bloqueados de novo. Deixe o celular de lado ou leve com você.
+1535	Tirar uma foto
+1536	O que precisa ser feito?
+1537	O que faltou
+1538	Seus apps começam bloqueados
+1539	ganho
+1540	minutos
+1541	usado
+1542	{{attemptsLeft}} tentativas restantes
+1543	Início
+1544	Adicionar um amigo
+1545	Adicione alguém que também deveria largar o celular.
+1546	Permita o acesso aos contatos para o Drift nos Ajustes para encontrar amigos.
+1547	E é grátis
+1548	Bloqueio
+1549	Cancelar minha assinatura
+1550	Trocar foto
+1551	Faça uma tarefa, mostre o que fez\ne pegue 15 ou 30 minutos.
+1553	O Drift está novinho em folha
+1554	O Drift usa dados de movimento para verificar se o celular fica parado durante uma sessão do Lockbox, inclusive com a tela apagada. Os dados de movimento são lidos no seu aparelho e nunca são enviados.
+1555	Ganhou {{minutes}} minutos hoje
+1556	Toda manhã seus apps ficam bloqueados até você planejar o dia.
+1557	Agora tudo é grátis, mas a Apple continua cobrando até você cancelar.
+1558	Grátis
+1559	Convidar alguém novo
+1560	Novo visual, novas regras e muito mais simples.
+1561	Sem limites e nada a pagar até 30 de janeiro.
+1562	Nenhum dos seus contatos está no Drift ainda.
+1563	Ainda não ganhou nada hoje
+1564	Perfil
+1565	Compartilhar meu link
+1566	Obrigado por apoiar o Drift
+1567	A pessoa não será avisada.
+1568	Hoje é para suas tarefas. Perfil tem seus amigos, apps bloqueados e ajustes.
+1569	Duas abas e só
+1570	Quer ser seu amigo
+1571	Seu perfil, tarefas, histórico, amigos e foto são apagados para sempre.
+1572	Seu perfil, tarefas, histórico, amigos e foto são apagados para sempre. Cancele sua assinatura do Drift Pro separadamente em Ajustes do iPhone → Apple ID → Assinaturas.
+1573	{{count}} salvos
+1552	Drift

@@ -29,8 +29,7 @@ import {
   AccessibilityInfo, ScrollView, KeyboardAvoidingView, SafeAreaView,
 } from "react-native";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
-import PlantSlider from "./PlantSlider";
-import Sprout from "./SproutArt";
+import LengthSlider from "./LengthSlider";
 import { FF, getTheme } from "./theme";
 import { LockIcon } from "./Icons";
 import { selectionTick, notify } from "./haptics";
@@ -87,13 +86,19 @@ const fmt = (secs) => {
     : `${m}:${String(r).padStart(2, "0")}`;
 };
 
-export default function LockboxScreen({ dark = false, modePicker = null, onClose, onCompleted, onStarted, onEnded, onImmersiveChange }) {
+/**
+ * `preset` ({ title, minutes }) runs the box for a task from the daily loop:
+ * no setup page, no payout of its own (the task's proof decides that), and
+ * leaving goes back to the caller. Its callbacks must have stable identities:
+ * the session settles through closures from the first render.
+ */
+export default function LockboxScreen({ dark = false, modePicker = null, preset = null, onClose, onCompleted, onStarted, onEnded, onImmersiveChange }) {
   const theme = getTheme(dark);
   const { ink, paper, earn } = theme;
 
   const [phase,   setPhase]   = useState("setup");
-  const [minutes, setMinutes] = useState(30);
-  const [task,    setTask]    = useState("");
+  const [minutes, setMinutes] = useState(preset?.minutes || 30);
+  const [task,    setTask]    = useState(preset?.title || "");
   const [session, setSession] = useState(null);
   const [left,    setLeft]    = useState(0);
   const [grace,   setGrace]   = useState(null);
@@ -135,7 +140,7 @@ export default function LockboxScreen({ dark = false, modePicker = null, onClose
   useEffect(() => {
     (async () => {
       const s = await Lockbox.getSession();
-      if (!s) return;
+      if (!s) { if (preset) beginPlacement(); return; }
       setSession(s);
       sessionRef.current = s;
       // Judge whatever happened while Drift wasn't running before anything else.
@@ -474,7 +479,7 @@ export default function LockboxScreen({ dark = false, modePicker = null, onClose
     // result has to reach the user somewhere other than this screen.
     if (status === "completed") {
       cancelLockboxLoss().catch(() => {});
-      notifyLockboxDone(rec?.rewardMinutes).catch(() => {});
+      notifyLockboxDone(preset ? 0 : rec?.rewardMinutes).catch(() => {});
     } else if (status === "forfeited") {
       // The scheduled one may already have fired; same identifier, so this
       // replaces rather than duplicates.
@@ -505,8 +510,11 @@ export default function LockboxScreen({ dark = false, modePicker = null, onClose
       await startMonitoring();
     } catch (e) {
       Alert.alert(tr("Couldn't start"), e?.message || tr("Try again."));
+      if (preset) onClose?.();
     } finally { setBusy(false); }
   };
+
+  const backToSetup = () => { if (preset) onClose?.(); else setPhase("setup"); };
 
   const cancel = () => {
     Alert.alert(
@@ -520,8 +528,8 @@ export default function LockboxScreen({ dark = false, modePicker = null, onClose
   };
 
   // ── Render ────────────────────────────────────────────────
-  const night = "#0B1A11";
-  const onNight = "rgba(247,247,244,0.72)";
+  const night = "#070B1F";
+  const onNight = "rgba(243,247,254,0.72)";
 
   // The camera is visible while placing, and during "put it back" when there
   // is a box to put it back into. Otherwise the AR view stays mounted but
@@ -559,7 +567,7 @@ export default function LockboxScreen({ dark = false, modePicker = null, onClose
         [
           { text: tr("Try again"), onPress: () => callAR(arRef.current, "reset") },
           { text: tr("Without the box"), onPress: () => { beginSettle(); } },
-          { text: tr("Back"), style: "cancel", onPress: () => { stopEntering(false); unsubRef.current?.(); Lockbox.stopMonitoring(); setPhase("setup"); } },
+          { text: tr("Back"), style: "cancel", onPress: () => { stopEntering(false); unsubRef.current?.(); Lockbox.stopMonitoring(); backToSetup(); } },
         ],
       );
     },
@@ -572,7 +580,7 @@ export default function LockboxScreen({ dark = false, modePicker = null, onClose
         unsubRef.current?.();
         Lockbox.stopMonitoring();
         setPlaced(false); setSurface(false);
-        setPhase("setup");
+        backToSetup();
       };
       const redo = () => {
         stopEntering(false);
@@ -622,7 +630,7 @@ export default function LockboxScreen({ dark = false, modePicker = null, onClose
                 accessibilityLabel={placed ? tr("Start now") : tr("Drop the box")}
               >
                 <View style={cam.shutterInner}>
-                  {placed && <LockIcon size={22} color="#0B1A11" />}
+                  {placed && <LockIcon size={22} color="#070B1F" />}
                 </View>
               </TouchableOpacity>
 
@@ -654,13 +662,13 @@ export default function LockboxScreen({ dark = false, modePicker = null, onClose
       return (
         <View style={[s.night, { backgroundColor: night }]}>
           <StatusBar barStyle="light-content" />
-          <Text style={[s.bigSerif, { color: "#F7F7F4" }]}>{tr("Set your phone{{p}}down", { p: "\n" })}</Text>
+          <Text style={[s.bigSerif, { color: "#F3F7FE" }]}>{tr("Set your phone{{p}}down", { p: "\n" })}</Text>
           <Text style={[s.sub, { color: onNight }]}>
             {tr("Screen up. The session starts once it's completely still.")}
           </Text>
-          <ActivityIndicator color="#7FB58F" style={{ marginTop: 30 }} />
+          <ActivityIndicator color="#8FB4FF" style={{ marginTop: 30 }} />
           <TouchableOpacity onPress={() => settle("cancelled")} style={{ marginTop: 44 }}>
-            <Text style={{ fontFamily: FF.bodyMed, fontSize: 13, color: "rgba(247,247,244,0.5)" }}>{tr("Cancel")}</Text>
+            <Text style={{ fontFamily: FF.bodyMed, fontSize: 13, color: "rgba(243,247,254,0.5)" }}>{tr("Cancel")}</Text>
           </TouchableOpacity>
         </View>
       );
@@ -695,15 +703,15 @@ export default function LockboxScreen({ dark = false, modePicker = null, onClose
             {tr("PUT IT BACK")}
           </Text>
           <Text style={{
-            fontFamily: FF.display, fontSize: 84, color: "#F7F7F4",
+            fontFamily: FF.display, fontSize: 84, color: "#F3F7FE",
             marginTop: 10, fontVariant: ["tabular-nums"],
           }}>
             {grace ?? Lockbox.GRACE_SECONDS}
           </Text>
-          <Text style={[s.sub, { color: "rgba(247,247,244,0.75)" }]}>
+          <Text style={[s.sub, { color: "rgba(243,247,254,0.75)" }]}>
             {tr("Your phone left the box. Put it back before this reaches zero or the session is forfeited.")}
           </Text>
-          <Text style={{ fontFamily: FF.body, fontSize: 12.5, color: "rgba(247,247,244,0.45)", marginTop: 22 }}>
+          <Text style={{ fontFamily: FF.body, fontSize: 12.5, color: "rgba(243,247,254,0.45)", marginTop: 22 }}>
             {tr("{{fmt}} still to go", { fmt: fmt(left) })}
           </Text>
         </View>
@@ -715,13 +723,13 @@ export default function LockboxScreen({ dark = false, modePicker = null, onClose
         <View style={[s.night, { backgroundColor: night }]}>
           <StatusBar barStyle="light-content" />
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 18 }}>
-            <LockIcon size={14} color="#7FB58F" />
-            <Text style={{ fontFamily: FF.kicker, fontSize: 10, letterSpacing: 1.8, color: "#7FB58F" }}>
+            <LockIcon size={14} color="#8FB4FF" />
+            <Text style={{ fontFamily: FF.kicker, fontSize: 10, letterSpacing: 1.8, color: "#8FB4FF" }}>
               {tr("IN THE BOX")}
             </Text>
           </View>
           <Text style={{
-            fontFamily: FF.display, fontSize: 68, color: "#F7F7F4",
+            fontFamily: FF.display, fontSize: 68, color: "#F3F7FE",
             fontVariant: ["tabular-nums"], letterSpacing: -1,
           }}>
             {fmt(left)}
@@ -729,16 +737,18 @@ export default function LockboxScreen({ dark = false, modePicker = null, onClose
           {!!session?.task && (
             <Text style={[s.sub, { color: onNight, marginTop: 6 }]}>{session.task}</Text>
           )}
-          <Text style={{ fontFamily: FF.body, fontSize: 12.5, color: "rgba(247,247,244,0.45)", marginTop: 26 }}>
-            {tr("+{{p}} minutes when this finishes", { p: session?.rewardMinutes || 0 })}
-          </Text>
+          {!preset && (
+            <Text style={{ fontFamily: FF.body, fontSize: 12.5, color: "rgba(243,247,254,0.45)", marginTop: 26 }}>
+              {tr("+{{p}} minutes when this finishes", { p: session?.rewardMinutes || 0 })}
+            </Text>
+          )}
           {!!session?.offscreen && (
-            <Text style={{ fontFamily: FF.body, fontSize: 12.5, color: "rgba(247,247,244,0.45)", marginTop: 8, textAlign: "center" }}>
+            <Text style={{ fontFamily: FF.body, fontSize: 12.5, color: "rgba(243,247,254,0.45)", marginTop: 8, textAlign: "center" }}>
               {tr("You can let the screen turn off. The countdown is on your lock screen.")}
             </Text>
           )}
           <TouchableOpacity onPress={cancel} style={{ marginTop: 46 }}>
-            <Text style={{ fontFamily: FF.bodyMed, fontSize: 13, color: "rgba(247,247,244,0.5)" }}>
+            <Text style={{ fontFamily: FF.bodyMed, fontSize: 13, color: "rgba(243,247,254,0.5)" }}>
               {tr("End early")}
             </Text>
           </TouchableOpacity>
@@ -751,22 +761,25 @@ export default function LockboxScreen({ dark = false, modePicker = null, onClose
       return (
         <View style={[s.night, { backgroundColor: won ? night : "#241A16" }]}>
           <StatusBar barStyle="light-content" />
-          <Text style={[s.bigSerif, { color: "#F7F7F4" }]}>
+          <Text style={[s.bigSerif, { color: "#F3F7FE" }]}>
             {won ? tr("Nice.") : tr("Session lost.")}
           </Text>
           <Text style={[s.sub, { color: onNight }]}>{Lockbox.describeResult(result)}</Text>
           <TouchableOpacity
-            onPress={() => { setResult(null); setSession(null); setPhase("setup"); }}
-            style={{ marginTop: 34, backgroundColor: earn.green, borderRadius: 14, paddingVertical: 14, paddingHorizontal: 30 }}
+            onPress={() => { setResult(null); setSession(null); if (preset) beginPlacement(); else setPhase("setup"); }}
+            style={{ marginTop: 34, backgroundColor: earn.deep, borderRadius: 14, paddingVertical: 14, paddingHorizontal: 30 }}
           >
             <Text style={{ fontFamily: FF.bodyMed, fontSize: 15, color: "#fff" }}>{tr("Again")}</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={onClose} style={{ marginTop: 18 }}>
-            <Text style={{ fontFamily: FF.bodyMed, fontSize: 13, color: "rgba(247,247,244,0.5)" }}>{tr("Done")}</Text>
+            <Text style={{ fontFamily: FF.bodyMed, fontSize: 13, color: "rgba(243,247,254,0.5)" }}>{tr("Done")}</Text>
           </TouchableOpacity>
         </View>
       );
     }
+
+    // A preset opens straight into the camera; this is the frame before it.
+    if (preset) return <View style={{ flex: 1, backgroundColor: night }} />;
 
     // setup — same "greenhouse door" layout as the Drift In timer, so switching
     // between the two modes changes the content, not the page.
@@ -776,7 +789,7 @@ export default function LockboxScreen({ dark = false, modePicker = null, onClose
     const durLabel = minutes >= 60
       ? `${Math.floor(minutes / 60)}h ${minutes % 60 ? `${minutes % 60}m` : ""}`.trim()
       : `${minutes}m`;
-    const onDeep = dark ? "#16261C" : "#FAF6EE";
+    const onDeep = dark ? "#0A1230" : "#FFFFFF";
 
     return (
       <View style={{ flex: 1, backgroundColor: paper.warm }}>
@@ -824,20 +837,13 @@ export default function LockboxScreen({ dark = false, modePicker = null, onClose
             padding: 22,
             overflow: "hidden",
           }}>
-            <View pointerEvents="none" style={{
-              position: "absolute", right: -18, top: -14,
-              opacity: dark ? 0.10 : 0.08,
-            }}>
-              <Sprout size={110} tone={dark ? "night" : "fresh"} />
-            </View>
-
             <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", marginBottom: 6 }}>
               <Text style={[s.fieldKicker(ink), { marginBottom: 0 }]}>{tr("LENGTH")}</Text>
               <Text style={{ fontFamily: FF.display, fontSize: 24, color: ink.deep, letterSpacing: -0.4 }}>
                 {durLabel}
               </Text>
             </View>
-            <PlantSlider
+            <LengthSlider
               minimumValue={15}
               maximumValue={300}
               step={15}
@@ -1021,7 +1027,7 @@ function LockSeal({ onDone }) {
   }, [reduce, body, shackle, ring, label, wash, onDone]);
 
   return (
-    <Animated.View style={[s.night, { backgroundColor: "#0B1A11", opacity: wash }]}>
+    <Animated.View style={[s.night, { backgroundColor: "#070B1F", opacity: wash }]}>
       <StatusBar barStyle="light-content" />
 
       <View style={{ width: 150, height: 150, alignItems: "center", justifyContent: "center" }}>
@@ -1057,14 +1063,14 @@ function LockSeal({ onDone }) {
             backgroundColor: "#4DFF99",
             alignItems: "center", justifyContent: "center",
           }}>
-            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: "#0B1A11" }} />
-            <View style={{ width: 4, height: 11, backgroundColor: "#0B1A11", marginTop: -1 }} />
+            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: "#070B1F" }} />
+            <View style={{ width: 4, height: 11, backgroundColor: "#070B1F", marginTop: -1 }} />
           </View>
         </Animated.View>
       </View>
 
       <Animated.Text style={{
-        fontFamily: FF.display, fontSize: 30, color: "#F7F7F4",
+        fontFamily: FF.display, fontSize: 30, color: "#F3F7FE",
         letterSpacing: -0.3, marginTop: 22,
         opacity: label,
         transform: [{ translateY: label.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }],
@@ -1072,7 +1078,7 @@ function LockSeal({ onDone }) {
         {tr("Locked")}
       </Animated.Text>
       <Animated.Text style={{
-        fontFamily: FF.body, fontSize: 13.5, color: "rgba(247,247,244,0.6)",
+        fontFamily: FF.body, fontSize: 13.5, color: "rgba(243,247,254,0.6)",
         marginTop: 8, opacity: label,
       }}>
         {tr("Leave it where it is.")}
