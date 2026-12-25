@@ -4,50 +4,61 @@ Paste into App Store Connect with the relaunch version. Limits in brackets.
 Primary category: Productivity.
 
 ## Name [30]
-Drift: Get Your Day Done
+Drift: Focus Timer & Planner
 
 ## Subtitle [30]
-Plan, focus, film your work
+App Blocker, To Do List, Study
 
 ## Keywords [100]
-study,timelapse,productivity,todo,planner,timer,block,apps,screen,time,habit,homework,chores,kids
+screen,time,productivity,homework,habit,tracker,task,timelapse,routine,chores,goals,limit,lock,phone
 
 ## Promotional text [170]
-All new: record yourself working and get a short timelapse of every session. Plan your day, do the work, and take the break you earned.
+All new: a focus timer that films you working and gives you a timelapse. Plan your to-do list, block distracting apps, and earn your screen time. Free for personal use.
 
 ## Description [4000]
-Drift gets you to do the thing you keep putting off.
+Drift is a focus timer, daily planner and app blocker that gets you to do the thing you keep putting off.
 
-Plan your day, start a task, and record yourself doing it. Your distracting apps stay blocked until you're done. At the end you get a short timelapse of the work, and a break you actually earned.
+Plan your to-do list, start a task, and record yourself doing it. Your distracting apps stay blocked while you work. At the end you get a short timelapse of your focus session, and screen time you actually earned.
 
 HOW IT WORKS
-1. Plan. Add at least two tasks each morning.
-2. Record. Prop your phone up and start. Drift films quietly while you work.
+1. Plan your day. Add at least two tasks each morning: homework, studying, chores, exercise, reading, anything on your list.
+2. Focus. Prop your phone up and start the timer. Drift films a timelapse while you work.
 3. Finish. AI checks that you did it, and your timelapse is ready to keep or share.
-4. Take a break. Trade finished work for 15 or 30 minutes on your apps, or save it for later.
+4. Take a break. Trade finished work for 15 or 30 minutes of screen time, or save it for later.
 
-RECORD YOURSELF
-• A whole session becomes a short timelapse, stamped with your time and your task.
+STUDY TIMER WITH TIMELAPSE
+• A whole study session becomes a short video, stamped with your time and your task.
 • The screen dims while you work, and the clock stops if you leave the app.
 • The video stays on your phone unless you share it. Only a few still pictures are sent to be checked.
+• Can't film? Use the plain focus timer, then send a photo, a short video or a few words instead.
 
-CAN'T RECORD?
-Start the timer, do the task, then send a photo, a short video or a few words instead.
-
-NOTHING ELSE TO OPEN
-• Choose the apps that distract you. They start each day blocked, and lock again whenever you start a task.
-• Drift uses Apple's Screen Time, so iOS does the blocking.
+APP BLOCKER
+• Pick the social media, games and other apps that distract you. They start each day blocked, and lock again whenever you start a task.
+• Drift uses Apple's Screen Time, so iOS itself does the blocking.
 • Set blocked hours for class, sleep or deep work.
 
-WITH OTHER PEOPLE
+DAILY PLANNER AND TO-DO LIST
+• Keep today's tasks in one simple list.
+• Build a daily routine: plan, do the work, then take the break you earned.
+• See how much you have finished and how much screen time is left.
+
+ACCOUNTABILITY WITH FRIENDS
 • Add friends and see what they earned today.
-• Drift Family lets parents set tasks, approve finished work, and choose which apps are blocked on their kids' devices, behind a parent PIN.
+
+DRIFT FAMILY: PARENTAL CONTROLS
+• Parents set tasks and chores, approve finished work, and choose which apps are blocked on their children's devices, behind a parent PIN.
+
+WHO DRIFT IS FOR
+• Students who want to study without reaching for their phone
+• Anyone trying to stop procrastinating, stop doomscrolling, or cut screen time
+• People building better habits and a steady daily routine
+• Families who want chores and homework done first
 
 Built by two high school students who got tired of losing seven hours a day to their phones.
 
 Personal accounts are free, with no ads. Drift Family is an auto-renewing subscription, and the price is shown before you subscribe. Manage or cancel it anytime in your App Store settings.
 
-Good to know: iOS checks blocked apps about every 15 minutes, so they can lock or unlock a little late.
+Good to know: iOS decides exactly when blocked apps lock and unlock, so it can happen a little late.
 
 Terms of Use (EULA): https://driftproductivity.com/terms/
 Privacy Policy: https://driftproductivity.com/privacy/

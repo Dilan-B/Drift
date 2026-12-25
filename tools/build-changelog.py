@@ -532,6 +532,38 @@ ROWS = [
     ("2026-12-12", "537112e", "Chore", "i18n", "Translations for the family PIN lockout and app-access copy",
      "Thirteen strings from the Nov 20 family fixes were never added to the translation tables, so they showed in English in every language.",
      "1.3.1", "\u2014"),
+
+    # ── 2026-12-24 ────────────────────────────────────────────
+    ("2026-12-24", "d5b66a2", "Feature", "Core loop", "New daily loop: plan two tasks, do the work, take the break you earned",
+     "Apps lock at 4am until two tasks are planned (+30 min). Finished work is banked and traded for 15 or 30 minutes. Two tabs, Today and Profile; Friends lives in Profile.",
+     "2.0.0", "Native build"),
+    ("2026-12-24", "51326eb", "Feature", "Tasks", "Record yourself working and get a timelapse",
+     "Main way to prove a task. The video stays on the phone; up to five stills go to the AI check. A plain timer with photo, video or written proof is the fallback. verify-task needs its timelapse rules deployed to judge these properly.",
+     "2.0.0", "Native build, Edge deploy"),
+    ("2026-12-24", "d5b66a2", "Feature", "Billing", "Personal accounts are free until pricing returns",
+     "No limits on tasks or blocked apps. Family is still a paid subscription.",
+     "2.0.0", "—"),
+    ("2026-12-24", "51326eb", "UI", "Design", "New look: door, sun and hills in green",
+     "Replaces the short-lived rocket theme and the orange accents. New icon, launch screen, seamless opening, sign-up and tour, calmer motion, and explanations shown once.",
+     "2.0.0", "Native build"),
+    ("2026-12-24", "d5b66a2", "Feature", "Onboarding", "One-time update tour for existing accounts",
+     "whatsNew.js shows it once per personal account until 2027-01-30.",
+     "2.0.0", "—"),
+    ("2026-12-24", "51326eb", "Chore", "Cleanup", "Features removed",
+     "Lockbox, challenges, bedtime, sleep guard, auto tasks, action plans, lab, share cards, levels, referrals, places and calendar sync. retired.js stops leftover reminders and geofences. Family features kept.",
+     "2.0.0", "Native build"),
+    ("2026-12-24", "51326eb", "Bug Fix", "Screen Time", "Balance did not go down while using blocked apps",
+     "The app re-armed iOS's usage monitor and zeroed its count whenever the balance changed, so usage kept restarting from zero, and checkpoints were 5 or more minutes apart. It now leaves the count alone and sets one-minute checkpoints.",
+     "2.0.0", "Native build"),
+    ("2026-12-24", "51326eb", "UI", "Performance", "Smoother animations",
+     "Memoised everyday screens, transform and opacity only, covered loops stopped, and app mount and first keyboard load kept away from moving animations.",
+     "2.0.0", "—"),
+    ("2026-12-24", "d5b66a2", "Bug Fix", "Friends", "Accepted friend requests came back",
+     "cached() could write back data that had been invalidated while its request was in flight. Fixed in apiGuards.js for all cached data.",
+     "2.0.0", "—"),
+    ("2026-12-24", "51326eb", "Bug Fix", "Onboarding", "Sign-up email could lose its last letters",
+     "Seen twice in testing on first focus. Autocorrect and spell check are now off for the field; the exact cause was not proven.",
+     "2.0.0", "—"),
 ]
 
 HEADERS = ["Date", "Commit", "Type", "Area", "Change", "Details", "Release", "Needs"]
@@ -600,7 +632,7 @@ for i, a in enumerate(areas, start=8):
 
 s["G6"] = "By release"
 s["G6"].font = Font(name=FONT, bold=True, size=12, color="1F3A2A")
-rels = ["1.1.2", "1.1.3", "1.1.4", "1.1.6", "1.1.7", "1.1.8", "1.2.0", "1.3.0", "1.3.1", "Server", "Unreleased"]
+rels = ["1.1.2", "1.1.3", "1.1.4", "1.1.6", "1.1.7", "1.1.8", "1.2.0", "1.3.0", "1.3.1", "2.0.0", "Server", "Unreleased"]
 s["G7"], s["H7"] = "Release", "Count"
 for c in ("G7", "H7"):
     s[c].font = HDR_FONT
@@ -615,7 +647,7 @@ note_row = 8 + len(areas) + 2
 s[f"A{note_row}"] = "Notes"
 s[f"A{note_row}"].font = Font(name=FONT, bold=True, size=12, color="1F3A2A")
 notes = [
-    "1.2.0 is the version live on the App Store; 1.3.0 is the next submission. Everything marked Unreleased is on main but not shipped. Server means live on the backend for every app version, with no build needed.",
+    "1.3.1 is the version live on the App Store; 2.0.0 is the next submission. Everything marked Unreleased is on main but not shipped. Server means live on the backend for every app version, with no build needed.",
     "\"Needs\" says what a change requires beyond a normal JS reload: a native rebuild, an edge-function deploy, or SQL run in Supabase.",
     "Counts on this sheet are formulas over the Changes tab — they update if you edit, add or delete rows there.",
 ]
@@ -686,5 +718,5 @@ assert sum(t.values()) == len(ROWS) and sum(r.values()) == len(ROWS)
 for k in t:
     assert k in ("Feature", "Bug Fix", "UI", "Infra", "Security", "Chore", "Docs"), f"unlisted type {k}"
 for k in r:
-    assert k in ("1.1.2", "1.1.3", "1.1.4", "1.1.6", "1.1.7", "1.1.8", "1.2.0", "1.3.0", "1.3.1", "Server", "Unreleased"), f"unlisted release {k}"
+    assert k in ("1.1.2", "1.1.3", "1.1.4", "1.1.6", "1.1.7", "1.1.8", "1.2.0", "1.3.0", "1.3.1", "2.0.0", "Server", "Unreleased"), f"unlisted release {k}"
 print("\nAll type/release values are covered by a summary row - no change is uncounted.")
