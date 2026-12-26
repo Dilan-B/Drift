@@ -1,0 +1,25 @@
+/* The look of driftproductivity.com, for the pages that still live here.
+   Loaded after each page's own styles, so these values win. */
+@font-face{font-family:"Onest";src:url(fonts/onest-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Unbounded";src:url(fonts/unbounded-latin-wght-normal.woff2) format("woff2");font-weight:200 900;font-display:swap}
+:root{
+  color-scheme:light dark;
+  --ink:#0e1b3d; --paper:#f3f7fe; --card:#ffffff; --mid:#55628a; --faint:#66749b; --line:#dde5f3;
+  --sage:#0a6b4b; --sageLo:#ddf6ec; --terra:#0e9f6e; --terraBr:#4adfa5; --clay:#f2a100; --sun:#ffc83d;
+  --bg:var(--paper); --fg:var(--ink); --panel:var(--card); --sub:var(--mid); --hair:var(--line);
+  --btn:#0b5a43; --btn-hi:#0f7355;
+  --sans:"Onest",system-ui,-apple-system,sans-serif; --serif:"Onest",system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --ink:#eef3ff; --paper:#070b1f; --card:#121a3a; --mid:#a9b6dc; --faint:#8794c0; --line:#26315c;
+    --sage:#7fe8c0; --sageLo:#18224a; --terra:#4adfa5; --clay:#ffd23f;
+  }
+}
+h1{font-weight:800;letter-spacing:-.03em}
+.brand{display:inline-flex;align-items:center;gap:10px;margin-bottom:36px;color:var(--ink);
+  font-family:"Unbounded",sans-serif;font-weight:700;font-size:1.05rem;letter-spacing:-.02em;text-decoration:none}
+.brand img{border-radius:9px;display:block}
+.brand.center{display:flex;justify-content:center;margin:8px 0 22px}
+.cta,.share{background:var(--btn);color:#fff;border-radius:999px}
+.cta:hover,.share:hover,.share.copied{background:var(--btn-hi)}
