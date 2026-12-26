@@ -12,6 +12,10 @@ RCT_EXTERN_METHOD(make:(NSArray<NSString *> *)frames
                   output:(NSString *)output
                   resolver:(RCTPromiseResolveBlock)resolve
                   rejecter:(RCTPromiseRejectBlock)reject)
+RCT_EXTERN_METHOD(shrink:(NSString *)input
+                  output:(NSString *)output
+                  resolver:(RCTPromiseResolveBlock)resolve
+                  rejecter:(RCTPromiseRejectBlock)reject)
 @end
 
 @interface RCT_EXTERN_MODULE(TimelapsePlayerManager, RCTViewManager)

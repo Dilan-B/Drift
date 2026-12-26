@@ -56,6 +56,8 @@ import { handleSupabaseAuthCallback } from "./authLinks";
 import OnboardingScreen from "./OnboardingScreen";
 import LengthSlider from "./LengthSlider";
 import ProfileScreen from "./ProfileScreen";
+import FriendsScreen, { PostSheet } from "./Feed";
+import { clearPostCache, requestFriend } from "./posts";
 import PaywallScreen from "./PaywallScreen";
 import RedeemCodeModal from "./RedeemCodeModal";
 import { useSubscription } from "./useSubscription";
@@ -68,16 +70,18 @@ import steady from "./steady";
 import { GREEN, PAPER, drawVeil, useHoldOpening, useIntroDone, useOpened } from "./Opening";
 import { Door, Hills } from "./Land";
 import { Ground, useArrival } from "./Arrival";
-import { clearRecordings } from "./recordings";
+import { clearRecordings, getRecording } from "./recordings";
 import { Burst, Press, RollingTime, rise } from "./Motion";
 import Reanimated, {
   FadeOutLeft, LinearTransition, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming,
 } from "react-native-reanimated";
 import { useDailyLoop } from "./useDailyLoop";
+import { usePact } from "./usePact";
+import { PactOverSheet, PactRow, PactSheet, confirmLeave, pactProblem } from "./Pact";
 import { PlanCard, StartTaskSheet, RewardSheet, SavedWorkRow, TaskSessionScreen } from "./TaskSession";
 import Tip, { useTip } from "./Tip";
 import {
-  PLAN_GRANT_MINUTES, PLAN_LEDGER_REASON, PLAN_MIN_TASKS, balanceAfterPlan, planGrantedOnServer, repeatableTasks,
+  PLAN_GRANT_MINUTES, PLAN_LEDGER_REASON, PLAN_MIN_TASKS, REWARDS, balanceAfterPlan, planGrantedOnServer, repeatableTasks,
 } from "./dayPlan";
 import ParentShell from "./ParentShell";
 import { identify, track, trackScreen, startAnalytics, disableAnalytics } from "./analytics";
@@ -717,14 +721,14 @@ const TaskRow = steady(function TaskRow({ task: t, index, ready, onOpen, onDelet
 
 // The balance sits straight on the sky (Sky.jsx, behind the whole app). The task
 // list is a sheet over it, and the sun sets behind that sheet's edge.
-const TodayView = steady(function TodayView({ tasks, credits, onOpenTask, plan, proofs, bankMinutes = 0, onOpenReward, onDelete, onAdd, scrollRef, onSwipeLockChange, dark, secLeft, burst, arrival, outside }) {
+const TodayView = steady(function TodayView({ tasks, credits, onOpenTask, plan, proofs, bankMinutes = 0, pact, held, onOpenPact, onOpenReward, onDelete, onAdd, scrollRef, onSwipeLockChange, dark, secLeft, burst, arrival, outside }) {
   const { ink, paper, earn } = getTheme(dark);
   const { height: H } = useWindowDimensions();
   const onDeep = dark ? "#0A1230" : "#FFFFFF";
   const pending = tasks.filter(t => !t.done);
   const done = tasks.filter(t => t.done);
   const unlocked = secLeft > 0;
-  const mood = plan ? "locked" : unlocked ? "open" : "empty", hills = plan ? 104 : 132;
+  const mood = plan ? "locked" : unlocked && !held ? "open" : "empty", hills = plan ? 104 : 132;
 
   return (
     <ScrollView ref={scrollRef} style={{ flex: 1, overflow: outside ? "visible" : "hidden" }} contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false}>
@@ -739,7 +743,7 @@ const TodayView = steady(function TodayView({ tasks, credits, onOpenTask, plan, 
         ) : (
           <Reanimated.View entering={rise(0)}>
             <Text style={{ fontFamily: FF.bodyBold, fontSize: 16, color: ink.deep }}>
-              {unlocked ? tr("Available now") : tr("No time earned yet")}
+              {held ? tr("Apps locked") : unlocked ? tr("Available now") : tr("No time earned yet")}
             </Text>
             <View style={{ marginVertical: 2, marginLeft: -5 }}>
               <RollingTime seconds={Math.max(0, secLeft)} size={66} color={ink.deep} tight />
@@ -757,6 +761,7 @@ const TodayView = steady(function TodayView({ tasks, credits, onOpenTask, plan, 
       <Reanimated.View style={[{ flexGrow: 1, backgroundColor: paper.warm, borderTopLeftRadius: 38, borderTopRightRadius: 38, paddingHorizontal: 18, paddingTop: 24, paddingBottom: 140 }, arrival.sheet]}>
         {/* Carries the sheet on behind the tab bar while the land is still there. */}
         {outside && <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: "100%", height: H * 0.5, backgroundColor: paper.warm }} />}
+        {!!pact && <PactRow pact={pact} onPress={onOpenPact} dark={dark} />}
         <SavedWorkRow bankMinutes={bankMinutes} onPress={onOpenReward} dark={dark} />
 
         <Reanimated.View entering={rise(1)} layout={LinearTransition.duration(240)} style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 18, paddingLeft: 6 }}>
@@ -1046,6 +1051,16 @@ function IconToday({ color, size = 22 }) {
     </Svg>
   );
 }
+// Friends → two of you on the same ground line
+function IconFriends({ color, size = 22 }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <SvgCircle cx="8.6" cy="9" r="3.6" fill={color} />
+      <SvgCircle cx="17" cy="10.2" r="2.7" fill={color} />
+      <Path d="M2.5 19.5a6.100 5.200 0 0 1 12.200 0 M17.600 15.800a4.300 4 0 0 1 3.900 3.700" stroke={color} strokeWidth={1.9} strokeLinecap="round" />
+    </Svg>
+  );
+}
 // Profile → you, with the sky's ground line
 function IconProfile({ color, size = 22 }) {
   return (
@@ -1058,6 +1073,7 @@ function IconProfile({ color, size = 22 }) {
 
 const TABS = [
   { id: "today",   get label() { return tr("Today"); },   Icon: IconToday },
+  { id: "friends", get label() { return tr("Friends"); }, Icon: IconFriends },
   { id: "profile", get label() { return tr("Profile"); }, Icon: IconProfile },
 ];
 
@@ -1229,11 +1245,15 @@ export default function App() {
   // Plan → start → prove → claim. The hook only says whether apps must stay
   // locked; the shield effect and unlockAndArmBalance below act on it.
   const loopEnabled = screen === "app" && appMode === "personal";
-  const loop = useDailyLoop({ userId, enabled: loopEnabled, family: appMode !== "personal" });
+  const pact = usePact({ userId, enabled: loopEnabled });
+  const [pactWith, setPactWith] = useState(null);     // a friend to offer one to
+  const [pactLater, setPactLater] = useState(null);   // an invitation put aside; its row stays on Today
+  const loop = useDailyLoop({ userId, enabled: loopEnabled, family: appMode !== "personal", held: pact.held });
   const loopLockedRef = loop.lockedRef;
   const [startTask,  setStartTask]  = useState(null);  // choosing how to do it
   const [proofTask,  setProofTask]  = useState(null);  // finished, being proven
   const [rewardOpen, setRewardOpen] = useState(false);
+  const [postable, setPostable] = useState(null); // a filmed task, just proven
   const [planBusy,   setPlanBusy]   = useState(false);
   const [repeatable, setRepeatable] = useState([]);    // last planned day's tasks
   // Blocked hours also hold the shield up whatever the balance is. A ref, so unlockAndArmBalance can check it from any closure.
@@ -1947,16 +1967,8 @@ export default function App() {
         );
         if (!profile) { Alert.alert(tr("Not found"), tr("@{{username}} isn't on Drift yet.", { username })); return; }
         if (profile.id === userId) { Alert.alert(tr("That's you"), tr("You can't add yourself.")); return; }
-        const { error } = await rateLimited(`friend_request_${userId}`, { limit: 20, windowMs: 60_000 }, () =>
-          supabase.from("friendships").insert({
-            user_id: userId, friend_id: profile.id, status: "pending",
-          })
-        );
-        if (error && error.code !== "23505") {
-          Alert.alert(tr("Couldn't send"), error.message);
-        } else {
-          Alert.alert(tr("Request sent"), tr("Friend request sent to @{{username}}.", { username }));
-        }
+        await rateLimited(`friend_request_${userId}`, { limit: 20, windowMs: 60_000 }, () => requestFriend(userId, profile.id));
+        Alert.alert(tr("Request sent"), tr("Friend request sent to @{{username}}.", { username }));
       } catch (e) { Alert.alert(tr("Error"), e?.message || tr("Try again.")); }
     };
     Linking.getInitialURL().then(handleUrl);
@@ -2036,7 +2048,7 @@ export default function App() {
     // The daily loop is the same: locked until the day is planned, and while a
     // task is running. Wait for it to load, or a leftover balance would open
     // the apps for a moment on every launch.
-    if (loopEnabled && userId && !loop.ready) return;
+    if (loopEnabled && userId && (!loop.ready || !pact.ready)) return;
     if (blockedHoursActive || loop.locked) {
       (async () => {
         try {
@@ -2099,7 +2111,7 @@ export default function App() {
         shieldStateRef.current = desired;
       } catch {}
     })();
-  }, [appMode, credits.balance, credits.balanceSec, blockedHoursActive, lastArmedSeconds, loopEnabled, userId, loop.ready, loop.locked]);
+  }, [appMode, credits.balance, credits.balanceSec, blockedHoursActive, lastArmedSeconds, loopEnabled, userId, loop.ready, pact.ready, loop.locked]);
 
   // Refresh Screen Time auth status when Profile opens
   useEffect(() => {
@@ -2701,11 +2713,17 @@ export default function App() {
 
   const taskProven = () => {
     const task = proofTask;
+    const minutes = loop.day.proofs[task.id]?.minutes || task.minutes;
     setProofTask(null);
     completeTask(task.id, task);
     loop.proven(task.id);
-    setRewardOpen(true);
+    pact.proven();
+    // Filmed it? Offer to post it, then the reward. One sheet at a time.
+    getRecording(task.id).catch(() => null).then((recording) => (recording ? setPostable({ task, recording, minutes }) : offerReward()));
   };
+
+  // In a pact the time comes at the end of it, so there's nothing to claim yet.
+  const offerReward = () => { if (!pact.heldRef.current && !pact.notice) setRewardOpen(true); };
 
   const claimScreenTime = (minutes) => {
     if (!loop.claim(minutes)) return;
@@ -2847,6 +2865,8 @@ export default function App() {
 
   const signOut = async ({ accountDeleted = false } = {}) => {
     setTab("today");
+    setPostable(null);
+    clearPostCache();
     // Dev/test addresses are throwaway: signing out deletes the account so the
     // same address can sign up again as a brand-new user. Server-side this is
     // just delete-account, which only ever acts on the caller's own account,
@@ -3047,6 +3067,8 @@ export default function App() {
   const { ink: th_ink, paper: th_paper, earn: th_earn } = activeTheme;
   const appsHeld = blockedHoursActive || loop.locked;
   const displaySecLeft = appsHeld ? 0 : secLeft;
+  // Nothing else is up, so a sheet can open by itself.
+  const free = !tour && !pendingFirstRun && !overlay && !startTask && !loop.session && !proofTask && !postable && !rewardOpen && !showBlockedApps && !showUsernameSetup && !pactWith;
   const displayCredits = blockedHoursActive ? { ...credits, balance: 0, balanceSec: 0 } : credits;
 
   return (
@@ -3136,7 +3158,10 @@ export default function App() {
               onOpenTask={openTask}
               plan={loop.needsPlan ? { repeatCount: repeatable.length, onRepeat: repeatLastPlan, onConfirm: confirmPlan, busy: planBusy } : null}
               proofs={loop.day.proofs}
-              bankMinutes={loop.needsPlan ? 0 : loop.day.bankMinutes}
+              bankMinutes={loop.needsPlan || pact.held ? 0 : loop.day.bankMinutes}
+              pact={pact.pact}
+              held={pact.held}
+              onOpenPact={() => (pact.pact.invited ? setPactLater(null) : confirmLeave(pact.pact, async () => { const why = await pact.leave(pact.pact.id); if (why && why !== "gone") pactProblem(why, pact.pact.them); }))}
               onOpenReward={() => setRewardOpen(true)}
               onDelete={deleteTask}
               onAdd={tryOpenAddTask}
@@ -3144,8 +3169,11 @@ export default function App() {
               scrollRef={todayScrollRef}
               onSwipeLockChange={setChildSwipeLockedNow}
               dark={darkMode}
-              secLeft={displaySecLeft}
+              secLeft={pact.held && !loop.needsPlan ? secLeft : displaySecLeft}
             />
+          </View>
+          <View style={[{ width: TAB_W, height: "100%" }, PANE_SHEET]}>
+            <FriendsScreen userId={userId} username={myUsername} visible={tab === "friends"} onSwipeLockChange={setChildSwipeLockedNow} onPact={pact.pact ? null : setPactWith} dark={darkMode} />
           </View>
           <View style={[{ width: TAB_W, height: "100%" }, PANE_SHEET]}>
             <ProfileScreen
@@ -3218,6 +3246,13 @@ export default function App() {
         onCancel={() => setProofTask(null)}
         dark={darkMode}
       />
+      {!!postable && (
+        <PostSheet
+          userId={userId} recording={postable.recording} title={postable.task.title} minutes={postable.minutes}
+          onClose={() => { setPostable(null); offerReward(); }}
+          dark={darkMode}
+        />
+      )}
       {rewardOpen && (
         <RewardSheet
           bankMinutes={loop.day.bankMinutes}
@@ -3227,9 +3262,28 @@ export default function App() {
         />
       )}
 
+      {!!pactWith && (
+        <PactSheet
+          mode="start" me={{ username: myUsername }} them={pactWith}
+          onGo={async () => { const why = await pact.start(pactWith.id); setPactWith(null); if (why) pactProblem(why, pactWith); else setTab("today"); }}
+          onClose={() => setPactWith(null)}
+          dark={darkMode}
+        />
+      )}
+      {free && !!pact.notice && <PactOverSheet notice={pact.notice} locked={appsHeld} onClose={() => { pact.clearNotice(); if (!loop.needsPlan && loop.day.bankMinutes >= REWARDS[0].costs) setRewardOpen(true); }} dark={darkMode} />}
+      {free && !pact.notice && !!pact.pact?.invited && pactLater !== pact.pact.id && (
+        <PactSheet
+          key={pact.pact.id} mode="answer" me={pact.pact.me} them={pact.pact.them}
+          onGo={async () => { const why = await pact.answer(pact.pact.id, true); if (why && why !== "gone") pactProblem(why, pact.pact.them); }}
+          onNo={() => pact.answer(pact.pact.id, false)}
+          onClose={() => setPactLater(pact.pact.id)}
+          dark={darkMode}
+        />
+      )}
+
       {/* Blocking can land a little after the balance hits zero; saying so once
           heads off "it didn't block instantly". */}
-      {displaySecLeft > 0 && tab === "today" && !tour && !pendingFirstRun && !overlay && !startTask && !loop.session && !proofTask && !rewardOpen && !showBlockedApps && (
+      {displaySecLeft > 0 && tab === "today" && free && !pact.pact && !pact.notice && (
         <Tip tip={timingTip} dark={darkMode} title={tr("Timing is approximate")} rows={[
           { Icon: ClockIcon, text: tr("iOS checks blocked apps about every 15 minutes, so they can lock or unlock a little late. That's normal.") },
         ]} />

@@ -1603,3 +1603,48 @@
 1609	Vài dòng chữ
 1612	Khi không có gì để quay.
 1610	Trước khi quay
+1616	Chặn
+1617	Chặn @{{username}}
+1618	Chặn @{{username}}?
+1619	Người đã chặn
+1620	Không tải được bài đăng
+1621	Không đăng được. Hãy kiểm tra kết nối rồi thử lại.
+1622	Xóa bài đăng này?
+1623	Tùy chọn khác
+1624	Chưa có bài đăng nào
+1625	Chỉ bạn bè của bạn mới xem được.
+1626	Đăng cho bạn bè
+1627	Báo cáo
+1628	Báo cáo bài đăng này?
+1629	Viết gì đó (không bắt buộc)
+1630	Video nằm trên điện thoại của bạn trừ khi bạn đăng. Năm ảnh tĩnh được gửi đi để kiểm tra.
+1631	Không thể đăng nội dung này. Drift không cho phép ảnh khỏa thân, bạo lực hay thù ghét.
+1632	Bỏ chặn @{{username}}
+1633	Hai bạn sẽ không còn là bạn bè và họ không thể gửi lời mời cho bạn.
+1634	Bạn sẽ không thấy bài này nữa và chúng tôi sẽ xem xét trong vòng một ngày.
+1635	Hôm nay bạn đã đăng nhiều rồi. Hãy thử lại vào ngày mai.
+1636	Bạn bè của bạn sẽ không còn thấy bài này.
+1637	Mình tham gia
+1638	Rời giao kèo
+1639	Rời giao kèo?
+1640	Bắt đầu
+1641	Lập giao kèo
+1642	Mở Drift để mở khóa ứng dụng của bạn.
+1643	Giao kèo với {{username}}
+1644	Hôm nay đã có quá nhiều giao kèo. Hãy thử lại vào ngày mai.
+1645	Giao kèo của hai bạn đã hết giờ.
+1646	Đang chờ {{username}} hoàn thành
+1647	Đang chờ {{username}} tham gia
+1648	Cả hai đã làm được
+1649	Bạn hoặc {{username}} đang có một giao kèo rồi.
+1650	Ứng dụng của bạn không còn bị giữ nữa.
+1651	Ứng dụng của bạn sẽ bị khóa cho đến khi cả hai hoàn thành một nhiệm vụ, hoặc trong 4 giờ.
+1652	Đến lượt bạn: hoàn thành một nhiệm vụ
+1653	{{username}} hiện không tham gia được.
+1654	{{username}} đã hoàn thành
+1655	{{username}} đã tham gia
+1656	{{username}} đã rời giao kèo.
+1657	{{username}} muốn lập giao kèo
+1658	{{username}} sẽ được thông báo và ứng dụng của cả hai sẽ được mở khóa.
+1660	Cùng làm với bạn bè
+1659	Đăng video tua nhanh của bạn, xem của bạn bè, hoặc lập giao kèo: ứng dụng của bạn sẽ bị khóa cho đến khi cả hai hoàn thành một nhiệm vụ.

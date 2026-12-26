@@ -29,13 +29,13 @@
 // leaves the database except to this function.
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { DEFAULT_MODEL, chatBody } from "../_shared/openai.ts";
+import { DEFAULT_MODEL, MODERATION_MODEL, chatBody } from "../_shared/openai.ts";
 
 const MODEL_VISION = Deno.env.get("OPENAI_MODEL") || DEFAULT_MODEL;
 const MODEL_TEXT = Deno.env.get("OPENAI_MODEL_TEXT") || MODEL_VISION;
 // Models used outside verify/evaluate that the deprecation watch should also
-// cover. None today: send-outreach uses OPENAI_MODEL_TEXT like everything else.
-const EXTRA_WATCH: string[] = [];
+// cover: the one that screens posts.
+const EXTRA_WATCH: string[] = [MODERATION_MODEL];
 const ALERT_EMAIL = Deno.env.get("ALERT_EMAIL") || "driftappcontact@gmail.com";
 const FROM_EMAIL = "Drift Monitor <alerts@getdriftapp.org>";
 
@@ -131,6 +131,24 @@ serve(async (req: Request) => {
           `In the last ${FAIL_WINDOW_H} hours, ${errs} verification attempts reached the AI step and got no ` +
           `verdict, against ${ok} that did. Users are seeing "Couldn't read that image" or "The AI service ` +
           `didn't respond". Check verify-task logs for "OpenAI error" lines.`,
+      });
+    }
+  }
+
+  // ── 1b. Reported posts ───────────────────────────────────
+  // Apple (1.2) expects us to act within 24 hours. No names or content here.
+  const { count: reports, error: reportsErr } = await supabase
+    .from("post_reports").select("id", { count: "exact", head: true }).is("handled_at", null);
+  if (!reportsErr) {
+    checked.add("reports");
+    if (reports) {
+      findings.push({
+        key: "reports", severity: "critical",
+        title: `${reports} reported post${reports > 1 ? "s" : ""} to review within 24 hours`,
+        detail:
+          `See them in the SQL editor:\n  select id, post_id, created_at from post_reports where handled_at is null;\n` +
+          `The files are in Storage, bucket "posts", named by post id. Then take it down (true) or put it back (false):\n` +
+          `  select moderate_report('<report id>', true);`,
       });
     }
   }

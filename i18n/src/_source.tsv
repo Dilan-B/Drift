@@ -124,7 +124,6 @@
 290	Couldn't redeem right now. Try again.
 291	Couldn't remove
 292	Couldn't save the PIN. Try again.
-294	Couldn't send
 298	Create account
 301	Create your account
 312	DELETE
@@ -679,8 +678,6 @@
 1565	Share my link
 1566	Thank you for backing Drift
 1567	They won't be told.
-1568	Today is for your tasks. Profile has your friends, blocked apps and settings.
-1569	Two tabs, that's it
 1570	Wants to be friends
 1571	Your profile, tasks, history, friends and photo are permanently erased.
 1572	Your profile, tasks, history, friends and photo are permanently erased. Cancel your Drift Pro subscription separately in iPhone Settings → Apple ID → Subscriptions.
@@ -702,7 +699,6 @@
 1588	Share or save
 1590	Start recording
 1591	Still recording. Tap to wake.
-1592	The video stays on your phone. Five still pictures are sent to be checked.
 1593	Timing is approximate
 1594	Use other proof
 1595	Wake the screen
@@ -725,3 +721,48 @@
 1613	Shows a count, like reps, laps or pages.
 1614	Shows something finished, like homework or a clean room.
 1615	Two ways to do it
+1616	Block
+1617	Block @{{username}}
+1618	Block @{{username}}?
+1619	Blocked people
+1620	Couldn't load posts
+1621	Couldn't post. Check your connection and try again.
+1622	Delete this post?
+1623	More options
+1624	No posts yet
+1625	Only your friends can see it.
+1626	Post to friends
+1627	Report
+1628	Report this post?
+1629	Say something (optional)
+1630	The video stays on your phone unless you post it. Five still pictures are sent to be checked.
+1631	This can't be posted. Drift doesn't allow nudity, violence or hate.
+1632	Unblock @{{username}}
+1633	You won't be friends, and they can't send you requests.
+1634	You won't see it again, and we'll look at it within a day.
+1635	You've posted a lot today. Try again tomorrow.
+1636	Your friends won't see it anymore.
+1637	I'm in
+1638	Leave pact
+1639	Leave the pact?
+1640	Lock in
+1641	Make a pact
+1642	Open Drift to unlock your apps.
+1643	Pact with {{username}}
+1644	That's a lot of pacts for one day. Try again tomorrow.
+1645	Time ran out on your pact.
+1646	Waiting for {{username}} to finish
+1647	Waiting for {{username}} to join
+1648	You both did it
+1649	You or {{username}} is already in a pact.
+1650	Your apps are no longer held.
+1651	Your apps stay locked until you both finish a task, or for 4 hours.
+1652	Your turn: finish a task
+1653	{{username}} can't right now.
+1654	{{username}} finished
+1655	{{username}} is in
+1656	{{username}} left the pact.
+1657	{{username}} wants a pact
+1658	{{username}} will be told, and both your apps unlock.
+1659	Post your timelapse, see theirs, or make a pact: your apps stay locked until you both finish a task.
+1660	Work with friends

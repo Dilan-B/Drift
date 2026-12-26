@@ -32,6 +32,25 @@ class TimelapseModule: NSObject {
     }
   }
 
+  /// A smaller copy for posting to friends.
+  @objc func shrink(_ input: String, output: String,
+                    resolver resolve: @escaping RCTPromiseResolveBlock,
+                    rejecter reject: @escaping RCTPromiseRejectBlock) {
+    let url = URL(fileURLWithPath: output)
+    try? FileManager.default.removeItem(at: url)
+    guard let export = AVAssetExportSession(asset: AVURLAsset(url: URL(fileURLWithPath: input)), presetName: AVAssetExportPreset960x540) else {
+      reject("shrink_failed", "No exporter", nil)
+      return
+    }
+    export.outputURL = url
+    export.outputFileType = .mp4
+    export.shouldOptimizeForNetworkUse = true
+    export.fileLengthLimit = 2_000_000 // the preset alone keeps the bitrate of the original
+    export.exportAsynchronously {
+      if export.status == .completed { resolve(true) } else { reject("shrink_failed", export.error?.localizedDescription, export.error) }
+    }
+  }
+
   private static func fail(_ text: String) -> NSError {
     NSError(domain: "Timelapse", code: 1, userInfo: [NSLocalizedDescriptionKey: text])
   }

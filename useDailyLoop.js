@@ -16,19 +16,25 @@ import {
 
 const sessionLocks = (s) => s?.phase === "placing" || s?.phase === "running";
 
-export function useDailyLoop({ userId, enabled, family = false }) {
+/** `held`: something else (a pact) also wants the apps locked right now. */
+export function useDailyLoop({ userId, enabled, family = false, held = false }) {
   const [state, setState] = useState({ uid: null, day: emptyDay(planDayKey()), session: null });
   // The ref is the authority between renders: callers grant balance in the same
   // tick as a transition and must see the new lock state immediately.
   const ref = useRef(state);
   const lockedRef = useRef(false);
+  const heldRef = useRef(held);
+  heldRef.current = held;
 
   const ready = enabled && !!userId && state.uid === userId;
+  const locked = ready && (held || !state.day.planned || sessionLocks(state.session));
+  // A pact starts and ends on its own, not through apply().
+  if (ready) lockedRef.current = !!ref.current.uid && (held || !ref.current.day.planned || sessionLocks(ref.current.session));
 
   const apply = useCallback((patch) => {
     const next = { ...ref.current, ...patch };
     ref.current = next;
-    lockedRef.current = !!next.uid && (!next.day.planned || sessionLocks(next.session));
+    lockedRef.current = !!next.uid && (heldRef.current || !next.day.planned || sessionLocks(next.session));
     setState(next);
     if (!next.uid) return;
     if (patch.day) saveDay(next.uid, next.day);
@@ -127,7 +133,7 @@ export function useDailyLoop({ userId, enabled, family = false }) {
     day: state.day,
     session: ready ? state.session : null,
     needsPlan: ready && !state.day.planned,
-    locked: ready && (!state.day.planned || sessionLocks(state.session)),
+    locked,
     lockedRef,
     markPlanned, begin, setPhase, drop, finish, forget, proven, claim,
   };

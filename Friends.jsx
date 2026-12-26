@@ -1,6 +1,6 @@
 /**
  * Friends.jsx
- * The friends strip on Profile: who's on Drift with you, new requests, and a
+ * The friends strip on the Friends tab: who's on Drift with you, new requests, and a
  * sheet to add someone or see how they're doing today.
  */
 import React, { useCallback, useEffect, useRef, useState } from "react";
@@ -14,6 +14,7 @@ import { supabase, getFriendsWithScreenTime } from "./supabase";
 import { cached, invalidateCache, rateLimited } from "./apiGuards";
 import { contactsAvailable, findContactsOnDrift, inviteContacts } from "./contacts";
 import { notifyFriendRequest } from "./notifications";
+import { blockUser, requestFriend } from "./posts";
 import { CheckIcon, ShareIcon, UsersIcon } from "./Icons";
 import { FF, FIRE, getTheme } from "./theme";
 import { Press, rise, settle } from "./Motion";
@@ -32,6 +33,13 @@ export function Avatar({ name = "?", uri, size = 62 }) {
         <Text allowFontScaling={false} style={{ fontFamily: FF.display, fontSize: size * 0.36, color: "#FFFFFF" }}>{name.slice(0, 2).toUpperCase()}</Text>
       </View>
     );
+}
+
+export function confirmBlock({ id, username }, onDone) {
+  Alert.alert(tr("Block @{{username}}?", { username }), tr("You won't be friends, and they can't send you requests."), [
+    { text: tr("Cancel"), style: "cancel" },
+    { text: tr("Block"), style: "destructive", onPress: async () => ((await blockUser(id)) ? onDone() : Alert.alert(tr("Something went wrong"), tr("Please try again."))) },
+  ]);
 }
 
 function Sheet({ visible, onClose, dark, children }) {
@@ -71,11 +79,7 @@ function AddFriend({ userId, username, onAdded, dark }) {
   const [asked, setAsked] = useState({});
 
   /** Resolves to true once the request exists. */
-  const request = async (id) => {
-    const { error } = await rateLimited(`friend_request_${userId}`, { limit: 20, windowMs: 60_000 }, () =>
-      supabase.from("friendships").insert({ user_id: userId, friend_id: id, status: "pending" }));
-    if (error && error.code !== "23505") throw error;
-  };
+  const request = (id) => rateLimited(`friend_request_${userId}`, { limit: 20, windowMs: 60_000 }, () => requestFriend(userId, id));
 
   const add = async (e) => {
     // Return can fire before the last letter reaches state, so read the field.
@@ -100,7 +104,7 @@ function AddFriend({ userId, username, onAdded, dark }) {
       setNote({ text: theirs ? tr("You and @{{username}} are now friends", { username: p.username }) : tr("Friend request sent to @{{username}}", { username: p.username }) });
       onAdded();
     } catch (e) {
-      setNote({ bad: true, text: e?.message || tr("Please try again.") });
+      setNote({ bad: true, text: tr("Please try again.") });
     } finally { setBusy(""); }
   };
 
@@ -119,7 +123,7 @@ function AddFriend({ userId, username, onAdded, dark }) {
     setAsked((a) => ({ ...a, [m.id]: true }));
     try { await request(m.id); onAdded(); } catch (e) {
       setAsked((a) => ({ ...a, [m.id]: false }));
-      setNote({ bad: true, text: e?.message || tr("Please try again.") });
+      setNote({ bad: true, text: tr("Please try again.") });
     }
   };
 
@@ -163,7 +167,7 @@ function AddFriend({ userId, username, onAdded, dark }) {
   );
 }
 
-export default function Friends({ userId, username, visible, onSwipeLockChange, dark }) {
+export default function Friends({ userId, username, visible, onSwipeLockChange, onChanged, onPact, refresh, dark }) {
   const { ink, paper, earn, danger } = getTheme(dark);
   const onDeep = dark ? "#0A1230" : "#FFFFFF";
   const [friends, setFriends] = useState(null);
@@ -208,6 +212,8 @@ export default function Friends({ userId, username, visible, onSwipeLockChange, 
     return () => { supabase.removeChannel(ch); };
   }, [userId, loadFriends, loadRequests, reload]);
 
+  useEffect(() => { if (refresh) reload(); }, [refresh, reload]);
+
   // Minutes earned today go stale, so refresh when Profile comes back (cached for 15s).
   useEffect(() => { if (visible && userId) { loadFriends(); loadRequests(); } }, [visible, userId, loadFriends, loadRequests]);
 
@@ -215,7 +221,7 @@ export default function Friends({ userId, username, visible, onSwipeLockChange, 
     setRequests((l) => l.filter((x) => x.id !== r.id));
     const { error } = await supabase.from("friendships").update({ status: "accepted" }).eq("id", r.id);
     if (error) Alert.alert(tr("Error"), error.message);
-    reload();
+    reload(); onChanged?.();
   };
 
   const remove = (f) => Alert.alert(tr("Remove @{{username}}?", { username: f.username }), tr("They won't be told."), [
@@ -228,10 +234,12 @@ export default function Friends({ userId, username, visible, onSwipeLockChange, 
           .update({ status: "removed", removed_at: new Date().toISOString() })
           .or(`and(user_id.eq.${userId},friend_id.eq.${f.id}),and(user_id.eq.${f.id},friend_id.eq.${userId})`);
         if (error) Alert.alert(tr("Couldn't remove"), error.message);
-        reload();
+        reload(); onChanged?.();
       },
     },
   ]);
+
+  const block = (f) => confirmBlock(f, () => { setOpen(null); reload(); onChanged?.(); });
 
   return (
     <View style={{ backgroundColor: paper.card, borderRadius: 34, paddingVertical: 20 }}>
@@ -287,8 +295,16 @@ export default function Friends({ userId, username, visible, onSwipeLockChange, 
             <Text style={{ fontFamily: FF.body, fontSize: 16, color: ink.mid, marginTop: 4, marginBottom: 20 }}>
               {open.minutes > 0 ? tr("Earned {{minutes}} minutes today", { minutes: open.minutes }) : tr("Nothing earned yet today")}
             </Text>
+            {!!onPact && (
+              <Press onPress={() => { setOpen(null); onPact(open); }} haptic="Medium" style={{ height: 60, alignSelf: "stretch", borderRadius: 30, alignItems: "center", justifyContent: "center", backgroundColor: FIRE.main, marginBottom: 12 }}>
+                <Text style={{ fontFamily: FF.display, fontSize: 17, color: FIRE.onFire }}>{tr("Make a pact")}</Text>
+              </Press>
+            )}
             <Press onPress={() => remove(open)} style={{ height: 54, borderRadius: 27, paddingHorizontal: 28, justifyContent: "center", backgroundColor: danger.bg }}>
               <Text style={{ fontFamily: FF.bodyBold, fontSize: 16, color: danger.fg }}>{tr("Remove friend")}</Text>
+            </Press>
+            <Press onPress={() => block(open)} haptic="Soft" style={{ height: 50, paddingHorizontal: 28, justifyContent: "center", marginTop: 6 }}>
+              <Text style={{ fontFamily: FF.bodyMed, fontSize: 16, color: ink.mid }}>{tr("Block")}</Text>
             </Press>
           </View>
         )}

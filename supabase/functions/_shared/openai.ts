@@ -18,6 +18,9 @@
 /** Default for every call. Vision-capable, $0.20/$1.20 per 1M in/out. */
 export const DEFAULT_MODEL = "gpt-5.6-luna";
 
+/** Screens what people post to friends (functions/posts). Free. */
+export const MODERATION_MODEL = "omni-moderation-latest";
+
 /** gpt-5*, gpt-6*, o1/o3/o4… are reasoning models; gpt-4.x / gpt-4o are not. */
 export function isReasoningModel(model: string): boolean {
   return /^(gpt-[5-9]|o\d)/i.test(model.trim());

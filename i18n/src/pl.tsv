@@ -1603,3 +1603,48 @@
 1609	Kilka słów
 1612	Gdy nie ma czego nagrać.
 1610	Zanim nagrasz
+1616	Zablokuj
+1617	Zablokuj @{{username}}
+1618	Zablokować @{{username}}?
+1619	Zablokowane osoby
+1620	Nie udało się wczytać postów
+1621	Nie udało się opublikować. Sprawdź połączenie i spróbuj ponownie.
+1622	Usunąć ten post?
+1623	Więcej opcji
+1624	Nie ma jeszcze postów
+1625	Widzą to tylko Twoi znajomi.
+1626	Opublikuj dla znajomych
+1627	Zgłoś
+1628	Zgłosić ten post?
+1629	Napisz coś (opcjonalnie)
+1630	Film zostaje na Twoim telefonie, chyba że go opublikujesz. Pięć kadrów jest wysyłanych do sprawdzenia.
+1631	Tego nie można opublikować. Drift nie zezwala na nagość, przemoc ani nienawiść.
+1632	Odblokuj @{{username}}
+1633	Nie będziecie znajomymi, a ta osoba nie wyśle Ci zaproszeń.
+1634	Nie zobaczysz go więcej, a my sprawdzimy go w ciągu doby.
+1635	To dużo postów jak na dziś. Spróbuj ponownie jutro.
+1636	Twoi znajomi już go nie zobaczą.
+1637	Wchodzę w to
+1638	Opuść pakt
+1639	Opuścić pakt?
+1640	Zaczynamy
+1641	Zawrzyj pakt
+1642	Otwórz Drift, aby odblokować aplikacje.
+1643	Pakt z {{username}}
+1644	To dużo paktów jak na jeden dzień. Spróbuj jutro.
+1645	Czas waszego paktu minął.
+1646	Czekamy, aż {{username}} skończy
+1647	Czekamy, aż {{username}} dołączy
+1648	Udało się wam obojgu
+1649	Ty lub {{username}} macie już trwający pakt.
+1650	Twoje aplikacje nie są już wstrzymane.
+1651	Twoje aplikacje będą zablokowane, dopóki oboje nie ukończycie zadania, albo przez 4 godziny.
+1652	Twoja kolej: ukończ zadanie
+1653	{{username}} nie może w tej chwili.
+1654	{{username}} ma to za sobą
+1655	{{username}} wchodzi w to
+1656	{{username}} opuszcza pakt.
+1657	{{username}} proponuje pakt
+1658	{{username}} dostanie wiadomość, a aplikacje odblokują się u was obojga.
+1660	Działaj ze znajomymi
+1659	Publikuj swoje timelapsy, oglądaj ich nagrania albo zawrzyj pakt: aplikacje będą zablokowane, dopóki oboje nie ukończycie zadania.

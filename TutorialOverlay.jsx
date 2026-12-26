@@ -254,14 +254,14 @@ function FreeScene({ active }) {
   );
 }
 
-// ── What's new: two tabs ─────────────────────────────────────
-function TabsScene({ active }) {
+// ── What's new: friends ─────────────────────────────────────
+function FriendsScene({ active }) {
   const p = useSharedValue(0);
   useScript(active, [
     [700, () => { p.value = withTiming(1, { duration: 480, easing: Easing.out(Easing.cubic) }); impact("Medium"); }],
   ], () => { p.value = 0; });
-  const left = useAnimatedStyle(() => ({ transform: [{ translateX: -82 * p.value }, { rotate: `${-6 * p.value}deg` }] }));
-  const right = useAnimatedStyle(() => ({ transform: [{ translateX: 82 * p.value }, { rotate: `${6 * p.value}deg` }] }));
+  const left = useAnimatedStyle(() => ({ transform: [{ translateX: -118 * p.value }, { rotate: `${-6 * p.value}deg` }, { scale: 1 - 0.14 * p.value }] }));
+  const right = useAnimatedStyle(() => ({ transform: [{ translateX: 118 * p.value }, { rotate: `${6 * p.value}deg` }, { scale: 1 - 0.14 * p.value }] }));
   return (
     <View style={s.stage}>
       {[0, 1, 2, 3].map((i) => <Leftover key={i} i={i} p={p} />)}
@@ -277,6 +277,15 @@ function TabsScene({ active }) {
         {[1, 1].map((_, i) => <View key={i} style={{ height: 26, borderRadius: 10, marginBottom: 8, backgroundColor: "#FFFFFF" }} />)}
         <Text style={s.phoneTab} numberOfLines={1} adjustsFontSizeToFit>{tr("Today")}</Text>
       </Animated.View>
+      <View style={[s.phone, { backgroundColor: "#F2F6FF" }]}>
+        <View style={{ height: 118, borderRadius: 18, marginBottom: 12, backgroundColor: "#17936A", alignItems: "center", justifyContent: "center" }}><VideoIcon size={34} color="#FFFFFF" strokeWidth={2.2} /></View>
+        <View style={{ flexDirection: "row", justifyContent: "center" }}>
+          {["#2450F0", FIRE.hot].map((c, i) => (
+            <View key={c} style={{ width: 44, height: 44, borderRadius: 22, marginLeft: i ? -8 : 0, borderWidth: 3, borderColor: "#F2F6FF", backgroundColor: c, alignItems: "center", justifyContent: "center" }}><CheckIcon size={18} color="#FFFFFF" strokeWidth={3} /></View>
+          ))}
+        </View>
+        <Text style={s.phoneTab} numberOfLines={1} adjustsFontSizeToFit>{tr("Friends")}</Text>
+      </View>
     </View>
   );
 }
@@ -295,9 +304,9 @@ const NEWS = [
   { Scene: NewScene, sky: ["#0B1250", "#2450F0", "#6F9BFF"], stars: true, get title() { return tr("Drift is brand new"); }, get body() { return tr("New look, new rules, and a lot less to figure out."); } },
   { Scene: FreeScene, sky: ["#0A5A45", "#17936A", "#4CCB8C"], get title() { return tr("And it's free"); }, get body() { return tr("No limits and nothing to pay through January 30."); } },
 ];
-const TWO_TABS = { Scene: TabsScene, sky: ["#0B4F6C", "#1380A8", "#3FB6D3"], get title() { return tr("Two tabs, that's it"); }, get body() { return tr("Today is for your tasks. Profile has your friends, blocked apps and settings."); } };
+const FRIENDS = { Scene: FriendsScene, sky: ["#0B4F6C", "#1380A8", "#3FB6D3"], get title() { return tr("Work with friends"); }, get body() { return tr("Post your timelapse, see theirs, or make a pact: your apps stay locked until you both finish a task."); } };
 // "Apps start locked" is the biggest change for someone who knew the old app.
-const PAGE_SETS = { first: FIRST, update: [...NEWS, ...FIRST, TWO_TABS] };
+const PAGE_SETS = { first: FIRST, update: [...NEWS, ...FIRST, FRIENDS] };
 
 // ── Frame ────────────────────────────────────────────────────
 function PageSky({ page: { sky, stars }, i, x, W, H }) {

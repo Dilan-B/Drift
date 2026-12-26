@@ -66,9 +66,11 @@ serve(async (req: Request) => {
     const eraseChild = async (childId: string) => {
       const { error } = await admin.rpc("erase_account", { p_uid: childId });
       if (error) throw new Error(error.message);
-      const { data: files } = await admin.storage.from("avatars").list(childId, { limit: 1000 });
-      if (files?.length) {
-        await admin.storage.from("avatars").remove(files.map((f: { name: string }) => `${childId}/${f.name}`));
+      for (const bucket of ["avatars", "posts"]) {
+        const { data: files } = await admin.storage.from(bucket).list(childId, { limit: 1000 });
+        if (files?.length) {
+          await admin.storage.from(bucket).remove(files.map((f: { name: string }) => `${childId}/${f.name}`));
+        }
       }
       await admin.auth.admin.deleteUser(childId, true);
     };

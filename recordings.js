@@ -1,6 +1,7 @@
 /**
  * recordings.js
- * Sessions people filmed of themselves. Everything here stays on the phone:
+ * Sessions people filmed of themselves. Everything here stays on the phone unless
+ * they post it to friends (posts.js):
  *
  *   Documents/recordings/<taskId>/
  *     f_000123456.jpg   stills while recording; the number is elapsed ms, so a
@@ -83,6 +84,10 @@ export async function listRecordings(uid) {
 export async function deleteRecording(uid, id) {
   await dropRecording(id);
   await AsyncStorage.setItem(listKey(uid), JSON.stringify((await readList(uid)).filter((r) => r.id !== id)));
+}
+
+export async function markPosted(uid, id) {
+  await AsyncStorage.setItem(listKey(uid), JSON.stringify((await readList(uid)).map((r) => (r.id === id ? { ...r, posted: true } : r))));
 }
 
 /** Account deletion. */

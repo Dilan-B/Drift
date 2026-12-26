@@ -31,7 +31,7 @@ import {
   VIDEO_MAX_SECONDS,
 } from "./proofMedia";
 import { getRecording } from "./recordings";
-import { Timelapse } from "./Recordings";
+import Timelapse from "./Timelapse";
 
 import { tr, getLanguage } from "./i18n";
 

@@ -1,6 +1,6 @@
 /**
  * ProfileScreen.jsx
- * The Profile tab: you, your friends, what gets blocked, and settings.
+ * The Profile tab: you, your timelapses, what gets blocked, and settings.
  */
 import React, { useEffect, useState } from "react";
 import steady from "./steady";
@@ -12,7 +12,9 @@ import { FF, FIRE, getTheme } from "./theme";
 import { cached, invalidateCache, rateLimited } from "./apiGuards";
 import { getBlockedSelectionCount } from "./blockedApps";
 import FeedbackModal from "./FeedbackModal";
-import Friends, { Avatar } from "./Friends";
+import { Avatar } from "./Friends";
+import { menu } from "./Feed";
+import { listBlocked, unblockUser } from "./posts";
 import Recordings from "./Recordings";
 import { CheckIcon, ClockIcon, LockIcon, PhoneIcon, SparkleIcon } from "./Icons";
 import { Press, rise } from "./Motion";
@@ -131,6 +133,11 @@ export default steady(function ProfileScreen({
   // The picker is a system sheet, so nothing tells us the count changed.
   const refreshBlocked = () => getBlockedSelectionCount().then(setBlockedCount).catch(() => {});
   useEffect(() => { if (visible) refreshBlocked(); }, [visible]);
+
+  const [blockedPeople, setBlockedPeople] = useState([]);
+  const refreshPeople = () => listBlocked().then(setBlockedPeople).catch(() => {});
+  useEffect(() => { if (visible && userId) refreshPeople(); }, [visible, userId]);
+  const unblock = () => menu(blockedPeople.map((p) => [tr("Unblock @{{username}}", { username: p.username }), () => unblockUser(p.id).then(refreshPeople)]));
 
   const currentUsername = profile?.username || username || (userEmail?.split("@")[0] || "user");
 
@@ -313,7 +320,6 @@ export default steady(function ProfileScreen({
         )}
 
         <Reanimated.View entering={rise(1)}>
-          <Friends userId={userId} username={currentUsername} visible={visible} onSwipeLockChange={onSwipeLockChange} dark={dark} />
           <Recordings userId={userId} visible={visible} onSwipeLockChange={onSwipeLockChange} dark={dark} />
         </Reanimated.View>
 
@@ -334,6 +340,7 @@ export default steady(function ProfileScreen({
           <View style={{ height: 6 }} />
           <LanguagePicker dark={dark} rowStyle={link} textStyle={linkText} chevronStyle={chevron} />
           <Link label={tr("Send feedback")} onPress={() => setFeedbackOpen(true)} />
+          {blockedPeople.length > 0 && <Link label={tr("Blocked people")} onPress={unblock} />}
           <Link label={tr("Privacy policy")} onPress={() => Linking.openURL("https://driftproductivity.com/privacy/")} />
           <Link label={tr("Terms of use")} onPress={() => Linking.openURL("https://driftproductivity.com/terms/")} last />
         </Group>

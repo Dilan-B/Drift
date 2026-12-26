@@ -1603,3 +1603,48 @@
 1609	Quelques mots
 1612	Quand il n'y a rien à filmer.
 1610	Avant de filmer
+1616	Bloquer
+1617	Bloquer @{{username}}
+1618	Bloquer @{{username}} ?
+1619	Personnes bloquées
+1620	Impossible de charger les publications
+1621	Publication impossible. Vérifie ta connexion et réessaie.
+1622	Supprimer cette publication ?
+1623	Plus d'options
+1624	Aucune publication pour l'instant
+1625	Seuls tes amis peuvent la voir.
+1626	Publier pour mes amis
+1627	Signaler
+1628	Signaler cette publication ?
+1629	Dis quelque chose (facultatif)
+1630	La vidéo reste sur ton téléphone sauf si tu la publies. Cinq images fixes sont envoyées pour vérification.
+1631	Impossible de publier ceci. Drift n'autorise ni nudité, ni violence, ni haine.
+1632	Débloquer @{{username}}
+1633	Vous ne serez plus amis et cette personne ne pourra plus t'envoyer de demandes.
+1634	Tu ne la verras plus et nous l'examinerons sous un jour.
+1635	Tu as beaucoup publié aujourd'hui. Réessaie demain.
+1636	Tes amis ne la verront plus.
+1637	J'en suis
+1638	Quitter le pacte
+1639	Quitter le pacte ?
+1640	C'est parti
+1641	Faire un pacte
+1642	Ouvre Drift pour débloquer tes apps.
+1643	Pacte avec {{username}}
+1644	Ça fait beaucoup de pactes pour une journée. Réessaie demain.
+1645	Le temps de votre pacte est écoulé.
+1646	En attente que {{username}} termine
+1647	En attente que {{username}} accepte
+1648	Vous avez réussi tous les deux
+1649	Toi ou {{username}} avez déjà un pacte en cours.
+1650	Tes apps ne sont plus retenues.
+1651	Tes apps restent bloquées jusqu'à ce que vous ayez chacun terminé une tâche, 4 heures au maximum.
+1652	À toi : termine une tâche
+1653	{{username}} n'est pas disponible pour le moment.
+1654	{{username}} a terminé
+1655	{{username}} accepte le pacte
+1656	{{username}} a quitté le pacte.
+1657	{{username}} te propose un pacte
+1658	{{username}} recevra une notification, et vos apps seront débloquées à tous les deux.
+1660	Travaille avec tes amis
+1659	Publie ton timelapse, regarde les leurs ou fais un pacte : tes apps restent bloquées jusqu'à ce que vous ayez chacun terminé une tâche.

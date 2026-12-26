@@ -7,6 +7,8 @@ from icon import CH, DEFS, R, path, lg
 P = [  # file, headline, sub
  ('plan.png', 'Get your<br>day done', 'Plan it, do it, show it.'),
  ('timelapse.png', 'Film yourself<br>doing the work', 'Every session becomes a short timelapse.'),
+ ('friends.png', 'Show friends<br>what you did', 'Post your timelapse. See what they’re working on.'),
+ ('pact.png', 'Make a pact<br>with a friend', 'Apps stay locked until you both finish a task.'),
  ('session.png', 'Nothing else<br>to open', 'Distracting apps stay blocked until you finish.'),
  ('prove.png', 'Proof, not<br>promises', 'Can’t record? Send a photo or a few words.'),
  ('claim.png', 'Breaks you<br>really earned', 'Trade finished work for 15 or 30 minutes.'),
@@ -39,12 +41,12 @@ SKY = '<defs>' + lg('h', (0, '#07203F'), (.2, '#0B4A5E'), (.4, '#12806B'), (.62,
 def scene(w, h, stars, sky_end=1.0):
     return (SKY + f'<mask id="k1"><rect width="{w}" height="{h}" fill="url(#m1)"/></mask><mask id="k2"><rect width="{w}" height="{h}" fill="url(#m2)"/></mask>'
       f'<rect width="{w}" height="{h}" fill="url(#h)"/><rect width="{w}" height="{h}" fill="url(#v)" mask="url(#k1)"/><rect width="{w}" height="{h}" fill="url(#v2)" mask="url(#k2)"/>' + stars)
-# One picture across all six: the sun comes up between 1 and 2 and is high by 5 and 6.
+# One picture across all eight: the sun comes up between 1 and 2 and is high by 7 and 8.
 BG = (scene(TW, H, STARS(W*2.6, H*.6, 210, lambda x, y: 120 < y < 600 and 50 < x % W < W-50))
-  + sun(W, 1690, 250) + sun(W*5, 800, 240)
-  + cloud(2350, 1300, 760, .22) + cloud(3700, 700, 520, .25) + cloud(5080, 1500, 420, .6) + cloud(6340, 1250, 520, .9) + cloud(7450, 760, 460, .9)
+  + sun(W, 1690, 250) + sun(W*7, 800, 240)
+  + cloud(2350, 1300, 760, .22) + cloud(3700, 700, 520, .25) + cloud(5080, 1500, 420, .6) + cloud(6340, 1250, 520, .7) + cloud(7450, 760, 460, .8) + cloud(8900, 1300, 520, .9) + cloud(10050, 760, 460, .9)
   + ridge(TW, H, 1960, 90, 700, 'url(#g1)') + ridge(TW, H, 2230, 80, 860, 'url(#g2)', 1) + ridge(TW, H, 2480, 60, 1000, 'url(#g3)')
-  + ''.join(path(x, 2440, .95) for x in (W, W*3, W*5)))
+  + ''.join(path(x, 2440, .95) for x in (W, W*3, W*5, W*7)))
 SVG = lambda w, h, inner, x=0: f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" style="left:{x}px">{DEFS}{inner}</svg>'
 
 TMP = tempfile.mkdtemp()

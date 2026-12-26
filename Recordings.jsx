@@ -1,27 +1,20 @@
 /**
  * Recordings.jsx
  * The timelapses you've made: a strip on Profile, and a full-screen viewer to
- * watch, share or delete one. They live on this phone only (recordings.js).
+ * watch, post, share or delete one. They live on this phone (recordings.js).
  */
 import React, { useEffect, useState } from "react";
-import { Alert, Image, Modal, Platform, ScrollView, Share, StyleSheet, Text, UIManager, View, requireNativeComponent } from "react-native";
-import { FF, getTheme } from "./theme";
+import { Alert, Image, Modal, ScrollView, Share, StyleSheet, Text, View } from "react-native";
+import { FF, FIRE, getTheme } from "./theme";
 import { CloseIcon } from "./Icons";
 import { Press } from "./Motion";
 import { deleteRecording, listRecordings } from "./recordings";
+import { PostSheet } from "./Feed";
+import Timelapse from "./Timelapse";
 import { tr } from "./i18n";
 
-let Player = null;
-try { if (Platform.OS === "ios" && UIManager.getViewManagerConfig?.("TimelapsePlayer")) Player = requireNativeComponent("TimelapsePlayer"); } catch {}
-
-/** The clip on a loop, or its middle still if there's no clip. */
-export function Timelapse({ recording, style }) {
-  return Player && recording.clip
-    ? <Player source={recording.clip} style={style} />
-    : <Image source={{ uri: recording.thumb }} style={style} />;
-}
-
-function Viewer({ item, onClose, onDelete }) {
+function Viewer({ item, userId, onClose, onDelete, onPosted, dark }) {
+  const [posting, setPosting] = useState(false);
   const share = () => Share.share({ url: item.clip || item.thumb }).catch(() => {});
   const remove = () => Alert.alert(tr("Delete this timelapse?"), tr("It's only on this phone, so it can't be brought back."), [
     { text: tr("Cancel"), style: "cancel" },
@@ -37,10 +30,14 @@ function Viewer({ item, onClose, onDelete }) {
           </View>
         </View>
         <Press onPress={onClose} accessibilityLabel={tr("Close")} hitSlop={10} style={st.close}><CloseIcon size={19} color="#FFFFFF" strokeWidth={2.4} /></Press>
-        <View style={st.bar}>
+        {!item.posted && (
+          <Press onPress={() => setPosting(true)} haptic="Medium" style={[st.button, { marginHorizontal: 22, marginTop: 18, backgroundColor: FIRE.main }]}><Text style={[st.text, { color: FIRE.onFire }]}>{tr("Post to friends")}</Text></Press>
+        )}
+        <View style={[st.bar, !item.posted && { paddingTop: 10 }]}>
           <Press onPress={share} haptic="Medium" style={[st.button, { flex: 1, backgroundColor: "#FFFFFF" }]}><Text style={[st.text, { color: "#0E1B3D" }]}>{tr("Share or save")}</Text></Press>
           <Press onPress={remove} style={[st.button, { paddingHorizontal: 24, backgroundColor: "rgba(255,255,255,0.16)" }]}><Text style={st.text}>{tr("Delete")}</Text></Press>
         </View>
+        {posting && <PostSheet userId={userId} recording={item} title={item.title} minutes={item.minutes} dark={dark} onClose={(posted) => { setPosting(false); if (posted) onPosted(); }} />}
       </View>
     </Modal>
   );
@@ -69,13 +66,13 @@ export default function Recordings({ userId, visible, onSwipeLockChange, dark })
           </Press>
         ))}
       </ScrollView>
-      {!!open && <Viewer item={open} onClose={() => setOpen(null)} onDelete={() => { const { id } = open; setOpen(null); deleteRecording(userId, id).then(load); }} />}
+      {!!open && <Viewer item={open} userId={userId} dark={dark} onPosted={() => { setOpen({ ...open, posted: true }); load(); }} onClose={() => setOpen(null)} onDelete={() => { const { id } = open; setOpen(null); deleteRecording(userId, id).then(load); }} />}
     </View>
   );
 }
 
 const st = StyleSheet.create({
-  close: { position: "absolute", top: 80, right: 22, width: 46, height: 46, borderRadius: 23, backgroundColor: "rgba(7,11,42,0.6)", alignItems: "center", justifyContent: "center" },
+  close: { position: "absolute", top: 80, right: 36, width: 46, height: 46, borderRadius: 23, backgroundColor: "rgba(7,11,42,0.6)", alignItems: "center", justifyContent: "center" },
   bar: { flexDirection: "row", gap: 10, paddingHorizontal: 22, paddingTop: 18, paddingBottom: 40 },
   button: { height: 58, borderRadius: 29, alignItems: "center", justifyContent: "center" },
   text: { fontFamily: FF.display, fontSize: 16, color: "#FFFFFF" },

@@ -1603,3 +1603,48 @@
 1609	Birkaç kelime
 1612	Çekilecek bir şey olmadığında.
 1610	Kayda başlamadan önce
+1616	Engelle
+1617	@{{username}} kişisini engelle
+1618	@{{username}} engellensin mi?
+1619	Engellenen kişiler
+1620	Gönderiler yüklenemedi
+1621	Paylaşılamadı. Bağlantını kontrol edip tekrar dene.
+1622	Bu gönderi silinsin mi?
+1623	Diğer seçenekler
+1624	Henüz gönderi yok
+1625	Bunu yalnızca arkadaşların görebilir.
+1626	Arkadaşlarınla paylaş
+1627	Şikâyet et
+1628	Bu gönderi şikâyet edilsin mi?
+1629	Bir şey yaz (isteğe bağlı)
+1630	Paylaşmadığın sürece video telefonunda kalır. Kontrol için beş fotoğraf karesi gönderilir.
+1631	Bu paylaşılamaz. Drift çıplaklığa, şiddete ve nefrete izin vermez.
+1632	@{{username}} engelini kaldır
+1633	Artık arkadaş olmayacaksınız ve sana istek gönderemeyecek.
+1634	Bunu bir daha görmeyeceksin, biz de bir gün içinde inceleyeceğiz.
+1635	Bugün çok paylaştın. Yarın tekrar dene.
+1636	Arkadaşların artık bunu görmeyecek.
+1637	Varım
+1638	Anlaşmadan ayrıl
+1639	Anlaşmadan ayrılıyor musun?
+1640	Başla
+1641	Anlaşma yap
+1642	Uygulamalarının kilidini açmak için Drift'i aç.
+1643	{{username}} ile anlaşma
+1644	Bir gün için çok fazla anlaşma. Yarın tekrar dene.
+1645	Anlaşmanızın süresi doldu.
+1646	{{username}} bitirene kadar bekleniyor
+1647	{{username}} katılana kadar bekleniyor
+1648	İkiniz de başardınız
+1649	Senin veya {{username}} kullanıcısının zaten bir anlaşması var.
+1650	Uygulamaların artık tutulmuyor.
+1651	İkiniz de bir görev bitirene kadar ya da 4 saat boyunca uygulamaların kilitli kalır.
+1652	Sıra sende: bir görev bitir
+1653	{{username}} şu anda katılamıyor.
+1654	{{username}} bitirdi
+1655	{{username}} da var
+1656	{{username}} anlaşmadan ayrıldı.
+1657	{{username}} anlaşma yapmak istiyor
+1658	{{username}} bundan haberdar edilir ve ikinizin de uygulamalarının kilidi açılır.
+1660	Arkadaşlarınla çalış
+1659	Timelapse'ini paylaş, onlarınkini izle ya da anlaşma yap: ikiniz de bir görev bitirene kadar uygulamaların kilitli kalır.

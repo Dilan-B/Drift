@@ -94,8 +94,9 @@ the `.xcodeproj`). See `RIAAN_XCODE_TESTING.md` for the on-device test plan.
 
 ## AI model / cost
 OpenAI calls live in two edge functions only: `evaluate-task` (text) and
-`verify-task` (a text pre-flight + the real proof check, which may include a
-photo). The model is **not hardcoded** — set it as a secret, no deploy needed:
+`verify-task` (describes the photo or video without knowing the task, then asks one
+question: is it relevant? Relevant proof passes, and doubt is a pass; don't add
+stricter rules back). The model is **not hardcoded** — set it as a secret, no deploy needed:
 
 ```
 supabase secrets set OPENAI_MODEL=gpt-5.6-luna
@@ -183,7 +184,14 @@ extensions never hit this because their Info.plists don't declare these keys.
 ## Key files
 - `Drift.jsx` — app shell, screen-time timer, modals, tab nav
 - `useSubscription.js` — entitlement state (server is source of truth)
-- `ProfileScreen.jsx`, `Friends.jsx` — the Profile tab (the only other tab is Today)
+- Tabs: Today, Friends (`Feed.jsx` + `Friends.jsx`), Profile (`ProfileScreen.jsx`).
+- `posts.js`, `Feed.jsx`, `Timelapse.jsx`, `functions/posts` — timelapses posted to friends. Only the
+  edge function writes `posts` (it screens first). Reports arrive by health-check email; close one with
+  `select moderate_report('<id>', <take it down?>)`, within 24 hours.
+- `usePact.js`, `Pact.jsx`, `functions/pacts` — pacts: two friends stay locked until both prove a task.
+  `held` feeds `useDailyLoop`, the only thing that decides whether apps are locked. A side is done when
+  verify-task stamps `tasks.verified_at` (trigger in `schema_v31`), so nothing a client sends counts.
+  A phone in the background can't be unlocked remotely; the push asks the person to open Drift.
 - `TutorialOverlay.jsx`, `DoorScene.jsx` — tutorial, update tour, hold-to-open door
 - `Tip.jsx` — one-time popups (`useTip`), plus the bottom `Sheet` and `Button`. Explanations go
   here, shown once; no standing help text on everyday screens. Nothing in the app bounces.

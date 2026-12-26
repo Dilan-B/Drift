@@ -8,7 +8,16 @@ const PUSH: Record<string, Record<string, string>> = {
   "Your apps are waiting. Complete a quick task to earn screen time.": "你的 App 在等你。完成一个小任务来赚取屏幕时间吧。",
   "Great day yesterday!": "昨天过得很棒！",
   "You earned 1 minute of screen time. Keep the momentum going!": "你赚到了 1 分钟屏幕时间。继续保持！",
-  "You earned {{mins}} minutes of screen time. Keep the momentum going!": "你赚到了 {{mins}} 分钟屏幕时间。继续保持！"
+  "You earned {{mins}} minutes of screen time. Keep the momentum going!": "你赚到了 {{mins}} 分钟屏幕时间。继续保持！",
+  "{{username}} wants a pact": "{{username}} 想和你立个约定",
+  "Your apps stay locked until you both finish a task, or for 4 hours.": "在你们俩各完成一个任务之前，你的 App 会一直锁定，最长 4 小时。",
+  "{{username}} is in": "{{username}} 加入了",
+  "Your turn: finish a task": "轮到你了：完成一个任务",
+  "{{username}} can't right now.": "{{username}} 现在不方便。",
+  "{{username}} finished": "{{username}} 完成了",
+  "You both did it": "你们俩都做到了",
+  "Open Drift to unlock your apps.": "打开 Drift 解锁你的 App。",
+  "{{username}} left the pact.": "{{username}} 退出了约定。"
  },
  "zh-Hant": {
   "Don't break your streak!": "別中斷連續紀錄！",
@@ -17,7 +26,16 @@ const PUSH: Record<string, Record<string, string>> = {
   "Your apps are waiting. Complete a quick task to earn screen time.": "你的 App 在等你。完成一個小任務來賺取螢幕使用時間吧。",
   "Great day yesterday!": "昨天過得很棒！",
   "You earned 1 minute of screen time. Keep the momentum going!": "你賺到 1 分鐘螢幕使用時間。繼續保持！",
-  "You earned {{mins}} minutes of screen time. Keep the momentum going!": "你賺到 {{mins}} 分鐘螢幕使用時間。繼續保持！"
+  "You earned {{mins}} minutes of screen time. Keep the momentum going!": "你賺到 {{mins}} 分鐘螢幕使用時間。繼續保持！",
+  "{{username}} wants a pact": "{{username}} 想和你立個約定",
+  "Your apps stay locked until you both finish a task, or for 4 hours.": "在你們倆各完成一個任務之前，你的 App 會一直鎖定，最長 4 小時。",
+  "{{username}} is in": "{{username}} 加入了",
+  "Your turn: finish a task": "輪到你了：完成一個任務",
+  "{{username}} can't right now.": "{{username}} 現在不方便。",
+  "{{username}} finished": "{{username}} 完成了",
+  "You both did it": "你們倆都做到了",
+  "Open Drift to unlock your apps.": "打開 Drift 解鎖你的 App。",
+  "{{username}} left the pact.": "{{username}} 退出了約定。"
  },
  "hi": {
   "Don't break your streak!": "अपनी लय मत तोड़िए!",
@@ -26,7 +44,16 @@ const PUSH: Record<string, Record<string, string>> = {
   "Your apps are waiting. Complete a quick task to earn screen time.": "आपके ऐप इंतज़ार कर रहे हैं। स्क्रीन टाइम कमाने के लिए एक छोटा काम पूरा करें।",
   "Great day yesterday!": "कल का दिन शानदार रहा!",
   "You earned 1 minute of screen time. Keep the momentum going!": "आपने 1 मिनट स्क्रीन टाइम कमाया। रफ़्तार बनाए रखें!",
-  "You earned {{mins}} minutes of screen time. Keep the momentum going!": "आपने {{mins}} मिनट स्क्रीन टाइम कमाया। रफ़्तार बनाए रखें!"
+  "You earned {{mins}} minutes of screen time. Keep the momentum going!": "आपने {{mins}} मिनट स्क्रीन टाइम कमाया। रफ़्तार बनाए रखें!",
+  "{{username}} wants a pact": "{{username}} की ओर से समझौते का न्योता",
+  "Your apps stay locked until you both finish a task, or for 4 hours.": "आपके ऐप तब तक लॉक रहेंगे जब तक आप दोनों एक-एक काम पूरा नहीं कर लेते, या 4 घंटे तक।",
+  "{{username}} is in": "{{username}} समझौते में शामिल",
+  "Your turn: finish a task": "आपकी बारी: एक काम पूरा करें",
+  "{{username}} can't right now.": "{{username}} अभी नहीं जुड़ सकते।",
+  "{{username}} finished": "{{username}} का काम पूरा हुआ",
+  "You both did it": "आप दोनों ने कर दिखाया",
+  "Open Drift to unlock your apps.": "अपने ऐप अनलॉक करने के लिए Drift खोलें।",
+  "{{username}} left the pact.": "{{username}} ने समझौता छोड़ दिया।"
  },
  "es": {
   "Don't break your streak!": "¡No rompas tu racha!",
@@ -35,7 +62,16 @@ const PUSH: Record<string, Record<string, string>> = {
   "Your apps are waiting. Complete a quick task to earn screen time.": "Tus apps te esperan. Completa una tarea rápida para ganar tiempo de pantalla.",
   "Great day yesterday!": "¡Qué buen día ayer!",
   "You earned 1 minute of screen time. Keep the momentum going!": "Ganaste 1 minuto de tiempo de pantalla. ¡Sigue con ese impulso!",
-  "You earned {{mins}} minutes of screen time. Keep the momentum going!": "Ganaste {{mins}} minutos de tiempo de pantalla. ¡Sigue con ese impulso!"
+  "You earned {{mins}} minutes of screen time. Keep the momentum going!": "Ganaste {{mins}} minutos de tiempo de pantalla. ¡Sigue con ese impulso!",
+  "{{username}} wants a pact": "{{username}} quiere hacer un pacto",
+  "Your apps stay locked until you both finish a task, or for 4 hours.": "Tus apps seguirán bloqueadas hasta que los dos terminéis una tarea, o durante 4 horas.",
+  "{{username}} is in": "{{username}} se une",
+  "Your turn: finish a task": "Te toca: termina una tarea",
+  "{{username}} can't right now.": "{{username}} no puede ahora mismo.",
+  "{{username}} finished": "{{username}} ha terminado",
+  "You both did it": "Lo habéis conseguido",
+  "Open Drift to unlock your apps.": "Abre Drift para desbloquear tus apps.",
+  "{{username}} left the pact.": "{{username}} ha dejado el pacto."
  },
  "fr": {
   "Don't break your streak!": "Ne cassez pas votre série !",
@@ -44,7 +80,16 @@ const PUSH: Record<string, Record<string, string>> = {
   "Your apps are waiting. Complete a quick task to earn screen time.": "Vos apps vous attendent. Terminez une petite tâche pour gagner du temps d’écran.",
   "Great day yesterday!": "Belle journée hier !",
   "You earned 1 minute of screen time. Keep the momentum going!": "Vous avez gagné 1 minute de temps d’écran. Gardez l’élan !",
-  "You earned {{mins}} minutes of screen time. Keep the momentum going!": "Vous avez gagné {{mins}} minutes de temps d’écran. Gardez l’élan !"
+  "You earned {{mins}} minutes of screen time. Keep the momentum going!": "Vous avez gagné {{mins}} minutes de temps d’écran. Gardez l’élan !",
+  "{{username}} wants a pact": "{{username}} te propose un pacte",
+  "Your apps stay locked until you both finish a task, or for 4 hours.": "Tes apps restent bloquées jusqu'à ce que vous ayez chacun terminé une tâche, 4 heures au maximum.",
+  "{{username}} is in": "{{username}} accepte le pacte",
+  "Your turn: finish a task": "À toi : termine une tâche",
+  "{{username}} can't right now.": "{{username}} n'est pas disponible pour le moment.",
+  "{{username}} finished": "{{username}} a terminé",
+  "You both did it": "Vous avez réussi tous les deux",
+  "Open Drift to unlock your apps.": "Ouvre Drift pour débloquer tes apps.",
+  "{{username}} left the pact.": "{{username}} a quitté le pacte."
  },
  "ar": {
   "Don't break your streak!": "لا تقطع سلسلتك!",
@@ -53,7 +98,16 @@ const PUSH: Record<string, Record<string, string>> = {
   "Your apps are waiting. Complete a quick task to earn screen time.": "تطبيقاتك بانتظارك. أكمل مهمة سريعة لتكسب وقت شاشة.",
   "Great day yesterday!": "يوم رائع بالأمس!",
   "You earned 1 minute of screen time. Keep the momentum going!": "كسبت دقيقة واحدة من وقت الشاشة. حافظ على الزخم!",
-  "You earned {{mins}} minutes of screen time. Keep the momentum going!": "كسبت {{mins}} دقيقة من وقت الشاشة. حافظ على الزخم!"
+  "You earned {{mins}} minutes of screen time. Keep the momentum going!": "كسبت {{mins}} دقيقة من وقت الشاشة. حافظ على الزخم!",
+  "{{username}} wants a pact": "دعوة إلى اتفاق من {{username}}",
+  "Your apps stay locked until you both finish a task, or for 4 hours.": "تبقى تطبيقاتك مقفلة حتى ينهي كل منكما مهمة، أو لمدة 4 ساعات.",
+  "{{username}} is in": "تم انضمام {{username}}",
+  "Your turn: finish a task": "دورك الآن: أنهِ مهمة",
+  "{{username}} can't right now.": "لا يمكن لـ {{username}} الانضمام الآن.",
+  "{{username}} finished": "تم إنهاء المهمة من {{username}}",
+  "You both did it": "نجحتما معًا",
+  "Open Drift to unlock your apps.": "افتح Drift لفتح قفل تطبيقاتك.",
+  "{{username}} left the pact.": "تمت مغادرة الاتفاق من {{username}}."
  },
  "pt": {
   "Don't break your streak!": "Não quebre sua sequência!",
@@ -62,7 +116,16 @@ const PUSH: Record<string, Record<string, string>> = {
   "Your apps are waiting. Complete a quick task to earn screen time.": "Seus apps estão esperando. Conclua uma tarefa rápida para ganhar tempo de tela.",
   "Great day yesterday!": "Que dia bom ontem!",
   "You earned 1 minute of screen time. Keep the momentum going!": "Você ganhou 1 minuto de tempo de tela. Continue no embalo!",
-  "You earned {{mins}} minutes of screen time. Keep the momentum going!": "Você ganhou {{mins}} minutos de tempo de tela. Continue no embalo!"
+  "You earned {{mins}} minutes of screen time. Keep the momentum going!": "Você ganhou {{mins}} minutos de tempo de tela. Continue no embalo!",
+  "{{username}} wants a pact": "{{username}} quer fazer um pacto",
+  "Your apps stay locked until you both finish a task, or for 4 hours.": "Seus apps ficam bloqueados até vocês dois terminarem uma tarefa, ou por 4 horas.",
+  "{{username}} is in": "{{username}} entrou no pacto",
+  "Your turn: finish a task": "Sua vez: termine uma tarefa",
+  "{{username}} can't right now.": "{{username}} não pode agora.",
+  "{{username}} finished": "{{username}} terminou",
+  "You both did it": "Vocês dois conseguiram",
+  "Open Drift to unlock your apps.": "Abra o Drift para desbloquear seus apps.",
+  "{{username}} left the pact.": "{{username}} saiu do pacto."
  },
  "ru": {
   "Don't break your streak!": "Не прерывайте серию!",
@@ -71,7 +134,16 @@ const PUSH: Record<string, Record<string, string>> = {
   "Your apps are waiting. Complete a quick task to earn screen time.": "Ваши приложения ждут. Выполните быструю задачу, чтобы заработать экранное время.",
   "Great day yesterday!": "Вчера был отличный день!",
   "You earned 1 minute of screen time. Keep the momentum going!": "Вы заработали 1 минуту экранного времени. Не сбавляйте темп!",
-  "You earned {{mins}} minutes of screen time. Keep the momentum going!": "Вы заработали {{mins}} мин экранного времени. Не сбавляйте темп!"
+  "You earned {{mins}} minutes of screen time. Keep the momentum going!": "Вы заработали {{mins}} мин экранного времени. Не сбавляйте темп!",
+  "{{username}} wants a pact": "{{username}} предлагает пакт",
+  "Your apps stay locked until you both finish a task, or for 4 hours.": "Приложения останутся заблокированы, пока вы оба не выполните по задаче, но не дольше 4 часов.",
+  "{{username}} is in": "{{username}} в деле",
+  "Your turn: finish a task": "Ваша очередь: выполните задачу",
+  "{{username}} can't right now.": "{{username}} сейчас не может.",
+  "{{username}} finished": "Готово: {{username}} справляется с задачей",
+  "You both did it": "Вы оба справились",
+  "Open Drift to unlock your apps.": "Откройте Drift, чтобы разблокировать приложения.",
+  "{{username}} left the pact.": "{{username}} выходит из пакта."
  },
  "id": {
   "Don't break your streak!": "Jangan putuskan beruntunmu!",
@@ -80,7 +152,16 @@ const PUSH: Record<string, Record<string, string>> = {
   "Your apps are waiting. Complete a quick task to earn screen time.": "App-mu menunggu. Selesaikan tugas singkat untuk mendapat waktu layar.",
   "Great day yesterday!": "Kemarin hari yang hebat!",
   "You earned 1 minute of screen time. Keep the momentum going!": "Kamu dapat 1 menit waktu layar. Pertahankan momentumnya!",
-  "You earned {{mins}} minutes of screen time. Keep the momentum going!": "Kamu dapat {{mins}} menit waktu layar. Pertahankan momentumnya!"
+  "You earned {{mins}} minutes of screen time. Keep the momentum going!": "Kamu dapat {{mins}} menit waktu layar. Pertahankan momentumnya!",
+  "{{username}} wants a pact": "{{username}} mengajak membuat pakta",
+  "Your apps stay locked until you both finish a task, or for 4 hours.": "Aplikasimu tetap terkunci sampai kalian berdua menyelesaikan satu tugas, atau selama 4 jam.",
+  "{{username}} is in": "{{username}} ikut",
+  "Your turn: finish a task": "Giliranmu: selesaikan satu tugas",
+  "{{username}} can't right now.": "{{username}} sedang tidak bisa.",
+  "{{username}} finished": "{{username}} sudah selesai",
+  "You both did it": "Kalian berdua berhasil",
+  "Open Drift to unlock your apps.": "Buka Drift untuk membuka kunci aplikasimu.",
+  "{{username}} left the pact.": "{{username}} keluar dari pakta."
  },
  "de": {
   "Don't break your streak!": "Reiß deine Serie nicht ab!",
@@ -89,7 +170,16 @@ const PUSH: Record<string, Record<string, string>> = {
   "Your apps are waiting. Complete a quick task to earn screen time.": "Deine Apps warten. Erledige eine kurze Aufgabe, um Bildschirmzeit zu verdienen.",
   "Great day yesterday!": "Toller Tag gestern!",
   "You earned 1 minute of screen time. Keep the momentum going!": "Du hast 1 Minute Bildschirmzeit verdient. Bleib dran!",
-  "You earned {{mins}} minutes of screen time. Keep the momentum going!": "Du hast {{mins}} Minuten Bildschirmzeit verdient. Bleib dran!"
+  "You earned {{mins}} minutes of screen time. Keep the momentum going!": "Du hast {{mins}} Minuten Bildschirmzeit verdient. Bleib dran!",
+  "{{username}} wants a pact": "{{username}} möchte einen Pakt",
+  "Your apps stay locked until you both finish a task, or for 4 hours.": "Deine Apps bleiben gesperrt, bis ihr beide eine Aufgabe geschafft habt, höchstens 4 Stunden.",
+  "{{username}} is in": "{{username}} ist dabei",
+  "Your turn: finish a task": "Du bist dran: Schließe eine Aufgabe ab",
+  "{{username}} can't right now.": "{{username}} kann gerade nicht.",
+  "{{username}} finished": "{{username}} ist fertig",
+  "You both did it": "Ihr habt es beide geschafft",
+  "Open Drift to unlock your apps.": "Öffne Drift, um deine Apps zu entsperren.",
+  "{{username}} left the pact.": "{{username}} hat den Pakt verlassen."
  },
  "ja": {
   "Don't break your streak!": "連続記録を途切れさせないで！",
@@ -98,7 +188,16 @@ const PUSH: Record<string, Record<string, string>> = {
   "Your apps are waiting. Complete a quick task to earn screen time.": "Appが待っています。かんたんなタスクを完了してスクリーンタイムを稼ぎましょう。",
   "Great day yesterday!": "昨日はいい一日でした！",
   "You earned 1 minute of screen time. Keep the momentum going!": "スクリーンタイムを1分獲得しました。この調子！",
-  "You earned {{mins}} minutes of screen time. Keep the momentum going!": "スクリーンタイムを{{mins}}分獲得しました。この調子！"
+  "You earned {{mins}} minutes of screen time. Keep the momentum going!": "スクリーンタイムを{{mins}}分獲得しました。この調子！",
+  "{{username}} wants a pact": "{{username}}さんから約束の誘いです",
+  "Your apps stay locked until you both finish a task, or for 4 hours.": "2人ともタスクを1つ終えるまで、または4時間、アプリはロックされたままです。",
+  "{{username}} is in": "{{username}}さんが参加しました",
+  "Your turn: finish a task": "あなたの番です：タスクを1つ終えましょう",
+  "{{username}} can't right now.": "{{username}}さんは今は参加できません。",
+  "{{username}} finished": "{{username}}さんが完了しました",
+  "You both did it": "2人とも達成しました",
+  "Open Drift to unlock your apps.": "Driftを開いてアプリのロックを解除しましょう。",
+  "{{username}} left the pact.": "{{username}}さんが約束をやめました。"
  },
  "tr": {
   "Don't break your streak!": "Serini bozma!",
@@ -107,7 +206,16 @@ const PUSH: Record<string, Record<string, string>> = {
   "Your apps are waiting. Complete a quick task to earn screen time.": "Uygulamaların bekliyor. Ekran süresi kazanmak için kısa bir görev tamamla.",
   "Great day yesterday!": "Dün harika bir gündü!",
   "You earned 1 minute of screen time. Keep the momentum going!": "1 dakika ekran süresi kazandın. Hızını koru!",
-  "You earned {{mins}} minutes of screen time. Keep the momentum going!": "{{mins}} dakika ekran süresi kazandın. Hızını koru!"
+  "You earned {{mins}} minutes of screen time. Keep the momentum going!": "{{mins}} dakika ekran süresi kazandın. Hızını koru!",
+  "{{username}} wants a pact": "{{username}} anlaşma yapmak istiyor",
+  "Your apps stay locked until you both finish a task, or for 4 hours.": "İkiniz de bir görev bitirene kadar ya da 4 saat boyunca uygulamaların kilitli kalır.",
+  "{{username}} is in": "{{username}} da var",
+  "Your turn: finish a task": "Sıra sende: bir görev bitir",
+  "{{username}} can't right now.": "{{username}} şu anda katılamıyor.",
+  "{{username}} finished": "{{username}} bitirdi",
+  "You both did it": "İkiniz de başardınız",
+  "Open Drift to unlock your apps.": "Uygulamalarının kilidini açmak için Drift'i aç.",
+  "{{username}} left the pact.": "{{username}} anlaşmadan ayrıldı."
  },
  "vi": {
   "Don't break your streak!": "Đừng làm đứt chuỗi!",
@@ -116,7 +224,16 @@ const PUSH: Record<string, Record<string, string>> = {
   "Your apps are waiting. Complete a quick task to earn screen time.": "Ứng dụng đang chờ bạn. Hoàn thành một việc nhanh để kiếm thời gian màn hình.",
   "Great day yesterday!": "Hôm qua tuyệt lắm!",
   "You earned 1 minute of screen time. Keep the momentum going!": "Bạn đã kiếm được 1 phút thời gian màn hình. Giữ phong độ nhé!",
-  "You earned {{mins}} minutes of screen time. Keep the momentum going!": "Bạn đã kiếm được {{mins}} phút thời gian màn hình. Giữ phong độ nhé!"
+  "You earned {{mins}} minutes of screen time. Keep the momentum going!": "Bạn đã kiếm được {{mins}} phút thời gian màn hình. Giữ phong độ nhé!",
+  "{{username}} wants a pact": "{{username}} muốn lập giao kèo",
+  "Your apps stay locked until you both finish a task, or for 4 hours.": "Ứng dụng của bạn sẽ bị khóa cho đến khi cả hai hoàn thành một nhiệm vụ, hoặc trong 4 giờ.",
+  "{{username}} is in": "{{username}} đã tham gia",
+  "Your turn: finish a task": "Đến lượt bạn: hoàn thành một nhiệm vụ",
+  "{{username}} can't right now.": "{{username}} hiện không tham gia được.",
+  "{{username}} finished": "{{username}} đã hoàn thành",
+  "You both did it": "Cả hai đã làm được",
+  "Open Drift to unlock your apps.": "Mở Drift để mở khóa ứng dụng của bạn.",
+  "{{username}} left the pact.": "{{username}} đã rời giao kèo."
  },
  "ko": {
   "Don't break your streak!": "연속 기록을 끊지 마세요!",
@@ -125,7 +242,16 @@ const PUSH: Record<string, Record<string, string>> = {
   "Your apps are waiting. Complete a quick task to earn screen time.": "앱들이 기다리고 있어요. 간단한 할 일을 완료해 스크린 타임을 버세요.",
   "Great day yesterday!": "어제 정말 잘했어요!",
   "You earned 1 minute of screen time. Keep the momentum going!": "스크린 타임 1분을 벌었어요. 계속 이렇게!",
-  "You earned {{mins}} minutes of screen time. Keep the momentum going!": "스크린 타임 {{mins}}분을 벌었어요. 계속 이렇게!"
+  "You earned {{mins}} minutes of screen time. Keep the momentum going!": "스크린 타임 {{mins}}분을 벌었어요. 계속 이렇게!",
+  "{{username}} wants a pact": "{{username}}님이 약속을 제안했어요",
+  "Your apps stay locked until you both finish a task, or for 4 hours.": "둘 다 할 일을 하나씩 끝낼 때까지, 또는 4시간 동안 앱이 잠겨 있어요.",
+  "{{username}} is in": "{{username}}님이 참여했어요",
+  "Your turn: finish a task": "내 차례예요: 할 일을 하나 끝내세요",
+  "{{username}} can't right now.": "{{username}}님은 지금 참여할 수 없어요.",
+  "{{username}} finished": "{{username}}님이 끝냈어요",
+  "You both did it": "둘 다 해냈어요",
+  "Open Drift to unlock your apps.": "Drift를 열어 앱 잠금을 해제하세요.",
+  "{{username}} left the pact.": "{{username}}님이 약속을 그만뒀어요."
  },
  "it": {
   "Don't break your streak!": "Non interrompere la serie!",
@@ -134,7 +260,16 @@ const PUSH: Record<string, Record<string, string>> = {
   "Your apps are waiting. Complete a quick task to earn screen time.": "Le tue app ti aspettano. Completa un'attività veloce per guadagnare tempo di utilizzo.",
   "Great day yesterday!": "Bella giornata ieri!",
   "You earned 1 minute of screen time. Keep the momentum going!": "Hai guadagnato 1 minuto di tempo di utilizzo. Continua così!",
-  "You earned {{mins}} minutes of screen time. Keep the momentum going!": "Hai guadagnato {{mins}} minuti di tempo di utilizzo. Continua così!"
+  "You earned {{mins}} minutes of screen time. Keep the momentum going!": "Hai guadagnato {{mins}} minuti di tempo di utilizzo. Continua così!",
+  "{{username}} wants a pact": "{{username}} vuole fare un patto",
+  "Your apps stay locked until you both finish a task, or for 4 hours.": "Le tue app restano bloccate finché non finite entrambi un'attività, o per 4 ore.",
+  "{{username}} is in": "{{username}} ci sta",
+  "Your turn: finish a task": "Tocca a te: finisci un'attività",
+  "{{username}} can't right now.": "{{username}} non può in questo momento.",
+  "{{username}} finished": "{{username}} ha finito",
+  "You both did it": "Ce l'avete fatta entrambi",
+  "Open Drift to unlock your apps.": "Apri Drift per sbloccare le tue app.",
+  "{{username}} left the pact.": "{{username}} ha lasciato il patto."
  },
  "pl": {
   "Don't break your streak!": "Nie przerywaj serii!",
@@ -143,7 +278,16 @@ const PUSH: Record<string, Record<string, string>> = {
   "Your apps are waiting. Complete a quick task to earn screen time.": "Aplikacje czekają. Wykonaj szybkie zadanie, aby zdobyć czas przed ekranem.",
   "Great day yesterday!": "Wczoraj był świetny dzień!",
   "You earned 1 minute of screen time. Keep the momentum going!": "Zdobyto 1 minutę czasu przed ekranem. Tak trzymaj!",
-  "You earned {{mins}} minutes of screen time. Keep the momentum going!": "Zdobyto {{mins}} min czasu przed ekranem. Tak trzymaj!"
+  "You earned {{mins}} minutes of screen time. Keep the momentum going!": "Zdobyto {{mins}} min czasu przed ekranem. Tak trzymaj!",
+  "{{username}} wants a pact": "{{username}} proponuje pakt",
+  "Your apps stay locked until you both finish a task, or for 4 hours.": "Twoje aplikacje będą zablokowane, dopóki oboje nie ukończycie zadania, albo przez 4 godziny.",
+  "{{username}} is in": "{{username}} wchodzi w to",
+  "Your turn: finish a task": "Twoja kolej: ukończ zadanie",
+  "{{username}} can't right now.": "{{username}} nie może w tej chwili.",
+  "{{username}} finished": "{{username}} ma to za sobą",
+  "You both did it": "Udało się wam obojgu",
+  "Open Drift to unlock your apps.": "Otwórz Drift, aby odblokować aplikacje.",
+  "{{username}} left the pact.": "{{username}} opuszcza pakt."
  },
  "uk": {
   "Don't break your streak!": "Не переривайте серію!",
@@ -152,7 +296,16 @@ const PUSH: Record<string, Record<string, string>> = {
   "Your apps are waiting. Complete a quick task to earn screen time.": "Ваші застосунки чекають. Виконайте швидке завдання, щоб заробити екранний час.",
   "Great day yesterday!": "Учора був чудовий день!",
   "You earned 1 minute of screen time. Keep the momentum going!": "Ви заробили 1 хвилину екранного часу. Не збавляйте темпу!",
-  "You earned {{mins}} minutes of screen time. Keep the momentum going!": "Ви заробили {{mins}} хв екранного часу. Не збавляйте темпу!"
+  "You earned {{mins}} minutes of screen time. Keep the momentum going!": "Ви заробили {{mins}} хв екранного часу. Не збавляйте темпу!",
+  "{{username}} wants a pact": "{{username}} пропонує пакт",
+  "Your apps stay locked until you both finish a task, or for 4 hours.": "Застосунки залишаться заблокованими, доки ви обоє не виконаєте по завданню, але не довше 4 годин.",
+  "{{username}} is in": "{{username}} у ділі",
+  "Your turn: finish a task": "Ваша черга: виконайте завдання",
+  "{{username}} can't right now.": "{{username}} зараз не може.",
+  "{{username}} finished": "Готово: {{username}} справляється із завданням",
+  "You both did it": "Ви обоє впоралися",
+  "Open Drift to unlock your apps.": "Відкрийте Drift, щоб розблокувати застосунки.",
+  "{{username}} left the pact.": "{{username}} виходить з пакту."
  },
  "th": {
   "Don't break your streak!": "อย่าให้สถิติขาด!",
@@ -161,7 +314,16 @@ const PUSH: Record<string, Record<string, string>> = {
   "Your apps are waiting. Complete a quick task to earn screen time.": "แอปรอคุณอยู่ ทำงานเล็กๆ ให้เสร็จเพื่อหาเวลาหน้าจอ",
   "Great day yesterday!": "เมื่อวานเยี่ยมมาก!",
   "You earned 1 minute of screen time. Keep the momentum going!": "คุณได้เวลาหน้าจอ 1 นาที รักษาจังหวะไว้!",
-  "You earned {{mins}} minutes of screen time. Keep the momentum going!": "คุณได้เวลาหน้าจอ {{mins}} นาที รักษาจังหวะไว้!"
+  "You earned {{mins}} minutes of screen time. Keep the momentum going!": "คุณได้เวลาหน้าจอ {{mins}} นาที รักษาจังหวะไว้!",
+  "{{username}} wants a pact": "{{username}} อยากทำข้อตกลง",
+  "Your apps stay locked until you both finish a task, or for 4 hours.": "แอปของคุณจะล็อกไว้จนกว่าทั้งคู่จะทำงานเสร็จคนละหนึ่งอย่าง หรือครบ 4 ชั่วโมง",
+  "{{username}} is in": "{{username}} เข้าร่วมแล้ว",
+  "Your turn: finish a task": "ตาคุณแล้ว: ทำงานให้เสร็จหนึ่งอย่าง",
+  "{{username}} can't right now.": "{{username}} ยังไม่สะดวกตอนนี้",
+  "{{username}} finished": "{{username}} ทำเสร็จแล้ว",
+  "You both did it": "ทำสำเร็จทั้งคู่",
+  "Open Drift to unlock your apps.": "เปิด Drift เพื่อปลดล็อกแอปของคุณ",
+  "{{username}} left the pact.": "{{username}} ออกจากข้อตกลงแล้ว"
  },
  "nl": {
   "Don't break your streak!": "Verbreek je reeks niet!",
@@ -170,7 +332,16 @@ const PUSH: Record<string, Record<string, string>> = {
   "Your apps are waiting. Complete a quick task to earn screen time.": "Je apps wachten. Voltooi een snelle taak om schermtijd te verdienen.",
   "Great day yesterday!": "Goeie dag gisteren!",
   "You earned 1 minute of screen time. Keep the momentum going!": "Je hebt 1 minuut schermtijd verdiend. Ga zo door!",
-  "You earned {{mins}} minutes of screen time. Keep the momentum going!": "Je hebt {{mins}} minuten schermtijd verdiend. Ga zo door!"
+  "You earned {{mins}} minutes of screen time. Keep the momentum going!": "Je hebt {{mins}} minuten schermtijd verdiend. Ga zo door!",
+  "{{username}} wants a pact": "{{username}} wil een pact sluiten",
+  "Your apps stay locked until you both finish a task, or for 4 hours.": "Je apps blijven vergrendeld tot jullie allebei een taak af hebben, of 4 uur lang.",
+  "{{username}} is in": "{{username}} doet mee",
+  "Your turn: finish a task": "Jouw beurt: maak een taak af",
+  "{{username}} can't right now.": "{{username}} kan nu even niet.",
+  "{{username}} finished": "{{username}} is klaar",
+  "You both did it": "Jullie hebben het allebei gedaan",
+  "Open Drift to unlock your apps.": "Open Drift om je apps te ontgrendelen.",
+  "{{username}} left the pact.": "{{username}} heeft het pact verlaten."
  }
 };
 

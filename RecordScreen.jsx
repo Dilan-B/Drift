@@ -215,7 +215,7 @@ function Recorder({ session, userId, onRunning, onFinish, onCancel, onFallback }
       {!running && !saving && (
         <Tip tip={tip} dark title={tr("Before you record")} rows={[
           { Icon: PhoneIcon, text: tr("Prop your phone up so it can see you work. Keep Drift open: leaving pauses the clock.") },
-          { Icon: LockIcon, text: tr("The video stays on your phone. Five still pictures are sent to be checked.") },
+          { Icon: LockIcon, text: tr("The video stays on your phone unless you post it. Five still pictures are sent to be checked.") },
         ]} />
       )}
 

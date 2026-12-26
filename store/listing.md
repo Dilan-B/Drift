@@ -13,7 +13,7 @@ App Blocker, To Do List, Study
 screen,time,productivity,homework,habit,tracker,task,timelapse,routine,chores,goals,limit,lock,phone
 
 ## Promotional text [170]
-All new: a focus timer that films you working and gives you a timelapse. Plan your to-do list, block distracting apps, and earn your screen time. Free for personal use.
+All new: a focus timer that films you working. Post the timelapse to friends, make a pact to focus together, block apps and earn your screen time. Free.
 
 ## Description [4000]
 Drift is a focus timer, daily planner and app blocker that gets you to do the thing you keep putting off.
@@ -29,7 +29,7 @@ HOW IT WORKS
 STUDY TIMER WITH TIMELAPSE
 • A whole study session becomes a short video, stamped with your time and your task.
 • The screen dims while you work, and the clock stops if you leave the app.
-• The video stays on your phone unless you share it. Only a few still pictures are sent to be checked.
+• The video stays on your phone unless you post or share it. Only a few still pictures are sent to be checked.
 • Can't film? Use the plain focus timer, then send a photo, a short video or a few words instead.
 
 APP BLOCKER
@@ -43,7 +43,9 @@ DAILY PLANNER AND TO-DO LIST
 • See how much you have finished and how much screen time is left.
 
 ACCOUNTABILITY WITH FRIENDS
-• Add friends and see what they earned today.
+• Post a timelapse for your friends, and see what they are working on.
+• Make a pact: both of your apps stay locked until you have each finished a task.
+• Only friends you accept can see your posts. Delete, report or block at any time.
 
 DRIFT FAMILY: PARENTAL CONTROLS
 • Parents set tasks and chores, approve finished work, and choose which apps are blocked on their children's devices, behind a parent PIN.
@@ -70,10 +72,14 @@ Drift is brand new.
 • A new daily loop: plan your day, do the work, then take the break you earned.
 • A completely new look, with a sky that changes with your day.
 • Personal accounts are now free.
-• Simpler: two tabs, Today and Profile. A quick tour shows you around.
+• Friends: post your timelapses, see what your friends are working on, and make a pact to lock your apps together until you both finish.
+• Simpler all round. A quick tour shows you around.
+
+## Review notes: add
+Friends tab: posts are visible only to accepted friends. Words and pictures are screened automatically before a post appears. The menu on every post has Report and Block; a report hides the post at once and emails us, and we act within 24 hours. Blocked people are listed in Profile. Pacts: open a friend, then "Make a pact". Both people's chosen apps stay locked until each finishes a task; an invitation ends after 1 hour, a pact after 4, and either person can leave at any time.
 
 ## Images
-- `screenshots/appstore-1.png` to `appstore-6.png`, in order, 1320 x 2868 (6.9-inch iPhone). One picture runs across all six, so keep the order.
+- `screenshots/appstore-1.png` to `appstore-8.png`, in order, 1320 x 2868 (6.9-inch iPhone). One picture runs across all eight, so keep the order.
 - `header.png`, 3840 x 1646: product page header.
 - `search.png`, 3840 x 2560: search results.
 - `icon.png`; the options are in `logos/` (B is in the app).
