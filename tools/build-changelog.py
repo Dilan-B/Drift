@@ -532,6 +532,74 @@ ROWS = [
     ("2026-12-12", "537112e", "Chore", "i18n", "Translations for the family PIN lockout and app-access copy",
      "Thirteen strings from the Nov 20 family fixes were never added to the translation tables, so they showed in English in every language.",
      "1.3.1", "\u2014"),
+
+    # ── 2026-12-24 ────────────────────────────────────────────
+    ("2026-12-24", "d5b66a2", "Feature", "Core loop", "New daily loop: plan two tasks, do the work, take the break you earned",
+     "Apps lock at 4am until two tasks are planned (+30 min). Finished work is banked and traded for 15 or 30 minutes. Two tabs, Today and Profile; Friends lives in Profile.",
+     "2.0.0", "Native build"),
+    ("2026-12-24", "51326eb", "Feature", "Tasks", "Record yourself working and get a timelapse",
+     "Main way to prove a task. The video stays on the phone; up to five stills go to the AI check. A plain timer with photo, video or written proof is the fallback. verify-task needs its timelapse rules deployed to judge these properly.",
+     "2.0.0", "Native build, Edge deploy"),
+    ("2026-12-24", "d5b66a2", "Feature", "Billing", "Personal accounts are free until pricing returns",
+     "No limits on tasks or blocked apps. Family is still a paid subscription.",
+     "2.0.0", "—"),
+    ("2026-12-24", "51326eb", "UI", "Design", "New look: door, sun and hills in green",
+     "Replaces the short-lived rocket theme and the orange accents. New icon, launch screen, seamless opening, sign-up and tour, calmer motion, and explanations shown once.",
+     "2.0.0", "Native build"),
+    ("2026-12-24", "d5b66a2", "Feature", "Onboarding", "One-time update tour for existing accounts",
+     "whatsNew.js shows it once per personal account until 2027-01-30.",
+     "2.0.0", "—"),
+    ("2026-12-24", "51326eb", "Chore", "Cleanup", "Features removed",
+     "Lockbox, challenges, bedtime, sleep guard, auto tasks, action plans, lab, share cards, levels, referrals, places and calendar sync. retired.js stops leftover reminders and geofences. Family features kept.",
+     "2.0.0", "Native build"),
+    ("2026-12-24", "51326eb", "Bug Fix", "Screen Time", "Balance did not go down while using blocked apps",
+     "The app re-armed iOS's usage monitor and zeroed its count whenever the balance changed, so usage kept restarting from zero, and checkpoints were 5 or more minutes apart. It now leaves the count alone and sets one-minute checkpoints.",
+     "2.0.0", "Native build"),
+    ("2026-12-24", "51326eb", "UI", "Performance", "Smoother animations",
+     "Memoised everyday screens, transform and opacity only, covered loops stopped, and app mount and first keyboard load kept away from moving animations.",
+     "2.0.0", "—"),
+    ("2026-12-24", "d5b66a2", "Bug Fix", "Friends", "Accepted friend requests came back",
+     "cached() could write back data that had been invalidated while its request was in flight. Fixed in apiGuards.js for all cached data.",
+     "2.0.0", "—"),
+    ("2026-12-24", "51326eb", "Bug Fix", "Onboarding", "Sign-up email could lose its last letters",
+     "Seen twice in testing on first focus. Autocorrect and spell check are now off for the field; the exact cause was not proven.",
+     "2.0.0", "—"),
+    ("2026-12-25", "—", "Feature", "Friends", "Post timelapses to friends, with a feed",
+     "New Friends tab. Posts are visible to accepted friends only, screened before they appear, and can be reported, blocked or deleted. Videos are shrunk to about 2 MB on the phone first.",
+     "2.0.0", "Native build, Edge deploy, SQL migration"),
+    ("2026-12-25", "—", "Feature", "Friends", "Pacts: two friends stay locked until both finish a task",
+     "Invitation lasts 1 hour, a joined pact 4 hours, and either side can leave. Finishing is read from verify-task's own stamp, so it can't be faked.",
+     "2.0.0", "Edge deploy, SQL migration"),
+    ("2026-12-25", "—", "Bug Fix", "AI Check", "Proof passes when it's relevant to the task",
+     "The judge was told to be hard to fool: a photo couldn't prove a count, a setting didn't count, and a written note was refused if a photo was possible. It now asks one question, is this relevant, and doubt is a pass. One fewer AI call per check. A garbled AI reply no longer uses up a try.",
+     "2.0.0", "Edge deploy"),
+    ("2026-12-25", "—", "Bug Fix", "AI Check", "Written-only proof could pass without being saved",
+     "verify-task stored proof_kind 'written', which tasks_proof_kind_check refuses, so verified_at was never set. Hidden until now because written-only proof was nearly always turned down.",
+     "2.0.0", "Edge deploy"),
+    ("2026-12-25", "—", "Security", "Friends", "Friendships could be forged",
+     "The insert policy never checked status, so anyone could write an already-accepted friendship with a stranger. A trigger now owns every status change (schema_v31).",
+     "2.0.0", "SQL migration"),
+    ("2026-12-25", "—", "Bug Fix", "Friends", "Removing a friend did nothing if you had sent the request",
+     "Only the receiver's updates passed the row policy, and the failed one returned no error. Either side can now remove (schema_v31).",
+     "2.0.0", "SQL migration"),
+    ("2026-12-25", "—", "Feature", "Friends", "Like and comment on friends' posts",
+     "Heart and comments under each post. Comments are screened before anyone sees them, can be reported, and the author or the owner of the post can delete them. The owner gets a notification. schema_v32.", "2.0.0", "SQL migration"),
+    ("2026-12-25", "—", "Feature", "Profile", "Longest session and lifetime hours",
+     "Counted on the server from finished tasks. The time really worked is now stored (tasks.worked_minutes); tasks finished before this count as planned.", "2.0.0", "SQL migration"),
+    ("2026-12-25", "—", "Feature", "Recording", "Screen goes black 2 seconds into a recording",
+     "Was a dim screen after 15 seconds. Stills come from the camera's own frames, so recording carries on. A tap wakes it for 5 seconds. iOS 27 keeps the clock and battery lit.", "2.0.0", "—"),
+    ("2026-12-26", "—", "UI", "Onboarding", "Tour shows posting and the three tabs",
+     "New accounts were never told about posting or Friends; only the update tour had one page on it. Both tours now have a page on posting, likes and comments, and one that walks through Today, Friends and Profile.", "2.0.0", "—"),
+    ("2026-12-26", "—", "UI", "Friends", "Friends page redesigned",
+     "Friends float over the hills in the app's own sky, higher the more they've earned today. Posts are larger, with like and comment on the video and a double tap to like. New empty page.", "2.0.0", "—"),
+    ("2026-12-26", "—", "Bug Fix", "Screen Time", "Apps lock again at 4am without opening Drift",
+     "iOS's own timer still ran midnight to midnight while the day turns over at 4am. Leftover time locked at midnight with a false \"Time's up\", and time unlocked after midnight had no 4am lock. The native schedule now follows the 4am day on personal accounts, silently. Family stays on midnight.", "2.0.0", "Overnight check on an iPhone"),
+    ("2026-12-26", "—", "Bug Fix", "Daily loop", "Finished work can still be proven the next day",
+     "Closing the proof sheet after midnight, or passing 4am, left a finished task with no way back to its proof. It now stays on Today until it's proven or deleted.", "2.0.0", "—"),
+    ("2026-12-26", "—", "Bug Fix", "Screen Time", "Time used before a lock is counted",
+     "Use that iOS reported after a task or the morning lock had started was thrown away instead of charged.", "2.0.0", "—"),
+    ("2026-12-26", "—", "Feature", "Friends", "A push when a friend posts",
+     "The first post each day tells the poster's friends. Server only.", "2.0.0", "Deploy the posts function after approval"),
 ]
 
 HEADERS = ["Date", "Commit", "Type", "Area", "Change", "Details", "Release", "Needs"]
@@ -600,7 +668,7 @@ for i, a in enumerate(areas, start=8):
 
 s["G6"] = "By release"
 s["G6"].font = Font(name=FONT, bold=True, size=12, color="1F3A2A")
-rels = ["1.1.2", "1.1.3", "1.1.4", "1.1.6", "1.1.7", "1.1.8", "1.2.0", "1.3.0", "1.3.1", "Server", "Unreleased"]
+rels = ["1.1.2", "1.1.3", "1.1.4", "1.1.6", "1.1.7", "1.1.8", "1.2.0", "1.3.0", "1.3.1", "2.0.0", "Server", "Unreleased"]
 s["G7"], s["H7"] = "Release", "Count"
 for c in ("G7", "H7"):
     s[c].font = HDR_FONT
@@ -615,7 +683,7 @@ note_row = 8 + len(areas) + 2
 s[f"A{note_row}"] = "Notes"
 s[f"A{note_row}"].font = Font(name=FONT, bold=True, size=12, color="1F3A2A")
 notes = [
-    "1.2.0 is the version live on the App Store; 1.3.0 is the next submission. Everything marked Unreleased is on main but not shipped. Server means live on the backend for every app version, with no build needed.",
+    "1.3.1 is the version live on the App Store; 2.0.0 is the next submission. Everything marked Unreleased is on main but not shipped. Server means live on the backend for every app version, with no build needed.",
     "\"Needs\" says what a change requires beyond a normal JS reload: a native rebuild, an edge-function deploy, or SQL run in Supabase.",
     "Counts on this sheet are formulas over the Changes tab — they update if you edit, add or delete rows there.",
 ]
@@ -686,5 +754,5 @@ assert sum(t.values()) == len(ROWS) and sum(r.values()) == len(ROWS)
 for k in t:
     assert k in ("Feature", "Bug Fix", "UI", "Infra", "Security", "Chore", "Docs"), f"unlisted type {k}"
 for k in r:
-    assert k in ("1.1.2", "1.1.3", "1.1.4", "1.1.6", "1.1.7", "1.1.8", "1.2.0", "1.3.0", "1.3.1", "Server", "Unreleased"), f"unlisted release {k}"
+    assert k in ("1.1.2", "1.1.3", "1.1.4", "1.1.6", "1.1.7", "1.1.8", "1.2.0", "1.3.0", "1.3.1", "2.0.0", "Server", "Unreleased"), f"unlisted release {k}"
 print("\nAll type/release values are covered by a summary row - no change is uncounted.")

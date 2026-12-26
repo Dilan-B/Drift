@@ -88,7 +88,7 @@ const d = StyleSheet.create({
   },
   dock: {
     flexDirection: "row", borderRadius: 24, padding: 6, borderWidth: 1,
-    shadowColor: "#1F3A2A", shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.08, shadowRadius: 18, elevation: 6,
+    shadowColor: "#10204A", shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.08, shadowRadius: 18, elevation: 6,
   },
   item: { flex: 1, paddingVertical: 12, borderRadius: 18, alignItems: "center" },
   empty: { borderRadius: 16, borderWidth: 1.5, borderStyle: "dashed", padding: 20 },

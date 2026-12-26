@@ -14,22 +14,26 @@ Expo / React Native productivity app. You earn screen-time by completing tasks; 
   `pro_overrides` grant (manual or redeemed cohort code), a beta unlock, and a
   child's seat under a paying parent. Add new entitlement sources there, never by
   hand-rolling the OR in an edge function — that is how they drifted apart before.
-- Personal accounts have a **free tier** (`freeTier.js` lists the limits): up to 2
-  blocked picks, 1 photo-verified task a day (3 until `schema_v25`), plant
-  stages 1–2, and the Drift In timer only (Lockbox is Pro), which pays screen
-  time for 1 session a day (device-local, `FREE_FOCUS_SESSIONS_KEY`). It is not an
-  entitlement source — it is what a "no" from `is_pro()` means for a personal
-  account. The task allowance is enforced in `verify-task` (approved rows in
-  `ai_check_usage` since the caller's local midnight, limit in
-  `app_config.free_daily_tasks`); the pick cap in the native picker
-  (`DRIFT_FREE_BLOCK_LIMIT`). Family (parent accounts) is still a hard paywall.
+- Personal accounts are **free with no limits** until pricing returns (after
+  2027-01-30): `proAccess` in `Drift.jsx` is true for everyone but parents.
+  Family (parent accounts) is still a hard paywall. The old free tier survives
+  only on the server: `verify-task` allows `app_config.free_daily_tasks` a day
+  while `app_config.enforce_pro_gating` is `'true'`. It has been `'false'` since
+  2026-12-24 and must stay off while the app is free, or a second task of the
+  day can't be proven. The native pick cap (`DRIFT_FREE_BLOCK_LIMIT`) is kept for later.
+- **Daily loop** (`dayPlanRules.js`, `useDailyLoop.js`, `TaskSession.jsx`): apps
+  lock at 4am until 2 tasks are added (+30 min); start a task (record yourself; or
+  a plain timer when you can't film), prove it, then trade banked work for 15 or 30 minutes.
+- `whatsNew.js` shows existing personal accounts the update tour once, until
+  2027-01-30. `retired.js` stops reminders and geofences left by cut features.
 - **Loyalty pricing** (`loyaltyPricing.js`, `schema_v22`): monthly Pro drops 50¢
   every 2 months of unbroken paid subscription, $4.99 → $2.99; unsubscribing or
   lapsing resets it. Apple won't let an app change one subscriber's price, so
   each step is a promotional offer (`loyalty_449` … `loyalty_299` on
   `com.drift.pro.month`) the user confirms once. The webhook owns the clock
   (`profiles.sub_paid_since`, guarded). Off until `app_config.loyalty_pricing`
-  is `'true'` AND the offers exist in App Store Connect.
+  is `'true'` AND the offers exist in App Store Connect. The app no longer
+  redeems these steps (personal subscriptions were cut in the relaunch).
 - OpenAI calls are server-only (never in the client bundle).
 - iOS Screen Time (Family Controls / ManagedSettings) via native `screenTime.js` bridge — only works in a dev/standalone build, not Expo Go.
 
@@ -90,8 +94,9 @@ the `.xcodeproj`). See `RIAAN_XCODE_TESTING.md` for the on-device test plan.
 
 ## AI model / cost
 OpenAI calls live in two edge functions only: `evaluate-task` (text) and
-`verify-task` (a text pre-flight + the real proof check, which may include a
-photo). The model is **not hardcoded** — set it as a secret, no deploy needed:
+`verify-task` (describes the photo or video without knowing the task, then asks one
+question: is it relevant? Relevant proof passes, and doubt is a pass; don't add
+stricter rules back). The model is **not hardcoded** — set it as a secret, no deploy needed:
 
 ```
 supabase secrets set OPENAI_MODEL=gpt-5.6-luna
@@ -152,7 +157,7 @@ is behind, every install (TestFlight included) decides it is outdated and
 blocks behind `ForceUpdateModal`, which has no dismiss. This shipped once and
 locked the whole team out; see the 2026-07-29 rows in the changelog.
 
-Escape hatch if it happens again: seven taps on the sprout in the update
+Escape hatch if it happens again: seven taps on the door in the update
 screen reveals a dev override (visible outright under `__DEV__`). The grant is
 keyed to the version it was issued for, so it self-clears on the next update.
 
@@ -178,7 +183,33 @@ extensions never hit this because their Info.plists don't declare these keys.
 
 ## Key files
 - `Drift.jsx` — app shell, screen-time timer, modals, tab nav
-- `useSubscription.js`, `useBetaMode.js` — entitlement state (server is source of truth)
+- `useSubscription.js` — entitlement state (server is source of truth)
+- Tabs: Today, Friends (`Feed.jsx` + `Friends.jsx`), Profile (`ProfileScreen.jsx`).
+  The top of Friends is see-through onto `Sky.jsx`; everything under its hills must paint `paper.warm`.
+- `posts.js`, `Feed.jsx`, `Timelapse.jsx`, `functions/posts` — timelapses posted to friends. Only the
+  edge function writes `posts` (it screens first). Reports arrive by health-check email; close one with
+  `select moderate_report('<id>', <take it down?>)`, within 24 hours.
+- `Comments.jsx` — likes and comments on posts (`schema_v32`). Likes are written by the client under RLS;
+  comments only by `functions/posts`, which screens the words. Reports: `moderate_comment('<id>', <take it down?>)`.
+- Profile totals (longest session, lifetime hours) come from `my_work_stats()`. `tasks.minutes` is the plan;
+  `tasks.worked_minutes` is what was really worked, set once by `log_work()` after proof.
+- `usePact.js`, `Pact.jsx`, `functions/pacts` — pacts: two friends stay locked until both prove a task.
+  `held` feeds `useDailyLoop`, the only thing that decides whether apps are locked. A side is done when
+  verify-task stamps `tasks.verified_at` (trigger in `schema_v31`), so nothing a client sends counts.
+  A phone in the background can't be unlocked remotely; the push asks the person to open Drift.
+- `TutorialOverlay.jsx`, `DoorScene.jsx` — tutorial, update tour, hold-to-open door
+- `Tip.jsx` — one-time popups (`useTip`), plus the bottom `Sheet` and `Button`. Explanations go
+  here, shown once; no standing help text on everyday screens. Nothing in the app bounces.
+- `Opening.jsx` — launch animation (the logo's D becomes a window you pass through), mounted by
+  `App.js` above everything. The launch screen, the React root (`AppDelegate.swift`) and `GREEN`
+  must stay the same colour. A screen that isn't ready calls `useHoldOpening()`; entrances wait
+  for `useArrived()`; `drawVeil()` covers a change of screen, such as sign-up into the app.
+- `Arrival.jsx` — the way from the tour's door into the app, one shared value (`arrive`, 1 = normal).
+- `steady.js` — `memo` for components with inline callbacks. Use it (or `memo`) for anything drawn on
+  the everyday screens: `Drift.jsx` re-renders often. Animate transforms and opacity only, and stop
+  endless animations when they're covered.
+- `Motion.jsx`, `Sky.jsx`, `Land.jsx` — the visual language (sky, sun, hills, path,
+  door); reuse these. No rockets: Riaan vetoed that theme on 2026-12-24.
 - `blockedApps.js` / `screenTime.js` — app-blocking bridge
 - `Anim.jsx` — animation toolkit (origin-grow panels, Pop, etc.)
 - `supabase/admin/schema_v*.sql` — run in order in the SQL editor

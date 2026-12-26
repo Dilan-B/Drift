@@ -125,12 +125,6 @@ export async function updateSharedBalance(seconds) {
   }
 }
 
-export async function consumePendingHealthEarn() {
-  if (!isAvailable() || typeof Native.consumePendingHealthEarn !== "function") return 0;
-  try { return Math.max(0, Number(await Native.consumePendingHealthEarn()) || 0); }
-  catch { return 0; }
-}
-
 export async function startDriftInLiveActivity(title, seconds, heading = "Drift In") {
   if (!isAvailable() || typeof Native.startDriftInLiveActivity !== "function") {
     return { started: false, reason: "unavailable" };
@@ -181,13 +175,12 @@ export async function setAppearance(isDark) {
 }
 
 /**
- * Consume any pending Siri / App Intents handoff.
- * Returns { taskName?: string, driftInMinutes?: number } and clears the flags.
+ * Tell the shield which day was last planned, so its morning copy can ask for a
+ * plan. "none" = not planned yet; "" = this account has no morning plan.
  */
-export async function consumePendingSiriTask() {
-  if (!isAvailable() || typeof Native.consumePendingSiriTask !== "function") return {};
-  try { return (await Native.consumePendingSiriTask()) || {}; }
-  catch { return {}; }
+export async function setPlannedDay(day) {
+  if (!isAvailable() || typeof Native.setPlannedDay !== "function") return;
+  try { await Native.setPlannedDay(String(day ?? "")); } catch {}
 }
 
 /** Return a diagnostics dump for debugging the DeviceActivity pipeline. */

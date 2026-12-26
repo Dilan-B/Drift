@@ -986,7 +986,7 @@
 989	Brote
 990	Sentadillas
 991	Estadio
-992	Inicio
+992	Empezar
 993	Empieza una sesión de concentración desde la barra de pestañas. Tus apps siguen bloqueadas mientras te concentras, y ganas tiempo por ello.
 994	Empieza a ganar
 995	Empieza tumbado · sube hasta que los codos toquen las rodillas
@@ -1463,3 +1463,206 @@
 1471	Demasiados intentos fallidos. Vuelve a intentarlo en {{n}} min.
 1472	Cuando a {{display_name}} se le acabe el tiempo, las apps sociales y de entretenimiento se bloquearán automáticamente.
 1473	Cuando a {{display_name}} se le acabe el tiempo, se bloquearán las apps que elegiste en su teléfono.
+1474	APPS BLOQUEADAS
+1475	Añade al menos {{count}} tareas para desbloquear {{minutes}} minutos.
+1476	Añade las tareas de hoy en Drift para desbloquear 30 minutos.
+1477	Canjear
+1478	Día planificado
+1479	Cada mañana, las apps que elegiste siguen bloqueadas hasta que añades tus tareas. Entonces recibes 30 minutos.
+1480	Podrás terminar en {{time}}
+1481	He terminado
+1482	Lleva el teléfono contigo. Para correr, hacer recados y trabajar en el teléfono.
+1483	Faltan {{minutes}} minutos más de trabajo
+1484	Buen trabajo
+1485	No, guardarlo para luego
+1486	En movimiento
+1487	Abre Drift para demostrar tu tarea.
+1488	Planifica tu día
+1489	Primero planifica tu día.
+1490	Demostrar
+1491	Deja el teléfono durante toda la tarea.
+1492	EMPEZAR TAREA
+1493	Igual que la última vez ({{count}})
+1494	Parar
+1495	Parar tarea
+1496	¿Parar esta tarea?
+1497	Desbloquear {{minutes}} minutos
+1498	Usa {{minutes}} minutos de trabajo
+1499	¿Quieres tiempo de pantalla?
+1500	Ya desbloqueaste los {{minutes}} minutos de hoy.
+1501	Las apps que te distraen siguen bloqueadas hasta que termines.
+1502	bloqueado
+1503	{{minutes}} MIN DE TRABAJO GUARDADOS
+1504	{{minutes}} min de trabajo guardados
+1505	faltan {{minutes}} min
+1506	{{minutes}} minutos
+1507	{{missing}} minutos más de trabajo desbloquean {{minutes}} minutos de tiempo de pantalla.
+1508	1 intento restante
+1509	5 revisiones por hora, 20 al día
+1510	Añade dos tareas y consigues 30 minutos.
+1511	Apps bloqueadas
+1512	Revisar mi prueba
+1513	Elegir de la galería
+1514	Haz el trabajo
+1515	Cada mañana, las apps que te roban el tiempo están cerradas.
+1516	Terminar mi ensayo
+1517	Salir a correr
+1518	Mantén pulsado el botón y no lo sueltes.
+1519	Mantén pulsado para despegar
+1520	Sigue pulsando
+1521	Despegue
+1522	Lleva el móvil contigo.
+1523	No quedan intentos para esta tarea
+1524	No verificado
+1525	Demuéstralo y gana tiempo
+1526	Listo para despegar
+1527	Grabar un vídeo
+1528	Quitar foto
+1529	Quitar vídeo
+1530	Repetir
+1531	Enviar respuesta
+1532	Muestra lo que hiciste
+1533	Muestra lo que hiciste y elige 15 o 30 minutos de tiempo de pantalla.
+1534	Empieza una tarea y tus apps se bloquean otra vez. Deja el móvil o llévalo contigo.
+1535	Hacer una foto
+1536	¿Qué tienes que hacer?
+1537	Lo que faltaba
+1538	Tus apps empiezan bloqueadas
+1539	ganado
+1540	minutos
+1541	usado
+1542	{{attemptsLeft}} intentos restantes
+1543	Inicio
+1544	Añadir un amigo
+1545	Añade a alguien que también debería soltar el teléfono.
+1546	Permite el acceso a contactos para Drift en Ajustes para encontrar amigos.
+1547	Y es gratis
+1548	Bloqueo
+1549	Cancelar mi suscripción
+1550	Cambiar foto
+1551	Haz una tarea, muestra lo que hiciste\ny elige 15 o 30 minutos.
+1553	Drift es totalmente nuevo
+1554	Drift usa datos de movimiento para comprobar que tu teléfono no se mueve durante una sesión de Lockbox, también con la pantalla apagada. Los datos de movimiento se leen en tu dispositivo y nunca se suben.
+1555	Ganó {{minutes}} minutos hoy
+1556	Cada mañana tus apps siguen bloqueadas hasta que planificas el día.
+1557	Ahora todo es gratis, pero Apple te seguirá cobrando hasta que canceles.
+1558	Gratis
+1559	Invitar a alguien nuevo
+1560	Nuevo diseño, nuevas reglas y mucho más fácil de entender.
+1561	Sin límites y sin pagar nada hasta el 30 de enero.
+1562	Ninguno de tus contactos está en Drift todavía.
+1563	Hoy aún no ha ganado nada
+1564	Perfil
+1565	Compartir mi enlace
+1566	Gracias por apoyar a Drift
+1567	No se le avisará.
+1568	Hoy es para tus tareas. En Perfil están tus amigos, las apps bloqueadas y los ajustes.
+1569	Dos pestañas y ya está
+1570	Quiere ser tu amigo
+1571	Tu perfil, tareas, historial, amigos y foto se borran para siempre.
+1572	Tu perfil, tareas, historial, amigos y foto se borran para siempre. Cancela tu suscripción a Drift Pro por separado en Ajustes del iPhone → Apple ID → Suscripciones.
+1573	{{count}} guardadas
+1552	Drift
+1574	Permite que Drift use la cámara en Ajustes para grabarte.
+1575	¿Eliminar este timelapse?
+1576	Drift no puede ver tu cámara
+1577	Graba tu trabajo y llévate un timelapse al final.
+1578	Cambiar de cámara
+1579	Entendido
+1580	Mantén pulsado el botón para abrir la puerta.
+1581	Mantén para abrir
+1582	Solo está en este teléfono, así que no se puede recuperar.
+1583	Creando tu timelapse…
+1584	No se encontró ninguna cámara
+1585	Apoya el teléfono para que te vea trabajar. Deja Drift abierto: si sales, el reloj se pausa.
+1586	Grábate
+1587	Grabando
+1588	Compartir o guardar
+1590	Empezar a grabar
+1591	Sigue grabando. Toca para activar la pantalla.
+1592	El vídeo se queda en tu teléfono. Se envían cinco imágenes para comprobarlo.
+1593	El tiempo es aproximado
+1594	Usar otra prueba
+1595	Activar la pantalla
+1596	Tu día te espera
+1597	Tus timelapses
+1598	iOS revisa las apps bloqueadas cada 15 minutos más o menos, así que pueden bloquearse o desbloquearse un poco tarde. Es normal.
+1599	Drift no graba audio. Un componente de la cámara necesita este permiso.
+1600	Drift guarda tus timelapses y capturas en tu fototeca cuando tú lo eliges.
+1602	Bloquea todas las apps y planifica tareas sin límite.
+1603	¿No puedes grabar esta?
+1604	Hacerla sin grabar
+1605	Hazla y luego envía una foto, un vídeo o unas palabras.
+1606	Drift usa la cámara para tomar fotos de prueba de tus tareas, grabar un timelapse mientras trabajas y poner tu foto de perfil.
+1607	La cámara de Drift usa los datos de movimiento para saber cómo sostienes el teléfono. Se leen en tu dispositivo y nunca se suben.
+1608	Empieza una tarea y tus apps se bloquean otra vez. Grábate, o envía una foto cuando no puedas.
+1615	Dos formas de hacerlo
+1611	Elige tu prueba
+1614	Muestra algo terminado, como los deberes o una habitación limpia.
+1613	Muestra una cantidad, como repeticiones, vueltas o páginas.
+1609	Unas palabras
+1612	Para cuando no hay nada que grabar.
+1610	Antes de grabar
+1616	Bloquear
+1617	Bloquear a @{{username}}
+1618	¿Bloquear a @{{username}}?
+1619	Personas bloqueadas
+1620	No se pudieron cargar las publicaciones
+1621	No se pudo publicar. Revisa tu conexión e inténtalo de nuevo.
+1622	¿Eliminar esta publicación?
+1623	Más opciones
+1624	Aún no hay publicaciones
+1625	Solo tus amigos pueden verlo.
+1626	Publicar para amigos
+1627	Denunciar
+1628	¿Denunciar esta publicación?
+1629	Di algo (opcional)
+1630	El vídeo se queda en tu teléfono a menos que lo publiques. Se envían cinco imágenes fijas para revisarlas.
+1631	Esto no se puede publicar. Drift no permite desnudez, violencia ni odio.
+1632	Desbloquear a @{{username}}
+1633	Dejaréis de ser amigos y no podrá enviarte solicitudes.
+1634	No volverás a verla y la revisaremos en un día.
+1635	Has publicado mucho hoy. Inténtalo de nuevo mañana.
+1636	Tus amigos ya no la verán.
+1637	Me apunto
+1638	Dejar el pacto
+1639	¿Dejar el pacto?
+1640	Adelante
+1641	Hacer un pacto
+1642	Abre Drift para desbloquear tus apps.
+1643	Pacto con {{username}}
+1644	Son muchos pactos para un día. Inténtalo mañana.
+1645	Se acabó el tiempo de vuestro pacto.
+1646	Esperando a que {{username}} termine
+1647	Esperando a que {{username}} se una
+1648	Lo habéis conseguido
+1649	Tú o {{username}} ya tenéis un pacto en marcha.
+1650	Tus apps ya no están retenidas.
+1651	Tus apps seguirán bloqueadas hasta que los dos terminéis una tarea, o durante 4 horas.
+1652	Te toca: termina una tarea
+1653	{{username}} no puede ahora mismo.
+1654	{{username}} ha terminado
+1655	{{username}} se une
+1656	{{username}} ha dejado el pacto.
+1657	{{username}} quiere hacer un pacto
+1658	{{username}} recibirá un aviso y se desbloquearán las apps de los dos.
+1660	Trabaja con amigos
+1659	Publica tu timelapse, mira los suyos o haz un pacto: tus apps siguen bloqueadas hasta que los dos terminéis una tarea.
+1661	Añade un comentario
+1662	Comentarios
+1663	No se pudieron cargar los comentarios. Toca para reintentar.
+1664	Horas en total
+1665	Me gusta
+1666	Sesión más larga
+1667	Aún no hay comentarios
+1668	¿Denunciar este comentario?
+1669	Esta publicación ya no está disponible.
+1670	Has comentado mucho hoy. Inténtalo mañana.
+1671	{{username}} ha comentado
+1672	Solo tres pestañas
+1673	¡Buen trabajo!
+1674	Publícalo para tus amigos
+1675	Comparte el timelapse de tu trabajo. Tus amigos pueden darle me gusta y comentar, y solo ellos pueden verlo.
+1676	Hoy es tu plan. Amigos es para publicaciones y pactos. En Perfil están tus estadísticas y ajustes.
+1677	Graba una tarea y publícala. Aparecerá aquí.
+1678	{{username}} ha publicado un timelapse

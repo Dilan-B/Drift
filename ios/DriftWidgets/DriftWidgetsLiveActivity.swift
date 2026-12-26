@@ -39,7 +39,7 @@ struct DriftInLiveActivityWidget: Widget {
   }
 
   private func symbol(_ context: ActivityViewContext<DriftInActivityAttributes>) -> String {
-    context.attributes.heading == "Lockbox" ? "lock.fill" : "leaf.fill"
+    "lock.fill"
   }
 }
 

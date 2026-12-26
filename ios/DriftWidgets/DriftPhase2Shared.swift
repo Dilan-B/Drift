@@ -46,6 +46,6 @@ struct DriftInActivityAttributes: ActivityAttributes {
 
   var taskTitle: String
   var totalSeconds: Int
-  /// Header text: "Drift In" or "Lockbox". Optional for the same reason.
+  /// Header text: "Drift In" or "Apps locked". Optional for the same reason.
   var heading: String? = nil
 }

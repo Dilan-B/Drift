@@ -89,9 +89,10 @@ export function OriginPanel({ visible, onClosed, origin, style, children, pointe
       Animated.spring(progress, {
         toValue: 1,
         useNativeDriver: true,
-        damping: 18,
+        damping: 28,
         stiffness: 220,
         mass: 0.9,
+        overshootClamping: true,
       }).start();
     } else if (renderChildren) {
       Animated.timing(progress, {

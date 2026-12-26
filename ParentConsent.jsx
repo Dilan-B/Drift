@@ -38,7 +38,7 @@ function NoticeSection({ title, body, t }) {
 
 export function ParentConsentCard({ dark = false, renewing = false, onGranted }) {
   const t = getTheme(dark);
-  const onDeep = dark ? t.ink.void : "#FAF6EE";
+  const onDeep = dark ? t.ink.void : "#FFFFFF";
   const [checked, setChecked] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -148,7 +148,7 @@ export function ChildDataModal({ child, minutesLeft = 0, dark = false, onClose, 
             ))}
             <Text style={[s.noticeBody, { color: t.ink.mid, marginTop: 14 }]}>{tr("No email, photos, location, contacts or AI checks. Which apps they open stays on their phone.")}</Text>
             <TouchableOpacity style={[s.dangerBtn]} onPress={confirmDelete} disabled={busy}>
-              {busy ? <ActivityIndicator color="#B5564B" /> : <Text style={s.dangerText}>{tr("Delete {{name}}'s data", { name })}</Text>}
+              {busy ? <ActivityIndicator color="#D33A4B" /> : <Text style={s.dangerText}>{tr("Delete {{name}}'s data", { name })}</Text>}
             </TouchableOpacity>
             <TouchableOpacity style={[s.btn, { backgroundColor: t.paper.warm, marginTop: 10 }]} onPress={onClose}>
               <Text style={[s.btnText, { color: t.ink.mid }]}>{tr("Done")}</Text>
@@ -196,7 +196,7 @@ export function ConsentSettings({ dark = false, consentAt, onWithdrawn }) {
         <Text style={[s.link, { color: t.earn.sage }]}>{tr("Read the full privacy policy")}</Text>
       </TouchableOpacity>
       <TouchableOpacity style={s.dangerBtn} onPress={confirmWithdraw} disabled={busy}>
-        {busy ? <ActivityIndicator color="#B5564B" /> : <Text style={s.dangerText}>{tr("Withdraw consent and delete kids' data")}</Text>}
+        {busy ? <ActivityIndicator color="#D33A4B" /> : <Text style={s.dangerText}>{tr("Withdraw consent and delete kids' data")}</Text>}
       </TouchableOpacity>
     </View>
   );
@@ -213,7 +213,7 @@ const s = StyleSheet.create({
   checkRow: { flexDirection: "row", alignItems: "flex-start", marginBottom: 14 },
   box: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, alignItems: "center", justifyContent: "center", marginRight: 10, marginTop: 1 },
   checkText: { flex: 1, fontFamily: FF.body, fontSize: 14, lineHeight: 20 },
-  err: { color: "#B5564B", fontFamily: FF.bodyMed, fontSize: 13, marginBottom: 10 },
+  err: { color: "#D33A4B", fontFamily: FF.bodyMed, fontSize: 13, marginBottom: 10 },
   btn: { borderRadius: 14, paddingVertical: 14, alignItems: "center" },
   btnText: { fontFamily: FF.bodyMed, fontSize: 15 },
   modalWrap: { flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "center", paddingHorizontal: 22, paddingVertical: 60 },
@@ -221,6 +221,6 @@ const s = StyleSheet.create({
   dataRow: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 10, borderBottomWidth: 1, gap: 12 },
   dataKey: { fontFamily: FF.body, fontSize: 13, flexShrink: 0 },
   dataVal: { fontFamily: FF.bodyMed, fontSize: 13, flex: 1, textAlign: "right" },
-  dangerBtn: { borderRadius: 14, borderWidth: 1, borderColor: "#B5564B", paddingVertical: 13, alignItems: "center", marginTop: 16 },
-  dangerText: { color: "#B5564B", fontFamily: FF.bodyMed, fontSize: 14 },
+  dangerBtn: { borderRadius: 14, borderWidth: 1, borderColor: "#D33A4B", paddingVertical: 13, alignItems: "center", marginTop: 16 },
+  dangerText: { color: "#D33A4B", fontFamily: FF.bodyMed, fontSize: 14 },
 });

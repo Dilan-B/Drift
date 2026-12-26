@@ -11,7 +11,7 @@ import {
   Platform, StatusBar, ActivityIndicator, RefreshControl,
 } from "react-native";
 import { getTheme, FF } from "./theme";
-import Sprout from "./SproutArt";
+import { Door } from "./Land";
 import { supabase } from "./supabase";
 import { notifyTaskApproved } from "./notifications";
 import { fetchChildFamily, fetchChildTasks, submitChildTask } from "./family";
@@ -24,7 +24,7 @@ const ACTIVE = ["assigned", "submitted", "rejected"];
 
 export default function ChildShell({ userId, username, secLeft = 0, dark = false, onSignOut, onToggleTheme, onDeleteAccount }) {
   const t = getTheme(dark);
-  const onDeep = dark ? t.ink.void : "#FAF6EE"; // legible text on earn.deep buttons
+  const onDeep = dark ? t.ink.void : "#FFFFFF"; // legible text on earn.deep buttons
   const [name, setName] = useState(username || "");
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -117,8 +117,8 @@ export default function ChildShell({ userId, username, secLeft = 0, dark = false
 
         {/* Big time card (always shown) */}
         <View style={[c.timeCard, { backgroundColor: t.paper.card, borderColor: t.ink.border }]}>
-          <View pointerEvents="none" style={{ position: "absolute", right: -30, bottom: -20, opacity: 0.12 }}>
-            <Sprout size={150} tone="fresh" />
+          <View pointerEvents="none" style={{ position: "absolute", right: 26, bottom: 22 }}>
+            <Door width={52} />
           </View>
           <Text style={[c.timeLabel, { color: t.ink.faint }]}>{tr("SCREEN TIME LEFT")}</Text>
           <Text style={[c.timeBig, { color: hasTime ? t.earn.sage : t.ink.faint }]}>{mins}</Text>
@@ -140,8 +140,8 @@ export default function ChildShell({ userId, username, secLeft = 0, dark = false
               <ActivityIndicator color={t.earn.sage} style={{ marginTop: 20 }} />
             ) : active.length === 0 ? (
               <View style={[c.msgCard, { backgroundColor: t.earn.sageLo }]}>
-                <Text style={[c.msgTitle, { color: t.earn.greenD }]}>{tr("All caught up")}</Text>
-                <Text style={[c.msgBody, { color: t.earn.green }]}>
+                <Text style={[c.msgTitle, { color: t.ink.deep }]}>{tr("All caught up")}</Text>
+                <Text style={[c.msgBody, { color: t.ink.mid }]}>
                   {tr("No tasks right now. When a parent gives you one, it'll show up here.")}
                 </Text>
               </View>
@@ -159,7 +159,7 @@ export default function ChildShell({ userId, username, secLeft = 0, dark = false
                     </View>
                     {submitted ? (
                       <View style={[c.waitPill, { backgroundColor: t.earn.sageLo }]}>
-                        <Text style={[c.waitText, { color: t.earn.greenD }]}>{tr("Waiting")}</Text>
+                        <Text style={[c.waitText, { color: t.earn.sage }]}>{tr("Waiting")}</Text>
                       </View>
                     ) : (
                       <TouchableOpacity

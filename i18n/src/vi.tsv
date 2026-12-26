@@ -1463,3 +1463,206 @@
 1471	Nhập sai quá nhiều lần. Hãy thử lại sau {{n}} phút.
 1472	Khi {{display_name}} hết thời gian, các ứng dụng mạng xã hội và giải trí sẽ tự động bị chặn.
 1473	Khi {{display_name}} hết thời gian, các ứng dụng bạn đã chọn trên điện thoại đó sẽ bị chặn.
+1474	ỨNG DỤNG ĐANG KHÓA
+1475	Thêm ít nhất {{count}} nhiệm vụ để mở khóa {{minutes}} phút.
+1476	Thêm nhiệm vụ hôm nay trong Drift để mở khóa 30 phút.
+1477	Nhận
+1478	Đã lên kế hoạch
+1479	Mỗi sáng, các ứng dụng bạn chọn sẽ bị khóa cho đến khi bạn thêm nhiệm vụ. Sau đó bạn nhận 30 phút.
+1480	Có thể hoàn thành sau {{time}}
+1481	Tôi xong rồi
+1482	Giữ điện thoại bên mình. Dành cho chạy bộ, việc vặt và làm việc trên điện thoại.
+1483	Cần thêm {{minutes}} phút làm việc
+1484	Làm tốt lắm
+1485	Không, để dành sau
+1486	Khi di chuyển
+1487	Mở Drift để chứng minh nhiệm vụ.
+1488	Lên kế hoạch cho ngày
+1489	Hãy lên kế hoạch cho ngày trước.
+1490	Chứng minh
+1491	Đặt điện thoại xuống trong suốt nhiệm vụ.
+1492	BẮT ĐẦU NHIỆM VỤ
+1493	Giống lần trước ({{count}})
+1494	Dừng
+1495	Dừng nhiệm vụ
+1496	Dừng nhiệm vụ này?
+1497	Mở khóa {{minutes}} phút
+1498	Dùng {{minutes}} phút làm việc
+1499	Bạn muốn thời gian màn hình?
+1500	Bạn đã mở khóa {{minutes}} phút của hôm nay rồi.
+1501	Các ứng dụng gây xao nhãng sẽ bị khóa cho đến khi bạn xong.
+1502	đang khóa
+1503	ĐÃ TÍCH LŨY {{minutes}} PHÚT LÀM VIỆC
+1504	Đã tích lũy {{minutes}} phút làm việc
+1505	còn {{minutes}} phút
+1506	{{minutes}} phút
+1507	Thêm {{missing}} phút làm việc sẽ mở khóa {{minutes}} phút thời gian màn hình.
+1508	Còn 1 lần thử
+1509	5 lần kiểm tra mỗi giờ, 20 lần mỗi ngày
+1510	Thêm hai nhiệm vụ và bạn nhận được 30 phút.
+1511	Ứng dụng đã khóa
+1512	Kiểm tra bằng chứng
+1513	Chọn từ thư viện
+1514	Bắt tay vào làm
+1515	Mỗi sáng, các ứng dụng lấy mất thời gian của bạn đều đóng.
+1516	Viết xong bài luận
+1517	Đi chạy bộ
+1518	Giữ nút và đừng thả ra.
+1519	Giữ để phóng
+1520	Tiếp tục giữ
+1521	Cất cánh
+1522	Mang điện thoại theo bạn.
+1523	Nhiệm vụ này đã hết lượt thử
+1524	Chưa được xác minh
+1525	Chứng minh, nhận thời gian
+1526	Sẵn sàng phóng
+1527	Quay video
+1528	Xóa ảnh
+1529	Xóa video
+1530	Lặp lại
+1531	Gửi câu trả lời
+1532	Cho xem bạn đã làm gì
+1533	Cho xem bạn đã làm gì, rồi nhận 15 hoặc 30 phút thời gian sử dụng.
+1534	Bắt đầu nhiệm vụ và ứng dụng lại bị khóa. Đặt điện thoại xuống hoặc mang theo bạn.
+1535	Chụp ảnh
+1536	Bạn cần làm gì?
+1537	Phần còn thiếu
+1538	Ứng dụng của bạn bắt đầu ở trạng thái khóa
+1539	đã nhận
+1540	phút
+1541	đã dùng
+1542	Còn {{attemptsLeft}} lần thử
+1543	Bắt đầu
+1544	Thêm bạn
+1545	Thêm một người cũng nên đặt điện thoại xuống.
+1546	Cho phép Drift truy cập danh bạ trong Cài đặt để tìm bạn bè.
+1547	Và miễn phí
+1548	Chặn
+1549	Hủy gói đăng ký của tôi
+1550	Đổi ảnh
+1551	Làm một nhiệm vụ, cho thấy bạn đã làm gì,\nrồi nhận 15 hoặc 30 phút.
+1553	Drift hoàn toàn mới
+1554	Drift dùng dữ liệu chuyển động để kiểm tra điện thoại nằm yên trong phiên Lockbox, kể cả khi tắt màn hình. Dữ liệu chuyển động được đọc trên thiết bị và không bao giờ được tải lên.
+1555	Đã kiếm {{minutes}} phút hôm nay
+1556	Mỗi sáng, ứng dụng của bạn bị khóa cho đến khi bạn lên kế hoạch cho ngày.
+1557	Giờ mọi thứ đều miễn phí, nhưng Apple vẫn tính phí cho đến khi bạn hủy.
+1558	Miễn phí
+1559	Mời người mới
+1560	Giao diện mới, luật mới và đơn giản hơn nhiều.
+1561	Không giới hạn và không phải trả gì đến hết ngày 30 tháng 1.
+1562	Chưa có ai trong danh bạ của bạn dùng Drift.
+1563	Hôm nay chưa kiếm được gì
+1564	Hồ sơ
+1565	Chia sẻ liên kết của tôi
+1566	Cảm ơn bạn đã ủng hộ Drift
+1567	Họ sẽ không được báo.
+1568	Hôm nay dành cho nhiệm vụ. Hồ sơ có bạn bè, ứng dụng bị chặn và cài đặt.
+1569	Chỉ hai thẻ, thế thôi
+1570	Muốn kết bạn
+1571	Hồ sơ, nhiệm vụ, lịch sử, bạn bè và ảnh của bạn sẽ bị xóa vĩnh viễn.
+1572	Hồ sơ, nhiệm vụ, lịch sử, bạn bè và ảnh của bạn sẽ bị xóa vĩnh viễn. Hãy hủy gói Drift Pro riêng trong Cài đặt iPhone → Apple ID → Đăng ký.
+1573	Đã lưu {{count}}
+1552	Drift
+1574	Cho phép Drift dùng camera trong Cài đặt để quay chính bạn.
+1575	Xóa timelapse này?
+1576	Drift không thấy camera của bạn
+1577	Quay lúc bạn làm việc và nhận timelapse khi xong.
+1578	Đổi camera
+1579	Đã hiểu
+1580	Giữ nút để mở cửa.
+1581	Giữ để mở
+1582	Nó chỉ nằm trên điện thoại này nên không thể khôi phục.
+1583	Đang tạo timelapse…
+1584	Không tìm thấy camera
+1585	Dựng điện thoại để nó thấy bạn làm việc. Giữ Drift mở: thoát ra sẽ tạm dừng đồng hồ.
+1586	Quay chính bạn
+1587	Đang quay
+1588	Chia sẻ hoặc lưu
+1590	Bắt đầu quay
+1591	Vẫn đang quay. Chạm để bật màn hình.
+1592	Video ở lại trên điện thoại của bạn. Năm ảnh tĩnh được gửi đi để kiểm tra.
+1593	Thời gian chỉ là gần đúng
+1594	Dùng bằng chứng khác
+1595	Bật màn hình
+1596	Ngày của bạn đang chờ
+1597	Timelapse của bạn
+1598	iOS kiểm tra ứng dụng bị chặn khoảng 15 phút một lần, nên chúng có thể khóa hoặc mở hơi trễ. Điều đó là bình thường.
+1599	Drift không ghi âm. Một thành phần camera yêu cầu quyền này.
+1600	Drift lưu timelapse và ảnh chụp màn hình vào thư viện ảnh khi bạn chọn.
+1602	Chặn mọi ứng dụng và lên kế hoạch không giới hạn nhiệm vụ.
+1603	Không quay được việc này?
+1604	Làm mà không quay
+1605	Làm xong rồi gửi ảnh, video hoặc vài dòng chữ.
+1606	Drift dùng camera để chụp ảnh bằng chứng cho nhiệm vụ, quay timelapse lúc bạn làm việc và đặt ảnh hồ sơ.
+1607	Camera của Drift dùng dữ liệu chuyển động để biết hướng điện thoại. Dữ liệu được đọc trên thiết bị và không bao giờ tải lên.
+1608	Bắt đầu nhiệm vụ và ứng dụng lại khóa. Quay chính bạn, hoặc gửi ảnh khi không quay được.
+1615	Hai cách để làm
+1611	Chọn bằng chứng
+1614	Cho thấy thứ đã hoàn thành, như bài tập về nhà hoặc căn phòng sạch.
+1613	Cho thấy số lượng, như số lần tập, số vòng hoặc số trang.
+1609	Vài dòng chữ
+1612	Khi không có gì để quay.
+1610	Trước khi quay
+1616	Chặn
+1617	Chặn @{{username}}
+1618	Chặn @{{username}}?
+1619	Người đã chặn
+1620	Không tải được bài đăng
+1621	Không đăng được. Hãy kiểm tra kết nối rồi thử lại.
+1622	Xóa bài đăng này?
+1623	Tùy chọn khác
+1624	Chưa có bài đăng nào
+1625	Chỉ bạn bè của bạn mới xem được.
+1626	Đăng cho bạn bè
+1627	Báo cáo
+1628	Báo cáo bài đăng này?
+1629	Viết gì đó (không bắt buộc)
+1630	Video nằm trên điện thoại của bạn trừ khi bạn đăng. Năm ảnh tĩnh được gửi đi để kiểm tra.
+1631	Không thể đăng nội dung này. Drift không cho phép ảnh khỏa thân, bạo lực hay thù ghét.
+1632	Bỏ chặn @{{username}}
+1633	Hai bạn sẽ không còn là bạn bè và họ không thể gửi lời mời cho bạn.
+1634	Bạn sẽ không thấy bài này nữa và chúng tôi sẽ xem xét trong vòng một ngày.
+1635	Hôm nay bạn đã đăng nhiều rồi. Hãy thử lại vào ngày mai.
+1636	Bạn bè của bạn sẽ không còn thấy bài này.
+1637	Mình tham gia
+1638	Rời giao kèo
+1639	Rời giao kèo?
+1640	Bắt đầu
+1641	Lập giao kèo
+1642	Mở Drift để mở khóa ứng dụng của bạn.
+1643	Giao kèo với {{username}}
+1644	Hôm nay đã có quá nhiều giao kèo. Hãy thử lại vào ngày mai.
+1645	Giao kèo của hai bạn đã hết giờ.
+1646	Đang chờ {{username}} hoàn thành
+1647	Đang chờ {{username}} tham gia
+1648	Cả hai đã làm được
+1649	Bạn hoặc {{username}} đang có một giao kèo rồi.
+1650	Ứng dụng của bạn không còn bị giữ nữa.
+1651	Ứng dụng của bạn sẽ bị khóa cho đến khi cả hai hoàn thành một nhiệm vụ, hoặc trong 4 giờ.
+1652	Đến lượt bạn: hoàn thành một nhiệm vụ
+1653	{{username}} hiện không tham gia được.
+1654	{{username}} đã hoàn thành
+1655	{{username}} đã tham gia
+1656	{{username}} đã rời giao kèo.
+1657	{{username}} muốn lập giao kèo
+1658	{{username}} sẽ được thông báo và ứng dụng của cả hai sẽ được mở khóa.
+1660	Cùng làm với bạn bè
+1659	Đăng video tua nhanh của bạn, xem của bạn bè, hoặc lập giao kèo: ứng dụng của bạn sẽ bị khóa cho đến khi cả hai hoàn thành một nhiệm vụ.
+1661	Thêm bình luận
+1662	Bình luận
+1663	Không tải được bình luận. Chạm để thử lại.
+1664	Tổng số giờ
+1665	Thích
+1666	Phiên dài nhất
+1667	Chưa có bình luận nào
+1668	Báo cáo bình luận này?
+1669	Bài đăng này không còn nữa.
+1670	Hôm nay bạn đã bình luận nhiều rồi. Hãy thử lại vào ngày mai.
+1671	{{username}} đã bình luận
+1672	Chỉ có ba thẻ
+1673	Làm tốt lắm!
+1674	Đăng cho bạn bè xem
+1675	Chia sẻ timelapse quá trình làm việc của bạn. Bạn bè có thể thích và bình luận, và chỉ họ mới xem được.
+1676	Hôm nay là kế hoạch của bạn. Bạn bè là nơi có bài đăng và giao kèo. Hồ sơ có số liệu và cài đặt của bạn.
+1677	Quay lại một việc rồi đăng lên. Nó sẽ hiện ở đây.
+1678	{{username}} đã đăng một timelapse

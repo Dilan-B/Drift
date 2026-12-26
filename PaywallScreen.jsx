@@ -226,19 +226,19 @@ export default function PaywallScreen({
   };
 
   useEffect(() => {
-    Animated.spring(entrance, { toValue: 1, friction: 8, tension: 40, useNativeDriver: true }).start();
+    Animated.spring(entrance, { toValue: 1, friction: 8, tension: 40, overshootClamping: true, useNativeDriver: true }).start();
   }, [entrance]);
 
   const paper = dark
-    ? { bg: "#0E1A13", card: "#17291D", border: "rgba(160,230,170,0.15)" }
-    : { bg: "#F7F7F4", card: "#FFFFFF", border: "rgba(26,40,32,0.08)" };
+    ? { bg: "#0A1026", card: "#131C3D", border: "rgba(150,180,255,0.15)" }
+    : { bg: "#F3F7FE", card: "#FFFFFF", border: "rgba(14,27,61,0.08)" };
   const ink = dark
-    ? { deep: "#F0F7EA", mid: "#A9C4AB", faint: "#6E8A74" }
-    : { deep: "#1A2820", mid: "#6B7A6E", faint: "#A8B0A8" };
+    ? { deep: "#EEF3FF", mid: "#A9B6DC", faint: "#7C8AB8" }
+    : { deep: "#0E1B3D", mid: "#55628A", faint: "#8592B5" };
   const earn = dark
-    ? { green: "#7FE3A5", sageLo: "rgba(165,227,155,0.17)", deep: "#C6F2A0" }
-    : { green: "#2D6B47", sageLo: "#E4ECE0", deep: "#3A6B4F" };
-  const onDeep = dark ? "#16261C" : "#FAF6EE";
+    ? { green: "#8FB4FF", sageLo: "rgba(143,180,255,0.17)", deep: "#8FB4FF" }
+    : { green: "#1B3BC0", sageLo: "#E0E9FF", deep: "#2450F0" };
+  const onDeep = dark ? "#0A1230" : "#FFFFFF";
 
   const handlePurchase = async () => {
     if (purchasing || restoring) return;
@@ -391,7 +391,7 @@ export default function PaywallScreen({
     ? tr("You set the rules. They earn their screen time with real tasks.")
     // What Pro adds over the free plan — the person reading this is already
     // using the free plan, so selling them what they have is wasted space.
-    : tr("Block every app, unlimited tasks, Lockbox and your full plant.");
+    : tr("Block every app and plan unlimited tasks.");
 
   // Loyalty pricing (loyaltyPricing.js): monthly gets cheaper the longer
   // someone stays. Shown only when the switch is on AND the floor offer exists
@@ -478,7 +478,7 @@ export default function PaywallScreen({
               </Text>
               <View style={{
                 flexDirection: "row", gap: 6, padding: 4, borderRadius: 14, marginBottom: 12,
-                backgroundColor: dark ? "rgba(232,245,236,0.06)" : "#EDEEE8",
+                backgroundColor: dark ? "rgba(220,230,255,0.06)" : "#E9F0FC",
               }}>
                 {Array.from({ length: MAX_KIDS }, (_, i) => i + 1).map(n => {
                   const on = kids === n;

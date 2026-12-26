@@ -1,6 +1,6 @@
 /**
  * contacts.js
- * Privacy-safe contact matching for the Grove.
+ * Privacy-safe contact matching for the friends list.
  *
  * Flow:
  *   1. Ask for Contacts permission (expo-contacts).
@@ -28,7 +28,6 @@ let Contacts = null;
 try { Contacts = require("expo-contacts"); } catch {}
 
 const INVITE_URL = "https://driftproductivity.com";
-import { getReferralInfo } from "./referrals";
 
 export function contactsAvailable() {
   return !!Contacts;
@@ -93,17 +92,10 @@ export async function findContactsOnDrift() {
   }
 }
 
-/** Share a Drift download link with the user's referral code. */
+/** Share a Drift download link. */
 export async function inviteContacts() {
   try {
-    const info = await getReferralInfo().catch(() => null);
-    const code = info?.code;
-    const link = code ? `${INVITE_URL}?ref=${code}` : INVITE_URL;
-    // No "15 bonus minutes" here: no screen in the app takes a referral code,
-    // and the bonus apply_referral_code records (profiles.bonus_minutes) is
-    // never added to anyone's balance. The ?ref= link still attributes the
-    // install. Put the promise back only once both halves exist.
-    const msg = tr("I'm using Drift to earn my screen time instead of doom-scrolling — join me: {{link}}", { link });
+    const msg = tr("I'm using Drift to earn my screen time instead of doom-scrolling — join me: {{link}}", { link: INVITE_URL });
     await Share.share({ message: msg });
     return true;
   } catch {

@@ -123,10 +123,12 @@ serve(async (req: Request) => {
     const ids: string[] = Array.from(new Set(((erased || []) as string[]).concat(user.id)));
 
     for (const id of ids) {
-      // Avatars live at avatars/<uid>/avatar-<ts>.jpg in a public bucket.
-      const { data: files } = await admin.storage.from("avatars").list(id, { limit: 1000 });
-      if (files?.length) {
-        await admin.storage.from("avatars").remove(files.map((f: { name: string }) => `${id}/${f.name}`));
+      // avatars/<uid>/avatar-<ts>.jpg (public) and posts/<uid>/<post>.mp4|jpg (private).
+      for (const bucket of ["avatars", "posts"]) {
+        const { data: files } = await admin.storage.from(bucket).list(id, { limit: 1000 });
+        if (files?.length) {
+          await admin.storage.from(bucket).remove(files.map((f: { name: string }) => `${id}/${f.name}`));
+        }
       }
       const { error: delErr } = await admin.auth.admin.deleteUser(id, true);
       if (delErr && id === user.id) {

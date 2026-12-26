@@ -46,7 +46,8 @@ class DriftMonitor: DeviceActivityMonitor {
       // The user is mid-session on their blocked apps and still has balance.
       // This is the only moment iOS actually tells us that, so it's where the
       // "is this still the move?" nudge belongs.
-      nudgeStillTheMove(minutesIn: checkpointSec / 60)
+      // Checkpoints are a minute apart, so only every fifth one may speak.
+      if checkpointSec % 300 == 0 { nudgeStillTheMove(minutesIn: checkpointSec / 60) }
       return
     }
 
@@ -108,8 +109,12 @@ class DriftMonitor: DeviceActivityMonitor {
     let defaults = UserDefaults(suiteName: APP_GROUP)
     defaults?.set(Date().timeIntervalSince1970, forKey: "drift_interval_start_at")
     let armedDay = defaults?.string(forKey: "drift_balance_armed_day")
-    if armedDay != localDayKey() {
+    let dayStart = defaults?.integer(forKey: "drift_balance_day_start") ?? 0
+    if armedDay != dayKey(startingAt: dayStart) {
       applyShieldFromSelection()
+      // 4am on a personal account: apps wait for today's plan. The time left
+      // over is still theirs, and nobody wants to be told at that hour.
+      if dayStart > 0 { return }
       notifyOutOfTime()
       defaults?.set(true, forKey: "drift_balance_depleted")
       defaults?.set(Date().timeIntervalSince1970, forKey: "drift_last_fired_at")
@@ -247,6 +252,13 @@ class DriftMonitor: DeviceActivityMonitor {
       trigger: nil
     )
     UNUserNotificationCenter.current().add(request)
+  }
+
+  /// The day `date` belongs to when days start at `hour`. MIRRORED in ScreenTimeModule.
+  private func dayKey(startingAt hour: Int, _ date: Date = Date()) -> String {
+    let cal = Calendar.current
+    guard cal.component(.hour, from: date) < hour else { return localDayKey(date) }
+    return localDayKey(cal.date(byAdding: .day, value: -1, to: date) ?? date)
   }
 
   private func localDayKey(_ date: Date = Date()) -> String {

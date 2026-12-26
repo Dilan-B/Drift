@@ -156,6 +156,12 @@ export async function prepareVideo(uri, durationMs, onProgress) {
     onProgress?.(i + 1, stamps.length);
   }
 
+  const out = await bundleFrames(uris);
+  return out.error ? out : { ...out, durationSec, bytes: bytes || undefined };
+}
+
+/** Stills already on disk, in order → { frames } within the budget, or { error }. */
+export async function bundleFrames(uris) {
   if (uris.length < MIN_FRAMES) return { error: "no_frames" };
 
   // Degrade until the bundle fits: quality first (all frames stay, each gets
@@ -181,7 +187,7 @@ export async function prepareVideo(uri, durationMs, onProgress) {
       kept = [...kept.slice(0, mid), ...kept.slice(mid + 1)];
     }
     if (kept.reduce((n, f) => n + f.length, 0) <= FRAME_BUNDLE_MAX_CHARS) {
-      return { frames: kept, durationSec, bytes: bytes || undefined };
+      return { frames: kept };
     }
   }
 

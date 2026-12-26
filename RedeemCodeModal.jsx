@@ -172,7 +172,7 @@ export default function RedeemCodeModal({ visible, onClose, onRedeemed, dark = f
                 onSubmitEditing={submit}
                 style={{
                   backgroundColor: paper.card,
-                  borderWidth: 1.5, borderColor: error ? "#B5564B" : ink.border,
+                  borderWidth: 1.5, borderColor: error ? "#D33A4B" : ink.border,
                   borderRadius: 12, paddingVertical: 16, paddingHorizontal: 16,
                   fontSize: 18, letterSpacing: 2, color: ink.deep, textAlign: "center",
                 }}
@@ -191,14 +191,14 @@ export default function RedeemCodeModal({ visible, onClose, onRedeemed, dark = f
                   style={{
                     marginTop: 12,
                     backgroundColor: paper.card,
-                    borderWidth: 1.5, borderColor: error ? "#B5564B" : ink.border,
+                    borderWidth: 1.5, borderColor: error ? "#D33A4B" : ink.border,
                     borderRadius: 12, paddingVertical: 16, paddingHorizontal: 16,
                     fontSize: 18, letterSpacing: 2, color: ink.deep, textAlign: "center",
                   }}
                 />
               )}
               {!!error && (
-                <Text style={{ color: "#B5564B", fontSize: 13, marginTop: 10, textAlign: "center" }}>{error}</Text>
+                <Text style={{ color: "#D33A4B", fontSize: 13, marginTop: 10, textAlign: "center" }}>{error}</Text>
               )}
 
               <TouchableOpacity
@@ -206,14 +206,14 @@ export default function RedeemCodeModal({ visible, onClose, onRedeemed, dark = f
                 disabled={busy || !code.trim()}
                 style={{
                   marginTop: 22,
-                  backgroundColor: code.trim() && !busy ? earn.deep : "#C2DDD3",
+                  backgroundColor: code.trim() && !busy ? earn.deep : paper.sand,
                   paddingVertical: 16, borderRadius: 14, alignItems: "center",
                   ...(code.trim() && !busy ? fx.glow : null),
                 }}
               >
                 {busy
-                  ? <ActivityIndicator color="#FAF6EE" />
-                  : <Text style={{ fontFamily: FF.bodyMed, fontSize: 15, color: dark ? "#16261C" : "#FAF6EE" }}>{tr("Redeem")}</Text>}
+                  ? <ActivityIndicator color={earn.deep} />
+                  : <Text style={{ fontFamily: FF.bodyMed, fontSize: 15, color: !code.trim() ? ink.mid : dark ? "#0A1230" : "#FFFFFF" }}>{tr("Redeem")}</Text>}
               </TouchableOpacity>
             </View>
           )}

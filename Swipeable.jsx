@@ -38,11 +38,11 @@ export default function Swipeable({
 
   const close = () => {
     opened.current = false;
-    Animated.spring(tx, { toValue: 0, useNativeDriver: true, friction: 8, tension: 60 }).start();
+    Animated.spring(tx, { toValue: 0, useNativeDriver: true, friction: 8, tension: 60, overshootClamping: true }).start();
   };
   const open = () => {
     opened.current = true;
-    Animated.spring(tx, { toValue: -REVEAL, useNativeDriver: true, friction: 8, tension: 60 }).start();
+    Animated.spring(tx, { toValue: -REVEAL, useNativeDriver: true, friction: 8, tension: 60, overshootClamping: true }).start();
   };
 
   const performDelete = () => {
@@ -122,7 +122,7 @@ export default function Swipeable({
         style={{
           position: "absolute", top: 0, right: 0, bottom: 0,
           width: REVEAL,
-          backgroundColor: "#B5564B",
+          backgroundColor: "#D33A4B",
           borderRadius: 18,
           alignItems: "center", justifyContent: "center",
           opacity: tx.interpolate({

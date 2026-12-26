@@ -43,3 +43,9 @@ export function notify(ok = true) {
     );
   } catch {}
 }
+
+/** A tap of a given weight: "Light" | "Medium" | "Heavy" | "Rigid" | "Soft". */
+export function impact(style = "Medium") {
+  if (!Haptics || Platform.OS === "web") return;
+  try { Haptics.impactAsync(Haptics.ImpactFeedbackStyle[style]); } catch {}
+}

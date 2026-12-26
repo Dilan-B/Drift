@@ -49,6 +49,12 @@ public class AppDelegate: ExpoAppDelegate {
       withModuleName: "main",
       in: mainWindow,
       launchOptions: launchOptions)
+    // React's root is white until the first JS frame, which would flash between
+    // the launch screen and the opening. Same green as SplashScreen.storyboard
+    // and GREEN in Opening.jsx.
+    let opening = UIColor(red: 11 / 255, green: 90 / 255, blue: 67 / 255, alpha: 1)
+    mainWindow.backgroundColor = opening
+    mainWindow.rootViewController?.view.backgroundColor = opening
     mainWindow.makeKeyAndVisible()
 #endif
 

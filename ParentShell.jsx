@@ -11,7 +11,6 @@ import {
   Share, Platform, StatusBar, ActivityIndicator, Modal, TextInput, RefreshControl,
 } from "react-native";
 import { getTheme, FF } from "./theme";
-import Sprout from "./SproutArt";
 import { supabase } from "./supabase";
 import { notifyChildSubmittedTask } from "./notifications";
 import FamilyProfileModal from "./FamilyProfile";
@@ -34,7 +33,7 @@ import { tr } from "./i18n";
 
 export default function ParentShell({ userId, userEmail, username, dark = false, onSignOut, onToggleTheme, onDeleteAccount }) {
   const t = getTheme(dark);
-  const onDeep = dark ? t.ink.void : "#FAF6EE"; // legible text on earn.deep buttons
+  const onDeep = dark ? t.ink.void : "#FFFFFF"; // legible text on earn.deep buttons
   const [showProfile, setShowProfile] = useState(false);
   const [family, setFamily] = useState(null);
   const [children, setChildren] = useState([]);
@@ -248,10 +247,6 @@ export default function ParentShell({ userId, userEmail, username, dark = false,
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={t.earn.sage} />}
       >
-        <View pointerEvents="none" style={{ position: "absolute", right: -50, top: -10, opacity: 0.1 }}>
-          <Sprout size={180} tone="fresh" />
-        </View>
-
         <View style={{ flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between" }}>
           <View style={{ flex: 1 }}>
             <Text style={[s.kicker, { color: t.earn.sage }]}>{tr("YOUR FAMILY")}</Text>
@@ -285,16 +280,18 @@ export default function ParentShell({ userId, userEmail, username, dark = false,
             <Text style={[s.sectionLabel, { color: t.ink.faint }]}>{tr("WAITING FOR YOUR OK")}</Text>
             {approvals.map((a) => (
               <View key={a.id} style={[s.approvalCard, { backgroundColor: t.paper.card, borderColor: t.earn.sage }]}>
-                <View style={{ flex: 1 }}>
+                <View>
                   <Text style={[s.childName, { color: t.ink.deep }]}>{childName(a.user_id)}</Text>
                   <Text style={[s.approvalTask, { color: t.ink.mid }]}>{tr("{{title}} · +{{minutes}} min", { title: a.title, minutes: a.minutes })}</Text>
                 </View>
+                <View style={s.btnRow}>
                 <TouchableOpacity style={[s.rejectBtn, { borderColor: t.ink.border }]} onPress={() => doReject(a.id)} disabled={busyId === a.id}>
                   <Text style={[s.rejectText, { color: t.ink.mid }]}>{tr("Not yet")}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity style={[s.approveBtn, { backgroundColor: t.earn.deep }, t.fx.glow]} onPress={() => doApprove(a.id)} disabled={busyId === a.id}>
                   {busyId === a.id ? <ActivityIndicator color={onDeep} /> : <Text style={[s.approveText, { color: onDeep }]}>{tr("Approve")}</Text>}
                 </TouchableOpacity>
+                </View>
               </View>
             ))}
           </>
@@ -311,6 +308,7 @@ export default function ParentShell({ userId, userEmail, username, dark = false,
         ) : (
           children.map((cc) => (
             <View key={cc.user_id} style={[s.childRow, { backgroundColor: t.paper.card, borderColor: t.ink.border }]}>
+              <View style={{ flexDirection: "row", alignItems: "center" }}>
               <View style={[s.avatar, { backgroundColor: t.earn.sageLo }]}>
                 <Text style={[s.avatarText, { color: t.earn.sage }]}>{(cc.display_name || "?").slice(0, 1).toUpperCase()}</Text>
               </View>
@@ -320,15 +318,18 @@ export default function ParentShell({ userId, userEmail, username, dark = false,
                   {tr("{{mins}} min left · {{p}} this week{{p2}}", { mins: mins(cc.user_id), p: week.perKid[cc.user_id]?.weekTasks || 0, p2: week.perKid[cc.user_id]?.streak > 1 ? tr(" · {{streak}}-day streak", { streak: week.perKid[cc.user_id].streak }) : "" })}
                 </Text>
               </View>
-              <TouchableOpacity style={[s.smallBtn, { backgroundColor: t.paper.warm, marginRight: 8 }]} onPress={() => setDataFor(cc)}>
+              </View>
+              <View style={s.btnRow}>
+              <TouchableOpacity style={[s.smallBtn, { backgroundColor: t.paper.warm }]} onPress={() => setDataFor(cc)}>
                 <Text style={[s.smallBtnText, { color: t.ink.mid }]}>{tr("Data")}</Text>
               </TouchableOpacity>
               <TouchableOpacity style={[s.smallBtn, { backgroundColor: t.earn.sageLo }]} onPress={() => setAppsFor(cc)}>
-                <Text style={[s.smallBtnText, { color: t.earn.greenD }]}>{tr("Apps")}</Text>
+                <Text style={[s.smallBtnText, { color: t.earn.sage }]}>{tr("Apps")}</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={[s.smallBtn, { backgroundColor: t.earn.deep, marginLeft: 8 }, t.fx.glow]} onPress={() => { setAssignFor(cc); setAssignErr(""); }}>
+              <TouchableOpacity style={[s.smallBtn, { backgroundColor: t.earn.deep }, t.fx.glow]} onPress={() => { setAssignFor(cc); setAssignErr(""); }}>
                 <Text style={[s.smallBtnText, { color: onDeep }]}>{tr("+ Task")}</Text>
               </TouchableOpacity>
+              </View>
             </View>
           ))
         )}
@@ -449,22 +450,23 @@ const s = StyleSheet.create({
   cardLabel: { fontFamily: FF.kicker, fontSize: 11, letterSpacing: 2, marginBottom: 12 },
   code: { fontFamily: FF.mark, fontSize: 40, letterSpacing: 8, marginBottom: 18 },
   shareBtn: { borderRadius: 14, paddingVertical: 14, paddingHorizontal: 40 },
-  shareBtnText: { fontFamily: FF.bodyMed, fontSize: 15, color: "#FAF6EE" },
+  shareBtnText: { fontFamily: FF.bodyMed, fontSize: 15, color: "#FFFFFF" },
   sectionLabel: { fontFamily: FF.kicker, fontSize: 11, letterSpacing: 2, marginBottom: 12, marginTop: 6 },
-  approvalCard: { flexDirection: "row", alignItems: "center", borderRadius: 16, borderWidth: 1, padding: 14, marginBottom: 10 },
+  approvalCard: { borderRadius: 22, borderWidth: 1, padding: 16, marginBottom: 10 },
+  btnRow: { flexDirection: "row", gap: 8, marginTop: 14 },
   approvalTask: { fontFamily: FF.body, fontSize: 13, marginTop: 2 },
-  rejectBtn: { borderRadius: 12, borderWidth: 1, paddingVertical: 9, paddingHorizontal: 12, marginRight: 8 },
+  rejectBtn: { flex: 1, borderRadius: 14, borderWidth: 1, paddingVertical: 11, alignItems: "center" },
   rejectText: { fontFamily: FF.bodyMed, fontSize: 13 },
-  approveBtn: { borderRadius: 12, paddingVertical: 10, paddingHorizontal: 16, minWidth: 84, alignItems: "center" },
-  approveText: { fontFamily: FF.bodyMed, fontSize: 14, color: "#FAF6EE" },
+  approveBtn: { flex: 1, borderRadius: 14, paddingVertical: 12, alignItems: "center" },
+  approveText: { fontFamily: FF.bodyMed, fontSize: 14, color: "#FFFFFF" },
   emptyCard: { borderRadius: 16, borderWidth: 1.5, borderStyle: "dashed", padding: 20 },
   emptyText: { fontFamily: FF.body, fontSize: 14, lineHeight: 21, textAlign: "center" },
-  childRow: { flexDirection: "row", alignItems: "center", borderRadius: 16, borderWidth: 1, padding: 14, marginBottom: 10 },
+  childRow: { borderRadius: 22, borderWidth: 1, padding: 16, marginBottom: 10 },
   avatar: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", marginRight: 14 },
   avatarText: { fontFamily: FF.bodyBold, fontSize: 18 },
   childName: { fontFamily: FF.bodyMed, fontSize: 16 },
   childSub: { fontFamily: FF.body, fontSize: 13, marginTop: 2 },
-  smallBtn: { borderRadius: 12, paddingVertical: 9, paddingHorizontal: 14 },
+  smallBtn: { flex: 1, borderRadius: 14, paddingVertical: 11, alignItems: "center" },
   smallBtnText: { fontFamily: FF.bodyMed, fontSize: 13 },
   signOut: { marginTop: 30, alignItems: "center", paddingVertical: 12 },
   signOutText: { fontFamily: FF.bodyMed, fontSize: 14 },
@@ -474,7 +476,7 @@ const s = StyleSheet.create({
   modalSub: { fontFamily: FF.body, fontSize: 14, lineHeight: 20, marginBottom: 14 },
   inputLabel: { fontFamily: FF.kicker, fontSize: 11, letterSpacing: 1.5, marginTop: 12, marginBottom: 6 },
   input: { borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontFamily: FF.body, fontSize: 16 },
-  err: { color: "#B5564B", fontFamily: FF.bodyMed, fontSize: 13, marginTop: 8 },
+  err: { color: "#D33A4B", fontFamily: FF.bodyMed, fontSize: 13, marginTop: 8 },
   modalBtn: { borderRadius: 14, paddingVertical: 14, alignItems: "center" },
   modalBtnText: { fontFamily: FF.bodyMed, fontSize: 15 },
   allowRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: 12, borderBottomWidth: 1 },

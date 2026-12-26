@@ -19,5 +19,38 @@
  ],
  "You earned {{mins}} minutes of screen time. Keep the momentum going!": [
   "supabase/functions/send-scheduled-pushes"
+ ],
+ "{{username}} wants a pact": [
+  "supabase/functions/pacts"
+ ],
+ "Your apps stay locked until you both finish a task, or for 4 hours.": [
+  "supabase/functions/pacts"
+ ],
+ "{{username}} is in": [
+  "supabase/functions/pacts"
+ ],
+ "Your turn: finish a task": [
+  "supabase/functions/pacts"
+ ],
+ "{{username}} can't right now.": [
+  "supabase/functions/pacts"
+ ],
+ "{{username}} finished": [
+  "supabase/functions/pacts"
+ ],
+ "You both did it": [
+  "supabase/functions/pacts"
+ ],
+ "Open Drift to unlock your apps.": [
+  "supabase/functions/pacts"
+ ],
+ "{{username}} left the pact.": [
+  "supabase/functions/pacts"
+ ],
+ "{{username}} commented": [
+  "supabase/functions/posts"
+ ],
+ "{{username}} posted a timelapse": [
+  "supabase/functions/posts"
  ]
 }

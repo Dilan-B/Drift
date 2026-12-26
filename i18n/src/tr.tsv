@@ -986,7 +986,7 @@
 989	Filiz
 990	Squat
 991	Stadyum
-992	Başlangıç
+992	Başla
 993	Sekme çubuğundan bir odak oturumu başlat. Odaklanırken uygulamaların engelli kalır — ve bunun için süre kazanırsın.
 994	Kazanmaya başla
 995	Yatarak başla · dirsekler dizlere değene kadar kalk
@@ -1463,3 +1463,206 @@
 1471	Çok fazla yanlış deneme. {{n}} dk sonra tekrar dene.
 1472	{{display_name}} için süre bittiğinde sosyal medya ve eğlence uygulamaları otomatik olarak engellenir.
 1473	{{display_name}} için süre bittiğinde, o telefonda seçtiğin uygulamalar engellenir.
+1474	UYGULAMALAR KİLİTLİ
+1475	{{minutes}} dakikanın kilidini açmak için en az {{count}} görev ekle.
+1476	30 dakikanın kilidini açmak için bugünün görevlerini Drift'e ekle.
+1477	Al
+1478	Gün planlandı
+1479	Her sabah seçtiğin uygulamalar, görevlerini ekleyene kadar kilitli kalır. Sonra 30 dakika kazanırsın.
+1480	{{time}} sonra bitirebilirsin
+1481	Bitirdim
+1482	Telefonun yanında kalsın. Koşu, dışarıdaki işler ve telefonda çalışmak için.
+1483	{{minutes}} dakika daha çalışma gerekli
+1484	Harika iş
+1485	Hayır, sonraya sakla
+1486	Hareket halinde
+1487	Görevini kanıtlamak için Drift'i aç.
+1488	Gününü planla
+1489	Önce gününü planla.
+1490	Kanıtla
+1491	Görev boyunca telefonunu bırak.
+1492	GÖREVİ BAŞLAT
+1493	Geçen seferki gibi ({{count}})
+1494	Durdur
+1495	Görevi durdur
+1496	Bu görev durdurulsun mu?
+1497	{{minutes}} dakikanın kilidini aç
+1498	{{minutes}} dakikalık çalışma kullanır
+1499	Ekran süresi ister misin?
+1500	Bugünün {{minutes}} dakikasını zaten açtın.
+1501	Dikkatini dağıtan uygulamalar sen bitirene kadar kilitli kalır.
+1502	kilitli
+1503	{{minutes}} DK ÇALIŞMA BİRİKTİ
+1504	{{minutes}} dk çalışma birikti
+1505	{{minutes}} dk kaldı
+1506	{{minutes}} dakika
+1507	{{missing}} dakika daha çalışırsan {{minutes}} dakika ekran süresi açılır.
+1508	1 deneme kaldı
+1509	Saatte 5, günde 20 kontrol
+1510	İki görev ekle, 30 dakika kazan.
+1511	Uygulamalar kilitli
+1512	Kanıtımı kontrol et
+1513	Kitaplıktan seç
+1514	İşi yap
+1515	Her sabah, zamanını çalan uygulamalar kapalı olur.
+1516	Ödevimi bitir
+1517	Koşuya çık
+1518	Düğmeyi basılı tut ve bırakma.
+1519	Kalkış için basılı tut
+1520	Basılı tutmaya devam et
+1521	Kalkış
+1522	Telefonun yanında kalsın.
+1523	Bu görev için deneme kalmadı
+1524	Doğrulanmadı
+1525	Kanıtla, süre kazan
+1526	Kalkışa hazır
+1527	Video çek
+1528	Fotoğrafı kaldır
+1529	Videoyu kaldır
+1530	Tekrarla
+1531	Yanıtı gönder
+1532	Ne yaptığını göster
+1533	Ne yaptığını göster, sonra 15 veya 30 dakika ekran süresi al.
+1534	Bir göreve başla, uygulamaların yeniden kilitlensin. Telefonunu bırak ya da yanına al.
+1535	Fotoğraf çek
+1536	Ne yapılması gerekiyor?
+1537	Eksik olan
+1538	Uygulamaların kilitli başlar
+1539	kazanıldı
+1540	dakika
+1541	kullanıldı
+1542	{{attemptsLeft}} deneme kaldı
+1543	Başlangıç
+1544	Arkadaş ekle
+1545	Telefonunu bırakması gereken birini daha ekle.
+1546	Arkadaş bulmak için Ayarlar'da Drift'e kişi izni ver.
+1547	Üstelik ücretsiz
+1548	Engelleme
+1549	Aboneliğimi iptal et
+1550	Fotoğrafı değiştir
+1551	Bir görev yap, ne yaptığını göster,\nsonra 15 veya 30 dakika al.
+1553	Drift yepyeni
+1554	Drift, Lockbox oturumu sırasında ekran kapalıyken bile telefonunun yerinde durduğunu kontrol etmek için hareket verilerini kullanır. Hareket verileri cihazında okunur ve asla yüklenmez.
+1555	Bugün {{minutes}} dakika kazandı
+1556	Her sabah uygulamaların, gününü planlayana kadar kilitli kalır.
+1557	Artık her şey ücretsiz, ancak iptal edene kadar Apple ücret almaya devam eder.
+1558	Ücretsiz
+1559	Yeni birini davet et
+1560	Yeni görünüm, yeni kurallar ve çok daha basit.
+1561	30 Ocak'a kadar sınır yok, ödeme yok.
+1562	Kişilerinden henüz kimse Drift'te değil.
+1563	Bugün henüz bir şey kazanmadı
+1564	Profil
+1565	Bağlantımı paylaş
+1566	Drift'i desteklediğin için teşekkürler
+1567	Bundan haberi olmayacak.
+1568	Bugün, görevlerin için. Profil'de arkadaşların, engellenen uygulamalar ve ayarlar var.
+1569	Sadece iki sekme
+1570	Arkadaş olmak istiyor
+1571	Profilin, görevlerin, geçmişin, arkadaşların ve fotoğrafın kalıcı olarak silinir.
+1572	Profilin, görevlerin, geçmişin, arkadaşların ve fotoğrafın kalıcı olarak silinir. Drift Pro aboneliğini iPhone Ayarları → Apple ID → Abonelikler bölümünden ayrıca iptal et.
+1573	{{count}} kayıtlı
+1552	Drift
+1574	Kendini kaydetmek için Ayarlar’dan Drift’e kamera izni ver.
+1575	Bu timelapse silinsin mi?
+1576	Drift kameranı göremiyor
+1577	Çalışmanı kaydet, sonunda bir timelapse al.
+1578	Kamerayı çevir
+1579	Anladım
+1580	Kapıyı açmak için düğmeyi basılı tut.
+1581	Açmak için basılı tut
+1582	Yalnızca bu telefonda, bu yüzden geri getirilemez.
+1583	Timelapse hazırlanıyor…
+1584	Kamera bulunamadı
+1585	Telefonunu çalışmanı görecek şekilde yerleştir. Drift’i açık tut: çıkarsan süre durur.
+1586	Kendini kaydet
+1587	Kaydediliyor
+1588	Paylaş veya kaydet
+1590	Kaydı başlat
+1591	Hâlâ kaydediyor. Uyandırmak için dokun.
+1592	Video telefonunda kalır. Kontrol için beş kare gönderilir.
+1593	Süreler yaklaşıktır
+1594	Başka kanıt kullan
+1595	Ekranı uyandır
+1596	Günün seni bekliyor
+1597	Timelapse’lerin
+1598	iOS engellenen uygulamaları yaklaşık 15 dakikada bir denetler, bu yüzden biraz geç kilitlenip açılabilirler. Bu normaldir.
+1599	Drift ses kaydetmez. Bu izni bir kamera bileşeni gerektirir.
+1600	Drift, sen istediğinde timelapse’lerini ve ekran görüntülerini fotoğraf arşivine kaydeder.
+1602	Her uygulamayı engelle ve sınırsız görev planla.
+1603	Bunu kaydedemiyor musun?
+1604	Kaydetmeden yap
+1605	Yap, sonra bir fotoğraf, video veya birkaç kelime gönder.
+1606	Drift kameranı görevlerin için kanıt fotoğrafı çekmek, çalışırken timelapse kaydetmek ve profil fotoğrafını ayarlamak için kullanır.
+1607	Drift’in kamerası telefonunun yönünü anlamak için hareket verilerini kullanır. Cihazında okunur ve asla yüklenmez.
+1608	Bir görev başlat, uygulamaların yeniden kilitlensin. Kendini kaydet, yapamadığında bir fotoğraf gönder.
+1615	Yapmanın iki yolu
+1611	Kanıtını seç
+1614	Ödev ya da temiz bir oda gibi bitmiş bir şeyi gösterir.
+1613	Tekrar, tur ya da sayfa gibi bir sayıyı gösterir.
+1609	Birkaç kelime
+1612	Çekilecek bir şey olmadığında.
+1610	Kayda başlamadan önce
+1616	Engelle
+1617	@{{username}} kişisini engelle
+1618	@{{username}} engellensin mi?
+1619	Engellenen kişiler
+1620	Gönderiler yüklenemedi
+1621	Paylaşılamadı. Bağlantını kontrol edip tekrar dene.
+1622	Bu gönderi silinsin mi?
+1623	Diğer seçenekler
+1624	Henüz gönderi yok
+1625	Bunu yalnızca arkadaşların görebilir.
+1626	Arkadaşlarınla paylaş
+1627	Şikâyet et
+1628	Bu gönderi şikâyet edilsin mi?
+1629	Bir şey yaz (isteğe bağlı)
+1630	Paylaşmadığın sürece video telefonunda kalır. Kontrol için beş fotoğraf karesi gönderilir.
+1631	Bu paylaşılamaz. Drift çıplaklığa, şiddete ve nefrete izin vermez.
+1632	@{{username}} engelini kaldır
+1633	Artık arkadaş olmayacaksınız ve sana istek gönderemeyecek.
+1634	Bunu bir daha görmeyeceksin, biz de bir gün içinde inceleyeceğiz.
+1635	Bugün çok paylaştın. Yarın tekrar dene.
+1636	Arkadaşların artık bunu görmeyecek.
+1637	Varım
+1638	Anlaşmadan ayrıl
+1639	Anlaşmadan ayrılıyor musun?
+1640	Başla
+1641	Anlaşma yap
+1642	Uygulamalarının kilidini açmak için Drift'i aç.
+1643	{{username}} ile anlaşma
+1644	Bir gün için çok fazla anlaşma. Yarın tekrar dene.
+1645	Anlaşmanızın süresi doldu.
+1646	{{username}} bitirene kadar bekleniyor
+1647	{{username}} katılana kadar bekleniyor
+1648	İkiniz de başardınız
+1649	Senin veya {{username}} kullanıcısının zaten bir anlaşması var.
+1650	Uygulamaların artık tutulmuyor.
+1651	İkiniz de bir görev bitirene kadar ya da 4 saat boyunca uygulamaların kilitli kalır.
+1652	Sıra sende: bir görev bitir
+1653	{{username}} şu anda katılamıyor.
+1654	{{username}} bitirdi
+1655	{{username}} da var
+1656	{{username}} anlaşmadan ayrıldı.
+1657	{{username}} anlaşma yapmak istiyor
+1658	{{username}} bundan haberdar edilir ve ikinizin de uygulamalarının kilidi açılır.
+1660	Arkadaşlarınla çalış
+1659	Timelapse'ini paylaş, onlarınkini izle ya da anlaşma yap: ikiniz de bir görev bitirene kadar uygulamaların kilitli kalır.
+1661	Yorum ekle
+1662	Yorumlar
+1663	Yorumlar yüklenemedi. Yeniden denemek için dokun.
+1664	Toplam saat
+1665	Beğen
+1666	En uzun oturum
+1667	Henüz yorum yok
+1668	Bu yorum şikâyet edilsin mi?
+1669	Bu gönderi artık mevcut değil.
+1670	Bugün çok yorum yaptın. Yarın tekrar dene.
+1671	{{username}} yorum yaptı
+1672	Sadece üç sekme
+1673	Harika iş!
+1674	Arkadaşların için paylaş
+1675	Çalışmanın timelapse videosunu paylaş. Arkadaşların beğenebilir ve yorum yapabilir, yalnızca onlar görebilir.
+1676	Bugün senin planın. Arkadaşlar, gönderiler ve anlaşmalar için. Profil'de istatistiklerin ve ayarların var.
+1677	Bir görevi kaydet ve paylaş. Burada görünür.
+1678	{{username}} bir timelapse paylaştı
