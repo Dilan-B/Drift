@@ -30,11 +30,6 @@
   }
   .wrap{width:100%; max-width:520px; margin:0 auto}
 
-  /* portal mark */
-  .mark{width:52px;height:52px;border-radius:50%;position:relative;margin:8px auto 18px;
-    background:var(--deep);display:grid;place-items:center}
-  .mark::before{content:"";width:20px;height:20px;border-radius:50%;background:var(--sun)}
-
   .eyebrow{font-family:var(--sans);font-weight:700;letter-spacing:.22em;text-transform:uppercase;
     font-size:12px;color:var(--terra);text-align:center}
   h1{font-family:var(--serif);font-weight:700;font-size:clamp(28px,7vw,38px);line-height:1.08;
@@ -104,10 +99,14 @@
   footer a{color:var(--sub)}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<link rel="stylesheet" href="brand.css">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta property="og:image" content="https://driftproductivity.com/og-image.png">
 </head>
 <body>
 <div class="wrap">
-  <div class="mark" aria-hidden="true"></div>
+  <a class="brand center" href="https://driftproductivity.com/"><img src="icon.png" width="36" height="36" alt="">Drift</a>
   <div class="eyebrow">A Screen-Time Reality Check</div>
   <h1>How much of your life is your phone?</h1>
   <p class="intro">Drag the slider to how many hours a day you're on your phone. We'll do the math you'd rather not.</p>
