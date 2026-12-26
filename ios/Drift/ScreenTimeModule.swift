@@ -317,10 +317,14 @@ class ScreenTimeModule: NSObject {
         return
       }
 
-      // Daily schedule: midnight → 11:59pm, repeating.
+      // One day long, repeating. A personal account's day turns over at 4am
+      // (DAY_START_HOUR in dayPlanRules.js), so that is when DriftMonitor locks
+      // the apps again. Family accounts have no planned day and keep midnight.
+      let defaults = UserDefaults(suiteName: DRIFT_APP_GROUP)
+      let dayStart = defaults?.string(forKey: "drift_planned_day") != nil ? 4 : 0
       let schedule = DeviceActivitySchedule(
-        intervalStart: DateComponents(hour: 0,  minute: 0),
-        intervalEnd:   DateComponents(hour: 23, minute: 59),
+        intervalStart: DateComponents(hour: dayStart, minute: 0),
+        intervalEnd:   DateComponents(hour: (dayStart + 23) % 24, minute: 59),
         repeats: true
       )
 
@@ -403,8 +407,8 @@ class ScreenTimeModule: NSObject {
       // doesn't replace events automatically.
       center.stopMonitoring([.driftBalance, .driftBalanceFailsafe])
       do {
-        let defaults = UserDefaults(suiteName: DRIFT_APP_GROUP)
-        defaults?.set(Self.localDayKey(), forKey: "drift_balance_armed_day")
+        defaults?.set(dayStart, forKey: "drift_balance_day_start")
+        defaults?.set(Self.dayKey(startingAt: dayStart), forKey: "drift_balance_armed_day")
         defaults?.set(totalSec, forKey: "drift_balance_armed_seconds")
         defaults?.set(thresholdMin, forKey: "drift_balance_threshold_min")
         defaults?.set(thresholdSec, forKey: "drift_balance_threshold_seconds")
@@ -753,6 +757,13 @@ class ScreenTimeModule: NSObject {
     }
   }
   #endif
+
+  /// The day `date` belongs to when days start at `hour`. MIRRORED in DriftMonitor.
+  private static func dayKey(startingAt hour: Int, _ date: Date = Date()) -> String {
+    let cal = Calendar.current
+    guard cal.component(.hour, from: date) < hour else { return localDayKey(date) }
+    return localDayKey(cal.date(byAdding: .day, value: -1, to: date) ?? date)
+  }
 
   private static func localDayKey(_ date: Date = Date()) -> String {
     let formatter = DateFormatter()

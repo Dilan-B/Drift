@@ -49,5 +49,8 @@
  ],
  "{{username}} commented": [
   "supabase/functions/posts"
+ ],
+ "{{username}} posted a timelapse": [
+  "supabase/functions/posts"
  ]
 }

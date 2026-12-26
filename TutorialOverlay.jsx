@@ -12,16 +12,17 @@ import Animated, {
   useSharedValue, cancelAnimation, runOnJS,
   withDelay, withRepeat, withSpring, withTiming,
 } from "react-native-reanimated";
-import Svg, { Defs, LinearGradient, Path, Rect, Stop } from "react-native-svg";
+import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from "react-native-svg";
 import { useArrived } from "./Opening";
 import { FF, FIRE } from "./theme";
-import { BoltIcon, CameraIcon, ChatIcon, CheckIcon, LockIcon, SpeakerIcon, UsersIcon, VideoIcon } from "./Icons";
+import { BoltIcon, CameraIcon, ChartIcon, ChatIcon, CheckIcon, ClockIcon, FriendsTabIcon, LockIcon, ProfileTabIcon, SpeakerIcon, TodayTabIcon, UsersIcon, VideoIcon } from "./Icons";
 import { impact, notify } from "./haptics";
 import { Burst, FastClock, Press, RollingTime, SPRING, settle, useClock } from "./Motion";
 import { Stars, Sun } from "./Sky";
 import DoorScene from "./DoorScene";
 import { Door } from "./Land";
 import SunRing from "./SunRing";
+import { Heart } from "./postBits";
 import { tr } from "./i18n";
 
 const CL = Extrapolation.CLAMP;
@@ -30,6 +31,8 @@ const LOOP = [
   { sky: ["#0F45D8", "#2563F5", "#3B78FF"], get title() { return tr("Plan your day"); }, get body() { return tr("Add two tasks and you get 30 minutes."); } },
   { sky: ["#070B2A", "#101A52", "#1E2C7A"], stars: true, get title() { return tr("Do the work"); }, get body() { return tr("Start a task and your apps lock again. Record yourself, or send a photo when you can't."); } },
   { sky: ["#0A3A46", "#11705E", "#2FA878"], get title() { return tr("Prove it, earn time"); }, get body() { return tr("Show what you did, then take 15 or 30 minutes of screen time."); } },
+  { sky: ["#0B4F6C", "#1380A8", "#3FB6D3"], get title() { return tr("Post it to friends"); }, get body() { return tr("Share the timelapse of your work. Friends can like it and comment, and only they can see it."); } },
+  { sky: ["#0A5A45", "#17936A", "#4CCB8C"], get title() { return tr("Just three tabs"); }, get body() { return tr("Today is your plan. Friends is for posts and pacts. Profile has your stats and settings."); } },
 ];
 
 /** Runs `steps` ([ms, fn]) each time the page becomes active. */
@@ -206,6 +209,134 @@ function ProofScene({ active }) {
   );
 }
 
+// ── 5. Post it ───────────────────────────────────────────────
+const PEOPLE = ["#2450F0", FIRE.hot, FIRE.main];
+const NIGHT = "#0B2B33";
+
+/** A desk filmed all day: the sun crosses the window, the page fills up. */
+function DeskFilm({ day }) {
+  const sun = useAnimatedStyle(() => ({ opacity: interpolate(day.value, [0.7, 0.95], [1, 0], CL), transform: [{ translateX: -34 + day.value * 108 }, { translateY: 30 - Math.sin(day.value * Math.PI) * 34 }] }));
+  const dusk = useAnimatedStyle(() => ({ opacity: interpolate(day.value, [0.62, 1], [0, 0.85], CL) }));
+  const bar = useAnimatedStyle(() => ({ transform: [{ scaleX: day.value }] }));
+  return (
+    <>
+      <View style={s.window}>
+        <Animated.View style={[{ position: "absolute", width: 34, height: 34, borderRadius: 17, backgroundColor: "#FFD45E" }, sun]} />
+        <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: "#101A52" }, dusk]} />
+      </View>
+      <Svg width={196} height={150} viewBox="0 0 196 150" style={{ position: "absolute", bottom: 0 }}>
+        <Path d="M50 104 C50 64 66 52 98 52 C130 52 146 64 146 104 Z" fill="#2FA878" />
+        <Circle cx={98} cy={30} r={22} fill="#F3C9A5" />
+        <Path d="M75 30 C73 6 84 2 98 2 C113 2 123 8 121 30 C114 24 108 17 104 14 C96 22 86 24 75 30 Z" fill="#3B2A24" />
+        <Rect x={0} y={102} width={196} height={48} fill="#7A5236" />
+        <Rect x={60} y={72} width={76} height={34} rx={5} fill="#DCE6FA" />
+      </Svg>
+      <View style={s.film}><Animated.View style={[{ flex: 1, borderRadius: 3, backgroundColor: "#FFFFFF", transformOrigin: "left" }, bar]} /></View>
+    </>
+  );
+}
+
+function PostScene({ active }) {
+  const up = useSharedValue(0), day = useSharedValue(0), like = useSharedValue(0);
+  const [likes, setLikes] = useState(0);
+  const [said, setSaid] = useState(false);
+  useScript(active, [
+    [150, () => {
+      up.value = withTiming(1, { duration: 620, easing: Easing.out(Easing.cubic) });
+      day.value = withDelay(300, withTiming(1, { duration: 3600, easing: Easing.inOut(Easing.quad) }));
+    }],
+    [1300, () => { setLikes(1); like.value = withTiming(1, { duration: 260, easing: Easing.out(Easing.cubic) }); impact("Medium"); }],
+    [1750, () => setLikes(2)],
+    [2100, () => setLikes(3)],
+    [2500, () => { setSaid(true); impact("Light"); }],
+  ], () => { cancelAnimation(day); up.value = 0; day.value = 0; like.value = 0; setLikes(0); setSaid(false); });
+  const card = useAnimatedStyle(() => ({ opacity: Math.min(1, up.value * 2), transform: [{ translateY: 150 * (1 - up.value) }, { scale: 0.86 + up.value * 0.14 }, { rotate: "-3deg" }] }));
+  const heart = useAnimatedStyle(() => ({ opacity: like.value, transform: [{ scale: 0.7 + like.value * 0.3 }] }));
+  return (
+    <View style={s.stage}>
+      <Animated.View style={[s.post, card]}>
+        <DeskFilm day={day} />
+        <View style={s.poster}>
+          <View style={[s.face, { backgroundColor: PEOPLE[1] }]} />
+          <Text style={s.posterText} numberOfLines={1}>{tr("Finish my essay")}</Text>
+        </View>
+      </Animated.View>
+      <Animated.View style={[s.likes, heart]}>
+        <Heart on color="#0E1B3D" /><Text allowFontScaling={false} style={s.likeCount}>{likes || 1}</Text>
+      </Animated.View>
+      {said && (
+        <Animated.View entering={settle()} exiting={FadeOut} style={s.said}>
+          <View style={[s.face, { backgroundColor: PEOPLE[0] }]} />
+          <Text style={s.saidText} numberOfLines={1}>{tr("Nice work!")}</Text>
+        </Animated.View>
+      )}
+    </View>
+  );
+}
+
+// ── 6. The three tabs ────────────────────────────────────────
+const TABS = [
+  [TodayTabIcon, () => tr("Today")], [FriendsTabIcon, () => tr("Friends")], [ProfileTabIcon, () => tr("Profile")],
+];
+const TAB_W = 98;
+const Face = ({ color, size = 34 }) => <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color }} />;
+const Row = () => <View style={{ height: 38, borderRadius: 14, marginBottom: 9, backgroundColor: "#FFFFFF" }} />;
+const MINI = [
+  <><View style={{ alignItems: "center", marginBottom: 12 }}><Sun size={78} /></View><Row /><Row /></>,
+  <>
+    <View style={{ flexDirection: "row", gap: 9, marginBottom: 14 }}>{PEOPLE.map((c) => <Face key={c} color={c} />)}</View>
+    <View style={{ height: 132, borderRadius: 20, backgroundColor: "#17936A", alignItems: "center", justifyContent: "center" }}><VideoIcon size={38} color="#FFFFFF" strokeWidth={2.2} /></View>
+    <View style={{ marginTop: 9 }}><Heart on color="#0E1B3D" /></View>
+  </>,
+  <>
+    <View style={{ alignItems: "center", marginBottom: 14 }}><Face color={FIRE.main} size={68} /></View>
+    <View style={{ flexDirection: "row", gap: 9, marginBottom: 9 }}>
+      {[ClockIcon, ChartIcon].map((Icon, i) => <View key={i} style={{ flex: 1, height: 66, borderRadius: 18, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" }}><Icon size={26} color="#17936A" strokeWidth={2.3} /></View>)}
+    </View>
+    <Row />
+  </>,
+];
+
+function MiniScreen({ i, x }) {
+  const a = useAnimatedStyle(() => ({ transform: [{ translateX: (i - x.value) * 214 }] }));
+  return <Animated.View style={[StyleSheet.absoluteFill, { padding: 20, paddingTop: 26 }, a]}>{MINI[i]}</Animated.View>;
+}
+
+/** Lit by where the highlight is, so a label is never white on white. */
+function MiniTab({ i, x }) {
+  const [Icon, label] = TABS[i];
+  const lit = useAnimatedStyle(() => ({ opacity: interpolate(Math.abs(x.value - i), [0.2, 0.7], [1, 0], CL) }));
+  const face = (color) => <><Icon size={26} color={color} /><Text style={[s.tabText, { color }]} numberOfLines={1} adjustsFontSizeToFit>{label()}</Text></>;
+  return (
+    <View style={{ width: TAB_W }}>
+      <View style={s.tabFace}>{face("#55628A")}</View>
+      <Animated.View style={[s.tabFace, StyleSheet.absoluteFill, lit]}>{face("#FFFFFF")}</Animated.View>
+    </View>
+  );
+}
+
+function TabsScene({ active }) {
+  const x = useSharedValue(0);
+  const [on, setOn] = useState(0);
+  // Round and round while you read: each tab gets its turn.
+  useEffect(() => {
+    if (!active) { setOn(0); return; }
+    const id = setInterval(() => setOn((n) => (n + 1) % TABS.length), 1700);
+    return () => clearInterval(id);
+  }, [active]);
+  useEffect(() => { x.value = withTiming(on, { duration: 420, easing: Easing.inOut(Easing.cubic) }); }, [on, x]);
+  const blob = useAnimatedStyle(() => ({ transform: [{ translateX: x.value * TAB_W }] }));
+  return (
+    <View style={s.stage}>
+      <View style={s.mini}>{TABS.map((_, i) => <MiniScreen key={i} i={i} x={x} />)}</View>
+      <View style={s.tabs}>
+        <Animated.View style={[s.tabBlob, blob]} />
+        {TABS.map((_, i) => <MiniTab key={i} i={i} x={x} />)}
+      </View>
+    </View>
+  );
+}
+
 // ── What's new: arrival ──────────────────────────────────────
 function NewScene({ active }) {
   const open = useSharedValue(0);
@@ -254,59 +385,14 @@ function FreeScene({ active }) {
   );
 }
 
-// ── What's new: friends ─────────────────────────────────────
-function FriendsScene({ active }) {
-  const p = useSharedValue(0);
-  useScript(active, [
-    [700, () => { p.value = withTiming(1, { duration: 480, easing: Easing.out(Easing.cubic) }); impact("Medium"); }],
-  ], () => { p.value = 0; });
-  const left = useAnimatedStyle(() => ({ transform: [{ translateX: -118 * p.value }, { rotate: `${-6 * p.value}deg` }, { scale: 1 - 0.14 * p.value }] }));
-  const right = useAnimatedStyle(() => ({ transform: [{ translateX: 118 * p.value }, { rotate: `${6 * p.value}deg` }, { scale: 1 - 0.14 * p.value }] }));
-  return (
-    <View style={s.stage}>
-      {[0, 1, 2, 3].map((i) => <Leftover key={i} i={i} p={p} />)}
-      <Animated.View style={[s.phone, { backgroundColor: "#FFFFFF" }, right]}>
-        <View style={{ flexDirection: "row", gap: 8, marginBottom: 14 }}>
-          {["#2450F0", FIRE.hot, FIRE.main].map((c) => <View key={c} style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: c }} />)}
-        </View>
-        {[1, 0.8, 0.9].map((w, i) => <View key={i} style={{ height: 24, width: `${w * 100}%`, borderRadius: 9, marginBottom: 9, backgroundColor: "#DCE6FA" }} />)}
-        <Text style={s.phoneTab} numberOfLines={1} adjustsFontSizeToFit>{tr("Profile")}</Text>
-      </Animated.View>
-      <Animated.View style={[s.phone, { backgroundColor: "#CFE0FF" }, left]}>
-        <View style={{ alignItems: "center", marginBottom: 4 }}><Sun size={58} /></View>
-        {[1, 1].map((_, i) => <View key={i} style={{ height: 26, borderRadius: 10, marginBottom: 8, backgroundColor: "#FFFFFF" }} />)}
-        <Text style={s.phoneTab} numberOfLines={1} adjustsFontSizeToFit>{tr("Today")}</Text>
-      </Animated.View>
-      <View style={[s.phone, { backgroundColor: "#F2F6FF" }]}>
-        <View style={{ height: 118, borderRadius: 18, marginBottom: 12, backgroundColor: "#17936A", alignItems: "center", justifyContent: "center" }}><VideoIcon size={34} color="#FFFFFF" strokeWidth={2.2} /></View>
-        <View style={{ flexDirection: "row", justifyContent: "center" }}>
-          {["#2450F0", FIRE.hot].map((c, i) => (
-            <View key={c} style={{ width: 44, height: 44, borderRadius: 22, marginLeft: i ? -8 : 0, borderWidth: 3, borderColor: "#F2F6FF", backgroundColor: c, alignItems: "center", justifyContent: "center" }}><CheckIcon size={18} color="#FFFFFF" strokeWidth={3} /></View>
-          ))}
-        </View>
-        <Text style={s.phoneTab} numberOfLines={1} adjustsFontSizeToFit>{tr("Friends")}</Text>
-      </View>
-    </View>
-  );
-}
-
-/** One of the old screens, thrown clear. */
-function Leftover({ i, p }) {
-  const a = useAnimatedStyle(() => ({
-    opacity: 1 - p.value,
-    transform: [{ translateX: (i % 2 ? 1 : -1) * (54 + p.value * 230) }, { translateY: (i < 2 ? -62 : 62) * (1 + p.value * 1.6) }, { rotate: `${(i % 2 ? 1 : -1) * p.value * 70}deg` }],
-  }));
-  return <Animated.View style={[{ position: "absolute", width: 92, height: 112, borderRadius: 18, backgroundColor: "rgba(255,255,255,0.42)" }, a]} />;
-}
-
-const FIRST = LOOP.map((p, i) => ({ ...p, get title() { return LOOP[i].title; }, get body() { return LOOP[i].body; }, Scene: [LockScene, PlanScene, WorkScene, ProofScene][i] }));
+const SCENES = [LockScene, PlanScene, WorkScene, ProofScene, PostScene, TabsScene];
+const FIRST = LOOP.map((p, i) => ({ ...p, get title() { return p.title; }, get body() { return p.body; }, Scene: SCENES[i] }));
 const NEWS = [
   { Scene: NewScene, sky: ["#0B1250", "#2450F0", "#6F9BFF"], stars: true, get title() { return tr("Drift is brand new"); }, get body() { return tr("New look, new rules, and a lot less to figure out."); } },
   { Scene: FreeScene, sky: ["#0A5A45", "#17936A", "#4CCB8C"], get title() { return tr("And it's free"); }, get body() { return tr("No limits and nothing to pay through January 30."); } },
 ];
-const FRIENDS = { Scene: FriendsScene, sky: ["#0B4F6C", "#1380A8", "#3FB6D3"], get title() { return tr("Work with friends"); }, get body() { return tr("Post your timelapse, see theirs, or make a pact: your apps stay locked until you both finish a task."); } };
 // "Apps start locked" is the biggest change for someone who knew the old app.
-const PAGE_SETS = { first: FIRST, update: [...NEWS, ...FIRST, FRIENDS] };
+const PAGE_SETS = { first: FIRST, update: [...NEWS, ...FIRST] };
 
 // ── Frame ────────────────────────────────────────────────────
 function PageSky({ page: { sky, stars }, i, x, W, H }) {
@@ -449,7 +535,20 @@ const s = StyleSheet.create({
   free: { position: "absolute", top: 152, maxWidth: 320, borderRadius: 44, paddingHorizontal: 34, paddingVertical: 16, backgroundColor: FIRE.hot },
   freeText: { fontFamily: FF.mark, fontSize: 76, lineHeight: 96, letterSpacing: -3, color: "#0E1B3D" },
   freeWave: { position: "absolute", top: 110, width: 220, height: 220, borderRadius: 110, borderWidth: 5, borderColor: FIRE.hot },
-  phone: { position: "absolute", width: 150, height: 262, borderRadius: 30, padding: 18, paddingTop: 24 },
-  phoneTab: { position: "absolute", left: 14, right: 14, bottom: 18, textAlign: "center", fontFamily: FF.display, fontSize: 18, color: "#0E1B3D" },
+  post: { width: 196, height: 318, borderRadius: 32, backgroundColor: NIGHT, overflow: "hidden", alignItems: "center" },
+  window: { position: "absolute", top: 66, width: 116, height: 84, borderRadius: 14, backgroundColor: "#8FD3F0", overflow: "hidden", alignItems: "flex-start" },
+  film: { position: "absolute", left: 18, right: 18, bottom: 16, height: 5, borderRadius: 3, backgroundColor: "rgba(255,255,255,0.35)" },
+  poster: { position: "absolute", top: 14, left: 14, right: 14, flexDirection: "row", alignItems: "center", gap: 9 },
+  face: { width: 32, height: 32, borderRadius: 16 },
+  posterText: { flex: 1, fontFamily: FF.bodyBold, fontSize: 14, color: "#FFFFFF" },
+  likes: { position: "absolute", right: "50%", marginRight: -142, top: 96, flexDirection: "row", alignItems: "center", gap: 8, height: 54, paddingHorizontal: 16, borderRadius: 27, backgroundColor: "#FFFFFF" },
+  likeCount: { fontFamily: FF.num, fontSize: 20, minWidth: 16, color: "#0E1B3D" },
+  said: { position: "absolute", left: 28, bottom: 34, maxWidth: 250, flexDirection: "row", alignItems: "center", gap: 10, padding: 10, paddingRight: 20, borderRadius: 27, backgroundColor: "#FFFFFF" },
+  saidText: { flexShrink: 1, fontFamily: FF.bodyBold, fontSize: 16, color: "#0E1B3D" },
+  mini: { position: "absolute", top: 0, width: 214, height: 326, borderRadius: 36, backgroundColor: "#DCEBFF", overflow: "hidden" },
+  tabs: { position: "absolute", bottom: -6, flexDirection: "row", height: 82, padding: 7, borderRadius: 41, backgroundColor: "#FFFFFF" },
+  tabBlob: { position: "absolute", left: 7, top: 7, bottom: 7, width: TAB_W, borderRadius: 34, backgroundColor: "#0E7A56" },
+  tabFace: { flex: 1, alignItems: "center", justifyContent: "center", gap: 4 },
+  tabText: { fontFamily: FF.bodyMed, fontSize: 13, paddingHorizontal: 4 },
   chipText: { fontFamily: FF.num, fontSize: 22, color: "#0E1B3D" },
 });

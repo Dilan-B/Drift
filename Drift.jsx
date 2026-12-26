@@ -64,6 +64,7 @@ import { useSubscription } from "./useSubscription";
 import ReviewPromptScreen from "./ReviewPromptScreen";
 import { claimReviewPrompt, readyForReview } from "./reviewPrompt";
 import TutorialOverlay from "./TutorialOverlay";
+import { FriendsTabIcon, ProfileTabIcon, TodayTabIcon } from "./Icons";
 import { markWhatsNewSeen, whatsNewDue } from "./whatsNew";
 import Sky from "./Sky";
 import steady from "./steady";
@@ -725,7 +726,9 @@ const TodayView = steady(function TodayView({ tasks, credits, onOpenTask, plan, 
   const { ink, paper, earn } = getTheme(dark);
   const { height: H } = useWindowDimensions();
   const onDeep = dark ? "#0A1230" : "#FFFFFF";
-  const pending = tasks.filter(t => !t.done);
+  // Work finished on an earlier day still needs a way back to its proof.
+  const owed = Object.values(proofs || {}).map(p => p?.task).filter(t => t?.id && !tasks.some(x => x.id === t.id));
+  const pending = [...owed, ...tasks.filter(t => !t.done)];
   const done = tasks.filter(t => t.done);
   const unlocked = secLeft > 0;
   const mood = plan ? "locked" : unlocked && !held ? "open" : "empty", hills = plan ? 104 : 132;
@@ -772,7 +775,7 @@ const TodayView = steady(function TodayView({ tasks, credits, onOpenTask, plan, 
           </Press>
         </Reanimated.View>
 
-        {tasks.length === 0 && (
+        {tasks.length + owed.length === 0 && (
           <Reanimated.View entering={rise(2)} style={{ alignItems: "center", paddingTop: 26 }}>
             <Door width={78} />
             <Text style={{ fontFamily: FF.display, fontSize: 22, color: ink.deep, marginTop: 16, letterSpacing: -0.4 }}>{tr("No tasks")}</Text>
@@ -1035,46 +1038,10 @@ const s2 = StyleSheet.create({
 });
 
 
-// ── Bottom nav icons ─────────────────────────────────────────
-// Custom organic icon set — warm, hand-drawn character rather than the
-// default stroke-glyph look. Each carries a small filled accent so it reads
-// clearly at 20px and feels intentional, not templated.
-
-// Today → a rising sun over a horizon (the start of a fresh day)
-function IconToday({ color, size = 22 }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      <SvgCircle cx="12" cy="13" r="3.6" fill={color} />
-      <Path d="M12 3.5v2.2 M5 8l1.5 1.5 M19 8l-1.5 1.5 M3.5 13H5.5 M18.5 13h2"
-        stroke={color} strokeWidth={1.9} strokeLinecap="round" />
-      <Path d="M3 19.5h18" stroke={color} strokeWidth={1.9} strokeLinecap="round" />
-    </Svg>
-  );
-}
-// Friends → two of you on the same ground line
-function IconFriends({ color, size = 22 }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      <SvgCircle cx="8.6" cy="9" r="3.6" fill={color} />
-      <SvgCircle cx="17" cy="10.2" r="2.7" fill={color} />
-      <Path d="M2.5 19.5a6.100 5.200 0 0 1 12.200 0 M17.600 15.800a4.300 4 0 0 1 3.900 3.700" stroke={color} strokeWidth={1.9} strokeLinecap="round" />
-    </Svg>
-  );
-}
-// Profile → you, with the sky's ground line
-function IconProfile({ color, size = 22 }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      <SvgCircle cx="12" cy="8.2" r="4" fill={color} />
-      <Path d="M4.5 19.5a7.5 5.6 0 0 1 15 0" stroke={color} strokeWidth={1.9} strokeLinecap="round" />
-    </Svg>
-  );
-}
-
 const TABS = [
-  { id: "today",   get label() { return tr("Today"); },   Icon: IconToday },
-  { id: "friends", get label() { return tr("Friends"); }, Icon: IconFriends },
-  { id: "profile", get label() { return tr("Profile"); }, Icon: IconProfile },
+  { id: "today",   get label() { return tr("Today"); },   Icon: TodayTabIcon },
+  { id: "friends", get label() { return tr("Friends"); }, Icon: FriendsTabIcon },
+  { id: "profile", get label() { return tr("Profile"); }, Icon: ProfileTabIcon },
 ];
 
 // ── Root App ─────────────────────────────────────────────────
@@ -1446,7 +1413,8 @@ export default function App() {
   // false when it could not be applied and the caller must retry.
   const drainBy = useCallback((elapsedSec) => {
     if (elapsedSec <= 0) return true;
-    if (loopLockedRef.current) return true; // shield is up; nothing is being spent
+    // Charged even while the loop holds the lock: iOS only counts real use, so
+    // this is time spent before the lock came on.
     const prevSec = secRef.current;
     // Zero balance: nothing to take. Distinguishing "empty" from "not loaded
     // yet" is the caller's job via the hydration ordering — from here both look
@@ -1495,7 +1463,9 @@ export default function App() {
     // below ~2 min. (Fires on the next drain/reconcile while the app is alive.)
     // notifyOutOfTime/notifyLowTime are latched internally, so calling them on
     // every drain tick still yields ONE notification per depletion episode.
-    if (rem <= 0) {
+    if (loopLockedRef.current) {
+      // Already locked for another reason, so there's nothing to announce.
+    } else if (rem <= 0) {
       notifyOutOfTime();
     } else if (prevSec <= 0) {
       // Back in credit — re-arm so the next depletion notifies again.
@@ -2683,6 +2653,8 @@ export default function App() {
     setPlanBusy(true);
     const already = userId ? await planGrantedOnServer(userId) : false;
     loop.markPlanned();
+    // Usage that found no balance to take it from belongs to before this unlock.
+    pendingDrainSecRef.current = 0;
     if (already) Alert.alert(tr("Day planned"), tr("You already unlocked today's {{minutes}} minutes.", { minutes: PLAN_GRANT_MINUTES }));
     else addScreenTime(balanceAfterPlan(secRef.current), { reason: PLAN_LEDGER_REASON });
     track("day_planned", { tasks: tasks.length });
@@ -2837,8 +2809,7 @@ export default function App() {
 
   // SOFT delete only — Supabase row stays for audit / recovery.
   const deleteTask = id => {
-    const target = tasks.find(t => t.id === id);
-    if (!target) return;
+    if (!tasks.some(t => t.id === id) && !loop.day.proofs[id]) return;
     loop.forget(id);
     const nt = tasks.filter(t => t.id !== id);
     setTasks(nt);

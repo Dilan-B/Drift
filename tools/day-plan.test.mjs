@@ -23,6 +23,8 @@ test("a new day starts unplanned, and bad records don't unlock", () => {
   const old = day({ planned: true, bankMinutes: 50 });
   assert.deepEqual(R.dayFor(old, "2027-01-11"), R.emptyDay("2027-01-11"));
   assert.equal(R.dayFor(old, "2027-01-10").bankMinutes, 50);
+  const proofs = { a: { minutes: 20, task: { id: "a" } } };
+  assert.deepEqual(R.dayFor({ ...old, proofs }, "2027-01-11"), { ...R.emptyDay("2027-01-11"), proofs });
   assert.equal(R.dayFor({ day: "2027-01-10", planned: "yes", bankMinutes: "x" }, "2027-01-10").planned, false);
   assert.equal(R.dayFor(null, "2027-01-10").planned, false);
 });

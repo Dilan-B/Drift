@@ -1,15 +1,17 @@
 /**
  * Friends.jsx
- * The friends strip on the Friends tab: who's on Drift with you, new requests, and a
- * sheet to add someone or see how they're doing today.
+ * The top of the Friends tab: your friends over the hills, in the app's own sky (the tab
+ * is see-through up here), new requests, and the sheets to add or look at someone.
  */
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { memo, useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator, Alert, Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View,
 } from "react-native";
-import Reanimated, { Easing, FadeInDown, FadeOutLeft, LinearTransition } from "react-native-reanimated";
+import Reanimated, {
+  Easing, FadeInDown, FadeOutLeft, LinearTransition, interpolate, useAnimatedStyle, useSharedValue, withDelay, withTiming,
+} from "react-native-reanimated";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import Svg, { Path } from "react-native-svg";
+import Svg, { Circle, Defs, Path, RadialGradient, Stop } from "react-native-svg";
 import { supabase, getFriendsWithScreenTime } from "./supabase";
 import { cached, invalidateCache, rateLimited } from "./apiGuards";
 import { contactsAvailable, findContactsOnDrift, inviteContacts } from "./contacts";
@@ -17,7 +19,7 @@ import { notifyFriendRequest } from "./notifications";
 import { blockUser, requestFriend } from "./posts";
 import { CheckIcon, ShareIcon, UsersIcon } from "./Icons";
 import { FF, FIRE, getTheme } from "./theme";
-import { Press, rise, settle } from "./Motion";
+import { Press, rise } from "./Motion";
 import { tr } from "./i18n";
 
 const TINTS = ["#2450F0", "#0E9F6E", "#C63BE0", "#12A5C8", "#E0457B", "#7A5CFF"];
@@ -167,9 +169,66 @@ function AddFriend({ userId, username, onAdded, dark }) {
   );
 }
 
+const FACE = 68;
+const RISE = 66; // how much higher an hour of earned time lifts you
+
+/** The hills under your friends. The nearest one is the page itself. */
+const Ridge = memo(function Ridge({ dark }) {
+  const c = dark ? ["#1C5468", "#174A58"] : ["#A8D8B9", "#5DB887"];
+  return (
+    <Svg pointerEvents="none" width="100%" height={104} viewBox="0 0 400 104" preserveAspectRatio="none" style={{ position: "absolute", bottom: 0 }}>
+      <Path d="M0 40 C 60 6, 112 12, 172 36 S 304 54, 400 12 L400 104 L0 104 Z" fill={c[0]} fillOpacity={dark ? 0.7 : 0.8} />
+      <Path d="M0 68 C 70 36, 142 42, 212 60 S 342 62, 400 40 L400 104 L0 104 Z" fill={c[1]} fillOpacity={0.9} />
+      <Path d="M0 92 C 96 104, 176 62, 264 78 S 368 98, 400 84 L400 105 L0 105 Z" fill={getTheme(dark).paper.warm} />
+    </Svg>
+  );
+});
+
+const Halo = memo(() => (
+  <Svg width={FACE * 1.9} height={FACE * 1.9} style={{ position: "absolute", left: -FACE * 0.45, top: -FACE * 0.45 }}>
+    <Defs><RadialGradient id="halo" cx="0.5" cy="0.5" r="0.5"><Stop offset="0.5" stopColor={FIRE.hot} stopOpacity="0.9" /><Stop offset="1" stopColor={FIRE.hot} stopOpacity="0" /></RadialGradient></Defs>
+    <Circle cx={FACE * 0.95} cy={FACE * 0.95} r={FACE * 0.95} fill="url(#halo)" />
+  </Svg>
+));
+
+/** A friend is a small sun: the more they've earned today, the higher they are. */
+const Afloat = memo(function Afloat({ friend: f, i, visible, onPress, dark }) {
+  const { ink } = getTheme(dark);
+  const minutes = f.minutes || 0;
+  const y = useSharedValue(RISE + 40);
+  const shown = useRef(false);
+  useEffect(() => {
+    if (!visible && !shown.current) return;
+    const wait = shown.current ? 0 : Math.min(i, 6) * 70;
+    shown.current = true;
+    y.value = withDelay(wait, withTiming(RISE * (1 - Math.min(1, minutes / 60)), { duration: 900, easing: Easing.out(Easing.cubic) }));
+  }, [visible, minutes, i, y]);
+  const a = useAnimatedStyle(() => ({ opacity: interpolate(y.value, [RISE, RISE + 40], [1, 0], "clamp"), transform: [{ translateY: y.value }] }));
+  return (
+    <Reanimated.View style={a}>
+      <Press onPress={() => onPress(f)} accessibilityLabel={`${f.username}, ${minutes > 0 ? tr("Earned {{minutes}} minutes today", { minutes }) : tr("Nothing earned yet today")}`} style={{ width: 88, alignItems: "center" }}>
+        <View style={{ width: FACE, height: FACE }}>
+          {minutes > 0 && <Halo />}
+          <View style={{ width: FACE, height: FACE, borderRadius: FACE / 2, alignItems: "center", justifyContent: "center", backgroundColor: minutes > 0 ? FIRE.hot : dark ? "#22305F" : "#FFFFFF" }}>
+            <Avatar name={f.username} uri={f.avatar_url} size={FACE - 8} />
+          </View>
+          {minutes > 0 && (
+            <View style={{ position: "absolute", right: -10, top: -6, height: 26, minWidth: 38, borderRadius: 13, paddingHorizontal: 8, alignItems: "center", justifyContent: "center", backgroundColor: "#0E1B3D" }}>
+              <Text allowFontScaling={false} style={{ fontFamily: FF.num, fontSize: 11.5, color: FIRE.hot }}>+{minutes}</Text>
+            </View>
+          )}
+        </View>
+        {/* Backed, because the sun or moon can be right behind it. */}
+        <View style={{ maxWidth: 88, marginTop: 5, borderRadius: 11, paddingHorizontal: 8, paddingVertical: 1, backgroundColor: dark ? "rgba(7,11,31,0.5)" : "rgba(255,255,255,0.6)" }}>
+          <Text style={{ fontFamily: FF.bodyBold, fontSize: 14, color: ink.deep }} numberOfLines={1}>{f.username}</Text>
+        </View>
+      </Press>
+    </Reanimated.View>
+  );
+});
+
 export default function Friends({ userId, username, visible, onSwipeLockChange, onChanged, onPact, refresh, dark }) {
-  const { ink, paper, earn, danger } = getTheme(dark);
-  const onDeep = dark ? "#0A1230" : "#FFFFFF";
+  const { ink, paper, danger } = getTheme(dark);
   const [friends, setFriends] = useState(null);
   const [requests, setRequests] = useState([]);
   const [adding, setAdding] = useState(false);
@@ -242,47 +301,44 @@ export default function Friends({ userId, username, visible, onSwipeLockChange, 
   const block = (f) => confirmBlock(f, () => { setOpen(null); reload(); onChanged?.(); });
 
   return (
-    <View style={{ backgroundColor: paper.card, borderRadius: 34, paddingVertical: 20 }}>
-      <Text style={{ fontFamily: FF.display, fontSize: 22, letterSpacing: -0.5, color: ink.deep, paddingHorizontal: 20 }}>{tr("Friends")}</Text>
-
-      {requests.map((r) => (
-        <Reanimated.View key={r.id} entering={rise(0)} exiting={FadeOutLeft} layout={LinearTransition} style={{ flexDirection: "row", alignItems: "center", gap: 12, marginTop: 14, marginHorizontal: 12, padding: 10, borderRadius: 32, backgroundColor: paper.sand }}>
-          <Avatar name={r.profiles?.username} uri={r.profiles?.avatar_url} size={44} />
-          <View style={{ flex: 1 }}>
-            <Text style={{ fontFamily: FF.bodyBold, fontSize: 15.5, color: ink.deep }} numberOfLines={1}>@{r.profiles?.username}</Text>
-            <Text style={{ fontFamily: FF.body, fontSize: 13, color: ink.mid }}>{tr("Wants to be friends")}</Text>
-          </View>
-          <Press onPress={() => accept(r)} haptic="Medium" accessibilityLabel={tr("Accept")} style={{ width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: earn.deep }}>
-            <CheckIcon size={20} color={onDeep} strokeWidth={2.8} />
-          </Press>
-        </Reanimated.View>
-      ))}
-
-      {/* The strip scrolls sideways, so it holds the tab swipe while touched. */}
-      <ScrollView
-        horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 14, paddingHorizontal: 20, paddingTop: 16 }}
-        onTouchStart={() => onSwipeLockChange?.(true)} onTouchEnd={() => onSwipeLockChange?.(false)}
-        onTouchCancel={() => onSwipeLockChange?.(false)} onScrollEndDrag={() => onSwipeLockChange?.(false)}
-      >
-        <Press onPress={() => setAdding(true)} haptic="Medium" style={{ width: 66, alignItems: "center", gap: 7 }}>
-          <View style={{ width: 62, height: 62, borderRadius: 31, backgroundColor: FIRE.main, alignItems: "center", justifyContent: "center" }}>
-            <Svg width={24} height={24} viewBox="0 0 16 16"><Path d="M8 2v12M2 8h12" stroke={FIRE.onFire} strokeWidth={2.4} strokeLinecap="round" /></Svg>
-          </View>
-          <Text style={{ fontFamily: FF.bodyMed, fontSize: 13, color: ink.deep }}>{tr("Add")}</Text>
+    <View>
+      <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 24, paddingTop: 6 }}>
+        <Text style={{ flex: 1, fontFamily: FF.display, fontSize: 38, lineHeight: 46, letterSpacing: -1.2, color: ink.deep }} numberOfLines={1} adjustsFontSizeToFit>{tr("Friends")}</Text>
+        <Press onPress={() => setAdding(true)} haptic="Medium" accessibilityLabel={tr("Add a friend")} style={{ width: 54, height: 54, borderRadius: 27, backgroundColor: FIRE.main, alignItems: "center", justifyContent: "center" }}>
+          <Svg width={23} height={23} viewBox="0 0 16 16"><Path d="M8 2v12M2 8h12" stroke={FIRE.onFire} strokeWidth={2.4} strokeLinecap="round" /></Svg>
         </Press>
-        {friends === null && <ActivityIndicator color={ink.mid} style={{ height: 62, marginLeft: 10 }} />}
-        {friends?.map((f, i) => (
-          <Reanimated.View key={f.id} entering={settle(i)} layout={LinearTransition}>
-            <Press onPress={() => setOpen(f)} style={{ width: 66, alignItems: "center", gap: 7 }}>
-              <Avatar name={f.username} uri={f.avatar_url} />
-              <Text style={{ fontFamily: FF.bodyMed, fontSize: 13, color: ink.deep }} numberOfLines={1}>{f.username}</Text>
+      </View>
+
+      <View style={{ height: 254 }}>
+        <Ridge dark={dark} />
+        {/* The row scrolls sideways, so it holds the tab swipe while touched. */}
+        <ScrollView
+          horizontal showsHorizontalScrollIndicator={false} style={StyleSheet.absoluteFill} contentContainerStyle={{ gap: 8, paddingHorizontal: 18, paddingTop: 32 }}
+          onTouchStart={() => onSwipeLockChange?.(true)} onTouchEnd={() => onSwipeLockChange?.(false)}
+          onTouchCancel={() => onSwipeLockChange?.(false)} onScrollEndDrag={() => onSwipeLockChange?.(false)}
+        >
+          {friends === null && <ActivityIndicator color={ink.deep} style={{ height: 120, marginLeft: 14 }} />}
+          {friends?.map((f, i) => <Afloat key={f.id} friend={f} i={i} visible={visible} onPress={setOpen} dark={dark} />)}
+          {friends?.length === 0 && (
+            <Text style={{ width: 230, marginLeft: 6, marginTop: 6, fontFamily: FF.bodyMed, fontSize: 17, lineHeight: 24, color: ink.deep }}>{tr("Add someone who should put their phone down too.")}</Text>
+          )}
+        </ScrollView>
+      </View>
+
+      <View style={{ backgroundColor: paper.warm }}>
+        {requests.map((r) => (
+          <Reanimated.View key={r.id} entering={rise(0)} exiting={FadeOutLeft} layout={LinearTransition} style={{ flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 12, marginHorizontal: 18, padding: 12, borderRadius: 36, backgroundColor: paper.card }}>
+            <Avatar name={r.profiles?.username} uri={r.profiles?.avatar_url} size={48} />
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontFamily: FF.bodyBold, fontSize: 16.5, color: ink.deep }} numberOfLines={1}>@{r.profiles?.username}</Text>
+              <Text style={{ fontFamily: FF.body, fontSize: 14, color: ink.mid }}>{tr("Wants to be friends")}</Text>
+            </View>
+            <Press onPress={() => accept(r)} haptic="Medium" accessibilityLabel={tr("Accept")} style={{ width: 50, height: 50, borderRadius: 25, alignItems: "center", justifyContent: "center", backgroundColor: FIRE.main }}>
+              <CheckIcon size={21} color={FIRE.onFire} strokeWidth={2.8} />
             </Press>
           </Reanimated.View>
         ))}
-        {friends?.length === 0 && (
-          <Text style={{ width: 190, alignSelf: "center", marginBottom: 20, fontFamily: FF.body, fontSize: 14.5, lineHeight: 20, color: ink.mid }}>{tr("Add someone who should put their phone down too.")}</Text>
-        )}
-      </ScrollView>
+      </View>
 
       <Sheet visible={adding} onClose={() => setAdding(false)} dark={dark}>
         <AddFriend userId={userId} username={username} onAdded={reload} dark={dark} />

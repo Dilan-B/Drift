@@ -588,6 +588,18 @@ ROWS = [
      "Counted on the server from finished tasks. The time really worked is now stored (tasks.worked_minutes); tasks finished before this count as planned.", "2.0.0", "SQL migration"),
     ("2026-12-25", "—", "Feature", "Recording", "Screen goes black 2 seconds into a recording",
      "Was a dim screen after 15 seconds. Stills come from the camera's own frames, so recording carries on. A tap wakes it for 5 seconds. iOS 27 keeps the clock and battery lit.", "2.0.0", "—"),
+    ("2026-12-26", "—", "UI", "Onboarding", "Tour shows posting and the three tabs",
+     "New accounts were never told about posting or Friends; only the update tour had one page on it. Both tours now have a page on posting, likes and comments, and one that walks through Today, Friends and Profile.", "2.0.0", "—"),
+    ("2026-12-26", "—", "UI", "Friends", "Friends page redesigned",
+     "Friends float over the hills in the app's own sky, higher the more they've earned today. Posts are larger, with like and comment on the video and a double tap to like. New empty page.", "2.0.0", "—"),
+    ("2026-12-26", "—", "Bug Fix", "Screen Time", "Apps lock again at 4am without opening Drift",
+     "iOS's own timer still ran midnight to midnight while the day turns over at 4am. Leftover time locked at midnight with a false \"Time's up\", and time unlocked after midnight had no 4am lock. The native schedule now follows the 4am day on personal accounts, silently. Family stays on midnight.", "2.0.0", "Overnight check on an iPhone"),
+    ("2026-12-26", "—", "Bug Fix", "Daily loop", "Finished work can still be proven the next day",
+     "Closing the proof sheet after midnight, or passing 4am, left a finished task with no way back to its proof. It now stays on Today until it's proven or deleted.", "2.0.0", "—"),
+    ("2026-12-26", "—", "Bug Fix", "Screen Time", "Time used before a lock is counted",
+     "Use that iOS reported after a task or the morning lock had started was thrown away instead of charged.", "2.0.0", "—"),
+    ("2026-12-26", "—", "Feature", "Friends", "A push when a friend posts",
+     "The first post each day tells the poster's friends. Server only.", "2.0.0", "Deploy the posts function after approval"),
 ]
 
 HEADERS = ["Date", "Commit", "Type", "Area", "Change", "Details", "Release", "Needs"]

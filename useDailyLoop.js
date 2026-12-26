@@ -11,7 +11,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState } from "react-native";
 import { setPlannedDay } from "./screenTime";
 import {
-  claimReward, emptyDay, loadDay, loadSession, planDayKey, saveDay, saveSession, workedMinutes,
+  claimReward, dayFor, emptyDay, loadDay, loadSession, planDayKey, saveDay, saveSession, workedMinutes,
 } from "./dayPlan";
 
 const sessionLocks = (s) => s?.phase === "placing" || s?.phase === "running";
@@ -74,7 +74,7 @@ export function useDailyLoop({ userId, enabled, family = false, held = false }) 
     if (!ready) return;
     const check = () => {
       const today = planDayKey();
-      if (ref.current.uid && ref.current.day.day !== today) apply({ day: emptyDay(today) });
+      if (ref.current.uid && ref.current.day.day !== today) apply({ day: dayFor(ref.current.day, today) });
     };
     const id = setInterval(check, 30_000);
     const sub = AppState.addEventListener("change", (s) => { if (s === "active") check(); });

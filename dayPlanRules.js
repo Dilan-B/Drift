@@ -16,7 +16,8 @@ export const PLAN_GRANT_MINUTES = 30;
 
 /**
  * The plan day turns over at 4am, not midnight, so being up late doesn't ask
- * for tomorrow's plan. MIRRORED in ShieldConfigurationExtension.swift.
+ * for tomorrow's plan. MIRRORED in ShieldConfigurationExtension.swift and
+ * ScreenTimeModule.swift (balanceDayStart).
  */
 export const DAY_START_HOUR = 4;
 
@@ -42,15 +43,17 @@ export function planDayKey(now = new Date()) {
 
 export const emptyDay = (day) => ({ day, planned: false, bankMinutes: 0, earnedMinutes: 0, proofs: {} });
 
-/** The stored record if it is for `day`, else a fresh one. Tolerates junk. */
+/** The stored record if it is for `day`, else a fresh one that keeps finished
+ *  work still waiting for proof. Tolerates junk. */
 export function dayFor(record, day) {
-  if (!record || record.day !== day) return emptyDay(day);
+  const proofs = record?.proofs && typeof record.proofs === "object" ? record.proofs : {};
+  if (!record || record.day !== day) return { ...emptyDay(day), proofs };
   return {
     day,
     planned: record.planned === true,
     bankMinutes: Math.max(0, Number(record.bankMinutes) || 0),
     earnedMinutes: Math.max(0, Number(record.earnedMinutes) || 0),
-    proofs: record.proofs && typeof record.proofs === "object" ? record.proofs : {},
+    proofs,
   };
 }
 

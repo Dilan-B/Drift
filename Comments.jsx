@@ -11,30 +11,20 @@ import { ChatIcon } from "./Icons";
 import { Press } from "./Motion";
 import { FF, FIRE, getTheme } from "./theme";
 import { addComment, deleteComment, loadComments, reportComment } from "./posts";
-import { Dots, menu, when } from "./postBits";
+import { Dots, Heart, menu, when } from "./postBits";
 import { tr } from "./i18n";
 
-const LIKED = "#E8445A";
-
-function Heart({ on, color }) {
+/** On the video itself, so white on dark in both themes. */
+export const PostActions = memo(function PostActions({ post, onLike, onComments }) {
+  const box = { width: 58, minHeight: 58, paddingVertical: 14, borderRadius: 29, alignItems: "center", justifyContent: "center", gap: 3, backgroundColor: "rgba(7,11,42,0.62)" };
+  const count = { fontFamily: FF.bodyBold, fontSize: 14, color: "#FFFFFF" };
   return (
-    <Svg width={26} height={26} viewBox="0 0 24 24" fill="none">
-      <Path d="M12 20.300C6.200 16.300 3 13.100 3 9.200A4.700 4.700 0 0 1 7.700 4.500c1.800 0 3.400.9 4.300 2.400.9-1.500 2.500-2.400 4.300-2.400A4.700 4.700 0 0 1 21 9.200c0 3.900-3.200 7.100-9 11.100z" fill={on ? LIKED : "none"} stroke={on ? LIKED : color} strokeWidth={2.1} strokeLinejoin="round" />
-    </Svg>
-  );
-}
-
-export const PostActions = memo(function PostActions({ post, onLike, onComments, dark }) {
-  const { ink } = getTheme(dark);
-  const box = { flexDirection: "row", alignItems: "center", gap: 7, minWidth: 56, height: 48, paddingHorizontal: 8 };
-  const count = { fontFamily: FF.bodyBold, fontSize: 16, color: ink.deep };
-  return (
-    <View style={{ flexDirection: "row", gap: 8, marginTop: 6 }}>
+    <View style={{ position: "absolute", right: 14, bottom: 96, gap: 10 }}>
       <Press onPress={() => onLike(post)} style={box} accessibilityRole="button" accessibilityState={{ selected: post.liked }} accessibilityLabel={`${tr("Like")}, ${post.likes}`}>
-        <Heart on={post.liked} color={ink.deep} />{post.likes > 0 && <Text style={count}>{post.likes}</Text>}
+        <Heart on={post.liked} color="#FFFFFF" />{post.likes > 0 && <Text style={count}>{post.likes}</Text>}
       </Press>
       <Press onPress={() => onComments(post)} style={box} accessibilityRole="button" accessibilityLabel={`${tr("Comments")}, ${post.comments}`}>
-        <ChatIcon size={25} color={ink.deep} strokeWidth={2.1} />{post.comments > 0 && <Text style={count}>{post.comments}</Text>}
+        <ChatIcon size={25} color="#FFFFFF" strokeWidth={2.1} />{post.comments > 0 && <Text style={count}>{post.comments}</Text>}
       </Press>
     </View>
   );

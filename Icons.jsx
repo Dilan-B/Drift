@@ -331,3 +331,39 @@ export const CategoryIcon = ({ cat, ...rest }) => {
   const Icon = map[cat] || BriefcaseIcon;
   return <Icon {...rest} />;
 };
+
+// ── Bottom nav icons ─────────────────────────────────────────
+// Custom organic icon set — warm, hand-drawn character rather than the
+// default stroke-glyph look. Each carries a small filled accent so it reads
+// clearly at 20px and feels intentional, not templated.
+
+// Today → a rising sun over a horizon (the start of a fresh day)
+export function TodayTabIcon({ color, size = 22 }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Circle cx="12" cy="13" r="3.6" fill={color} />
+      <Path d="M12 3.5v2.2 M5 8l1.5 1.5 M19 8l-1.5 1.5 M3.5 13H5.5 M18.5 13h2"
+        stroke={color} strokeWidth={1.9} strokeLinecap="round" />
+      <Path d="M3 19.5h18" stroke={color} strokeWidth={1.9} strokeLinecap="round" />
+    </Svg>
+  );
+}
+// Friends → two of you on the same ground line
+export function FriendsTabIcon({ color, size = 22 }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Circle cx="8.6" cy="9" r="3.6" fill={color} />
+      <Circle cx="17" cy="10.2" r="2.7" fill={color} />
+      <Path d="M2.5 19.5a6.100 5.200 0 0 1 12.200 0 M17.600 15.800a4.300 4 0 0 1 3.900 3.700" stroke={color} strokeWidth={1.9} strokeLinecap="round" />
+    </Svg>
+  );
+}
+// Profile → you, with the sky's ground line
+export function ProfileTabIcon({ color, size = 22 }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Circle cx="12" cy="8.2" r="4" fill={color} />
+      <Path d="M4.5 19.5a7.5 5.6 0 0 1 15 0" stroke={color} strokeWidth={1.9} strokeLinecap="round" />
+    </Svg>
+  );
+}

@@ -185,6 +185,7 @@ extensions never hit this because their Info.plists don't declare these keys.
 - `Drift.jsx` — app shell, screen-time timer, modals, tab nav
 - `useSubscription.js` — entitlement state (server is source of truth)
 - Tabs: Today, Friends (`Feed.jsx` + `Friends.jsx`), Profile (`ProfileScreen.jsx`).
+  The top of Friends is see-through onto `Sky.jsx`; everything under its hills must paint `paper.warm`.
 - `posts.js`, `Feed.jsx`, `Timelapse.jsx`, `functions/posts` — timelapses posted to friends. Only the
   edge function writes `posts` (it screens first). Reports arrive by health-check email; close one with
   `select moderate_report('<id>', <take it down?>)`, within 24 hours.

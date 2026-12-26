@@ -18,7 +18,8 @@ const PUSH: Record<string, Record<string, string>> = {
   "You both did it": "你们俩都做到了",
   "Open Drift to unlock your apps.": "打开 Drift 解锁你的 App。",
   "{{username}} left the pact.": "{{username}} 退出了约定。",
-  "{{username}} commented": "{{username}} 发表了评论"
+  "{{username}} commented": "{{username}} 发表了评论",
+  "{{username}} posted a timelapse": "{{username}} 发布了延时视频"
  },
  "zh-Hant": {
   "Don't break your streak!": "別中斷連續紀錄！",
@@ -37,7 +38,8 @@ const PUSH: Record<string, Record<string, string>> = {
   "You both did it": "你們倆都做到了",
   "Open Drift to unlock your apps.": "打開 Drift 解鎖你的 App。",
   "{{username}} left the pact.": "{{username}} 退出了約定。",
-  "{{username}} commented": "{{username}} 留言了"
+  "{{username}} commented": "{{username}} 留言了",
+  "{{username}} posted a timelapse": "{{username}} 發布了縮時影片"
  },
  "hi": {
   "Don't break your streak!": "अपनी लय मत तोड़िए!",
@@ -56,7 +58,8 @@ const PUSH: Record<string, Record<string, string>> = {
   "You both did it": "आप दोनों ने कर दिखाया",
   "Open Drift to unlock your apps.": "अपने ऐप अनलॉक करने के लिए Drift खोलें।",
   "{{username}} left the pact.": "{{username}} ने समझौता छोड़ दिया।",
-  "{{username}} commented": "{{username}} की नई टिप्पणी"
+  "{{username}} commented": "{{username}} की नई टिप्पणी",
+  "{{username}} posted a timelapse": "{{username}} ने टाइमलैप्स पोस्ट किया"
  },
  "es": {
   "Don't break your streak!": "¡No rompas tu racha!",
@@ -75,7 +78,8 @@ const PUSH: Record<string, Record<string, string>> = {
   "You both did it": "Lo habéis conseguido",
   "Open Drift to unlock your apps.": "Abre Drift para desbloquear tus apps.",
   "{{username}} left the pact.": "{{username}} ha dejado el pacto.",
-  "{{username}} commented": "{{username}} ha comentado"
+  "{{username}} commented": "{{username}} ha comentado",
+  "{{username}} posted a timelapse": "{{username}} ha publicado un timelapse"
  },
  "fr": {
   "Don't break your streak!": "Ne cassez pas votre série !",
@@ -94,7 +98,8 @@ const PUSH: Record<string, Record<string, string>> = {
   "You both did it": "Vous avez réussi tous les deux",
   "Open Drift to unlock your apps.": "Ouvre Drift pour débloquer tes apps.",
   "{{username}} left the pact.": "{{username}} a quitté le pacte.",
-  "{{username}} commented": "{{username}} a commenté"
+  "{{username}} commented": "{{username}} a commenté",
+  "{{username}} posted a timelapse": "{{username}} a publié un timelapse"
  },
  "ar": {
   "Don't break your streak!": "لا تقطع سلسلتك!",
@@ -113,7 +118,8 @@ const PUSH: Record<string, Record<string, string>> = {
   "You both did it": "نجحتما معًا",
   "Open Drift to unlock your apps.": "افتح Drift لفتح قفل تطبيقاتك.",
   "{{username}} left the pact.": "تمت مغادرة الاتفاق من {{username}}.",
-  "{{username}} commented": "تعليق جديد من {{username}}"
+  "{{username}} commented": "تعليق جديد من {{username}}",
+  "{{username}} posted a timelapse": "مقطع جديد من {{username}}"
  },
  "pt": {
   "Don't break your streak!": "Não quebre sua sequência!",
@@ -132,7 +138,8 @@ const PUSH: Record<string, Record<string, string>> = {
   "You both did it": "Vocês dois conseguiram",
   "Open Drift to unlock your apps.": "Abra o Drift para desbloquear seus apps.",
   "{{username}} left the pact.": "{{username}} saiu do pacto.",
-  "{{username}} commented": "{{username}} comentou"
+  "{{username}} commented": "{{username}} comentou",
+  "{{username}} posted a timelapse": "{{username}} publicou um timelapse"
  },
  "ru": {
   "Don't break your streak!": "Не прерывайте серию!",
@@ -151,7 +158,8 @@ const PUSH: Record<string, Record<string, string>> = {
   "You both did it": "Вы оба справились",
   "Open Drift to unlock your apps.": "Откройте Drift, чтобы разблокировать приложения.",
   "{{username}} left the pact.": "{{username}} выходит из пакта.",
-  "{{username}} commented": "Новый комментарий от {{username}}"
+  "{{username}} commented": "Новый комментарий от {{username}}",
+  "{{username}} posted a timelapse": "Новый таймлапс от {{username}}"
  },
  "id": {
   "Don't break your streak!": "Jangan putuskan beruntunmu!",
@@ -170,7 +178,8 @@ const PUSH: Record<string, Record<string, string>> = {
   "You both did it": "Kalian berdua berhasil",
   "Open Drift to unlock your apps.": "Buka Drift untuk membuka kunci aplikasimu.",
   "{{username}} left the pact.": "{{username}} keluar dari pakta.",
-  "{{username}} commented": "{{username}} berkomentar"
+  "{{username}} commented": "{{username}} berkomentar",
+  "{{username}} posted a timelapse": "{{username}} memposting timelapse"
  },
  "de": {
   "Don't break your streak!": "Reiß deine Serie nicht ab!",
@@ -189,7 +198,8 @@ const PUSH: Record<string, Record<string, string>> = {
   "You both did it": "Ihr habt es beide geschafft",
   "Open Drift to unlock your apps.": "Öffne Drift, um deine Apps zu entsperren.",
   "{{username}} left the pact.": "{{username}} hat den Pakt verlassen.",
-  "{{username}} commented": "{{username}} hat kommentiert"
+  "{{username}} commented": "{{username}} hat kommentiert",
+  "{{username}} posted a timelapse": "{{username}} hat einen Zeitraffer gepostet"
  },
  "ja": {
   "Don't break your streak!": "連続記録を途切れさせないで！",
@@ -208,7 +218,8 @@ const PUSH: Record<string, Record<string, string>> = {
   "You both did it": "2人とも達成しました",
   "Open Drift to unlock your apps.": "Driftを開いてアプリのロックを解除しましょう。",
   "{{username}} left the pact.": "{{username}}さんが約束をやめました。",
-  "{{username}} commented": "{{username}}さんがコメントしました"
+  "{{username}} commented": "{{username}}さんがコメントしました",
+  "{{username}} posted a timelapse": "{{username}}さんがタイムラプスを投稿しました"
  },
  "tr": {
   "Don't break your streak!": "Serini bozma!",
@@ -227,7 +238,8 @@ const PUSH: Record<string, Record<string, string>> = {
   "You both did it": "İkiniz de başardınız",
   "Open Drift to unlock your apps.": "Uygulamalarının kilidini açmak için Drift'i aç.",
   "{{username}} left the pact.": "{{username}} anlaşmadan ayrıldı.",
-  "{{username}} commented": "{{username}} yorum yaptı"
+  "{{username}} commented": "{{username}} yorum yaptı",
+  "{{username}} posted a timelapse": "{{username}} bir timelapse paylaştı"
  },
  "vi": {
   "Don't break your streak!": "Đừng làm đứt chuỗi!",
@@ -246,7 +258,8 @@ const PUSH: Record<string, Record<string, string>> = {
   "You both did it": "Cả hai đã làm được",
   "Open Drift to unlock your apps.": "Mở Drift để mở khóa ứng dụng của bạn.",
   "{{username}} left the pact.": "{{username}} đã rời giao kèo.",
-  "{{username}} commented": "{{username}} đã bình luận"
+  "{{username}} commented": "{{username}} đã bình luận",
+  "{{username}} posted a timelapse": "{{username}} đã đăng một timelapse"
  },
  "ko": {
   "Don't break your streak!": "연속 기록을 끊지 마세요!",
@@ -265,7 +278,8 @@ const PUSH: Record<string, Record<string, string>> = {
   "You both did it": "둘 다 해냈어요",
   "Open Drift to unlock your apps.": "Drift를 열어 앱 잠금을 해제하세요.",
   "{{username}} left the pact.": "{{username}}님이 약속을 그만뒀어요.",
-  "{{username}} commented": "{{username}}님이 댓글을 남겼어요"
+  "{{username}} commented": "{{username}}님이 댓글을 남겼어요",
+  "{{username}} posted a timelapse": "{{username}}님이 타임랩스를 올렸어요"
  },
  "it": {
   "Don't break your streak!": "Non interrompere la serie!",
@@ -284,7 +298,8 @@ const PUSH: Record<string, Record<string, string>> = {
   "You both did it": "Ce l'avete fatta entrambi",
   "Open Drift to unlock your apps.": "Apri Drift per sbloccare le tue app.",
   "{{username}} left the pact.": "{{username}} ha lasciato il patto.",
-  "{{username}} commented": "{{username}} ha commentato"
+  "{{username}} commented": "{{username}} ha commentato",
+  "{{username}} posted a timelapse": "{{username}} ha pubblicato un timelapse"
  },
  "pl": {
   "Don't break your streak!": "Nie przerywaj serii!",
@@ -303,7 +318,8 @@ const PUSH: Record<string, Record<string, string>> = {
   "You both did it": "Udało się wam obojgu",
   "Open Drift to unlock your apps.": "Otwórz Drift, aby odblokować aplikacje.",
   "{{username}} left the pact.": "{{username}} opuszcza pakt.",
-  "{{username}} commented": "Nowy komentarz od {{username}}"
+  "{{username}} commented": "Nowy komentarz od {{username}}",
+  "{{username}} posted a timelapse": "Nowy timelapse od {{username}}"
  },
  "uk": {
   "Don't break your streak!": "Не переривайте серію!",
@@ -322,7 +338,8 @@ const PUSH: Record<string, Record<string, string>> = {
   "You both did it": "Ви обоє впоралися",
   "Open Drift to unlock your apps.": "Відкрийте Drift, щоб розблокувати застосунки.",
   "{{username}} left the pact.": "{{username}} виходить з пакту.",
-  "{{username}} commented": "Новий коментар від {{username}}"
+  "{{username}} commented": "Новий коментар від {{username}}",
+  "{{username}} posted a timelapse": "Новий таймлапс від {{username}}"
  },
  "th": {
   "Don't break your streak!": "อย่าให้สถิติขาด!",
@@ -341,7 +358,8 @@ const PUSH: Record<string, Record<string, string>> = {
   "You both did it": "ทำสำเร็จทั้งคู่",
   "Open Drift to unlock your apps.": "เปิด Drift เพื่อปลดล็อกแอปของคุณ",
   "{{username}} left the pact.": "{{username}} ออกจากข้อตกลงแล้ว",
-  "{{username}} commented": "{{username}} แสดงความคิดเห็น"
+  "{{username}} commented": "{{username}} แสดงความคิดเห็น",
+  "{{username}} posted a timelapse": "{{username}} โพสต์ไทม์แลปส์"
  },
  "nl": {
   "Don't break your streak!": "Verbreek je reeks niet!",
@@ -360,7 +378,8 @@ const PUSH: Record<string, Record<string, string>> = {
   "You both did it": "Jullie hebben het allebei gedaan",
   "Open Drift to unlock your apps.": "Open Drift om je apps te ontgrendelen.",
   "{{username}} left the pact.": "{{username}} heeft het pact verlaten.",
-  "{{username}} commented": "{{username}} heeft gereageerd"
+  "{{username}} commented": "{{username}} heeft gereageerd",
+  "{{username}} posted a timelapse": "{{username}} heeft een timelapse geplaatst"
  }
 };
 

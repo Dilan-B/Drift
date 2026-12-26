@@ -2,7 +2,8 @@
 //
 // POST { action: "publish", id, title, note?, minutes, has_clip, frames: base64 jpeg[] }
 //   The app has already uploaded posts/<uid>/<id>.jpg (and .mp4). This checks
-//   the files are there, screens the words and pictures, then writes the row.
+//   the files are there, screens the words and pictures, then writes the row
+//   and tells their friends.
 //   Until the row exists nobody else can read the files (schema_v31_friends.sql).
 // POST { action: "delete", id }
 //   Soft-deletes the row and removes the files.
@@ -156,6 +157,14 @@ serve(async (req: Request) => {
 
     const { error } = await admin.from("posts").insert({ id, user_id: user.id, title, note: note || null, minutes, has_clip: !!body.has_clip });
     if (error) return await reject("save_failed");
+    // Once a day per person: the first post is news, the fifth is noise.
+    if (!count) {
+      const { data: f } = await admin.from("friendships").select("user_id, friend_id").eq("status", "accepted")
+        .or(`user_id.eq.${user.id},friend_id.eq.${user.id}`).limit(200);
+      const friends = new Set((f ?? []).map((r) => (r.user_id === user.id ? r.friend_id : r.user_id)));
+      const { data: grown } = await admin.from("profiles").select("id").in("id", [...friends]).eq("account_type", "personal");
+      await Promise.all((grown ?? []).map((p) => tell(admin, p.id, user.id, "{{username}} posted a timelapse", "", title)));
+    }
     return json({ ok: true, id });
   } catch (e) {
     console.error("posts:", (e as Error)?.name || "error");

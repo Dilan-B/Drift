@@ -4,17 +4,19 @@
  * sheet that posts one of yours. Data: posts.js.
  */
 import React, { memo, useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Alert, FlatList, Image, Keyboard, RefreshControl, StyleSheet, Text, TextInput, View } from "react-native";
-import Animated, { Easing, FadeIn, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import { ActivityIndicator, Alert, FlatList, Image, Keyboard, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from "react-native";
+import Animated, { Easing, FadeIn, interpolate, useAnimatedStyle, useSharedValue, withDelay, withSequence, withTiming } from "react-native-reanimated";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import steady from "./steady";
 import Friends, { Avatar, confirmBlock } from "./Friends";
 import Timelapse from "./Timelapse";
 import { Button, Sheet, useTip } from "./Tip";
 import { FF, FIRE, getTheme } from "./theme";
+import { VideoIcon } from "./Icons";
+import { impact } from "./haptics";
 import CommentsSheet, { PostActions } from "./Comments";
 import { deletePost, likePost, loadFeed, onPosted, postFile, publish, reportPost } from "./posts";
-import { Dots, menu, when } from "./postBits";
+import { Dots, Heart, menu, when } from "./postBits";
 import { tr } from "./i18n";
 
 const oops = () => Alert.alert(tr("Something went wrong"), tr("Please try again."));
@@ -28,7 +30,7 @@ const Shade = memo(() => (
 ));
 
 const Card = memo(function Card({ post, playing, onMenu, onLike, onComments, dark }) {
-  const { ink } = getTheme(dark);
+  const { ink, paper } = getTheme(dark);
   const [still, setStill] = useState(null);
   const [clip, setClip] = useState(null);
   useEffect(() => { let on = true; postFile(post, "jpg").then((u) => on && setStill(u)); return () => { on = false; }; }, [post.id]);
@@ -39,9 +41,23 @@ const Card = memo(function Card({ post, playing, onMenu, onLike, onComments, dar
     return () => { on = false; };
   }, [playing, post.id, clip]);
   const name = post.profiles?.username || "";
+
+  // Two taps anywhere on it is a like, as everywhere else. It never takes one back.
+  const last = useRef(0);
+  const pop = useSharedValue(0);
+  const tap = () => {
+    const now = Date.now(), twice = now - last.current < 300;
+    last.current = twice ? 0 : now;
+    if (!twice) return;
+    impact("Medium");
+    pop.value = 0;
+    pop.value = withSequence(withTiming(1, { duration: 200, easing: Easing.out(Easing.cubic) }), withDelay(320, withTiming(2, { duration: 260 })));
+    if (!post.liked) onLike(post);
+  };
+  const big = useAnimatedStyle(() => ({ opacity: interpolate(pop.value, [0, 0.6, 1, 2], [0, 1, 1, 0]), transform: [{ scale: interpolate(pop.value, [0, 1, 2], [0.6, 1, 1.15]) }] }));
   return (
-    <View style={{ marginTop: 18 }}>
-      <View style={{ aspectRatio: 9 / 16, borderRadius: 34, overflow: "hidden", backgroundColor: "#0A1038" }}>
+    <View style={{ paddingHorizontal: 14, paddingBottom: 26, backgroundColor: paper.warm }}>
+      <Pressable onPress={tap} accessible={false} style={{ aspectRatio: 9 / 16, borderRadius: 38, overflow: "hidden", backgroundColor: "#0A1038" }}>
         <View accessible accessibilityRole="image" accessibilityLabel={post.title} style={StyleSheet.absoluteFill}>
           {!!still && <Image source={{ uri: still }} style={StyleSheet.absoluteFill} />}
           {/* Only the post on screen holds a player. The clip has its title and clock drawn in. */}
@@ -51,16 +67,18 @@ const Card = memo(function Card({ post, playing, onMenu, onLike, onComments, dar
         </View>
         <Shade />
         <View style={st.who}>
-          <Avatar name={name} uri={post.profiles?.avatar_url} size={44} />
+          <View style={st.ring}><Avatar name={name} uri={post.profiles?.avatar_url} size={44} /></View>
           <View style={{ flex: 1 }}>
             <Text style={{ fontFamily: FF.bodyBold, fontSize: 16.5, color: "#FFFFFF" }} numberOfLines={1}>{name}</Text>
-            <Text style={{ fontFamily: FF.bodyMed, fontSize: 13.5, color: "#FFFFFF" }} numberOfLines={1}>{tr("{{minutes}} minutes", { minutes: post.minutes })} · {when(post.created_at)}</Text>
+            <Text style={{ fontFamily: FF.bodyMed, fontSize: 13.5, color: "#FFFFFF" }} numberOfLines={1}>{when(post.created_at)}</Text>
           </View>
+          <View style={st.time}><Text style={st.timeText} numberOfLines={1}>{tr("{{minutes}} minutes", { minutes: post.minutes })}</Text></View>
           <Dots color="#FFFFFF" onPress={() => onMenu(post)} />
         </View>
-      </View>
-      {!!post.note && <Text style={{ fontFamily: FF.body, fontSize: 16, lineHeight: 22, color: ink.deep, marginTop: 12, paddingHorizontal: 8 }}>{post.note}</Text>}
-      <PostActions post={post} onLike={onLike} onComments={onComments} dark={dark} />
+        <PostActions post={post} onLike={onLike} onComments={onComments} />
+        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: "center", justifyContent: "center" }, big]}><Heart on size={132} /></Animated.View>
+      </Pressable>
+      {!!post.note && <Text style={{ fontFamily: FF.body, fontSize: 16, lineHeight: 22, color: ink.deep, marginTop: 14, paddingHorizontal: 12 }}>{post.note}</Text>}
     </View>
   );
 });
@@ -117,15 +135,26 @@ export default steady(function FriendsScreen({ userId, username, visible, onSwip
   return (
     <>
     <FlatList
-      style={{ flex: 1, backgroundColor: paper.warm }} contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 22, paddingBottom: 40 }}
+      style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1 }}
+      // Everything under the hills covers the sky, down to the end.
+      ListFooterComponent={<View />} ListFooterComponentStyle={{ flexGrow: 1, minHeight: 24, backgroundColor: paper.warm }}
       showsVerticalScrollIndicator={false} data={posts || []} keyExtractor={(p) => p.id} extraData={`${onScreen}${visible}${dark}`}
       renderItem={({ item }) => <Card post={item} playing={visible && item.id === onScreen} onMenu={onMenu} onLike={onLike} onComments={setTalk} dark={dark} />}
       onViewableItemsChanged={viewed} viewabilityConfig={viewing} initialNumToRender={2} windowSize={5}
       refreshControl={<RefreshControl refreshing={pulling} tintColor={ink.mid} onRefresh={async () => { setPulling(true); await load(); setPulling(false); }} />}
       ListHeaderComponent={<Friends userId={userId} username={username} visible={visible} onSwipeLockChange={onSwipeLockChange} onChanged={load} onPact={onPact} refresh={blocks} dark={dark} />}
-      ListEmptyComponent={posts || failed
-        ? <Text style={{ fontFamily: FF.bodyMed, fontSize: 16, color: ink.mid, textAlign: "center", marginTop: 60 }}>{failed ? tr("Couldn't load posts") : tr("No posts yet")}</Text>
-        : <ActivityIndicator color={ink.mid} style={{ marginTop: 60 }} />}
+      ListEmptyComponent={
+        <View style={{ paddingHorizontal: 14, backgroundColor: paper.warm }}>
+          <View style={{ height: 300, borderRadius: 38, padding: 30, alignItems: "center", justifyContent: "center", backgroundColor: paper.card }}>
+            {posts || failed ? (
+              <>
+                <View style={{ width: 92, height: 92, borderRadius: 46, alignItems: "center", justifyContent: "center", backgroundColor: FIRE.main }}><VideoIcon size={40} color={FIRE.onFire} strokeWidth={2.2} /></View>
+                <Text style={{ fontFamily: FF.display, fontSize: 24, letterSpacing: -0.6, color: ink.deep, textAlign: "center", marginTop: 20 }}>{failed ? tr("Couldn't load posts") : tr("No posts yet")}</Text>
+                {!failed && <Text style={{ fontFamily: FF.body, fontSize: 16, lineHeight: 22, color: ink.mid, textAlign: "center", marginTop: 6 }}>{tr("Record a task and post it. It shows up here.")}</Text>}
+              </>
+            ) : <ActivityIndicator color={ink.mid} />}
+          </View>
+        </View>}
     />
     <CommentsSheet post={talk} userId={userId} onCount={onCount} onBlocked={() => { setBlocks((n) => n + 1); load(); }} onClose={() => setTalk(null)} dark={dark} />
     </>
@@ -187,5 +216,8 @@ export function PostSheet({ userId, recording, title, minutes, onClose, dark }) 
 const st = StyleSheet.create({
   who: { position: "absolute", top: 14, left: 16, right: 10, flexDirection: "row", alignItems: "center", gap: 11 },
   titleBar: { position: "absolute", left: 14, bottom: 14, maxWidth: "88%", borderRadius: 20, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: "rgba(7,11,42,0.7)" },
+  ring: { padding: 3, borderRadius: 25, backgroundColor: FIRE.hot },
+  time: { height: 34, borderRadius: 17, paddingHorizontal: 14, justifyContent: "center", backgroundColor: FIRE.hot },
+  timeText: { fontFamily: FF.bodyBold, fontSize: 14, color: "#0E1B3D" },
   title: { fontFamily: FF.display, fontSize: 18, lineHeight: 23, color: "#FFFFFF" },
 });
