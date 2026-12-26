@@ -1,0 +1,148 @@
+# Drift for Mac. Generate the Xcode project with:  cd mac && xcodegen
+# (Drift.xcodeproj is generated, and gitignored.)
+#
+# Two flavours from one codebase, picked by scheme:
+#   DriftMac           Developer ID download from the website. Not sandboxed:
+#                      can quit blocked apps and read browser URLs.
+#   DriftMac-AppStore  Mac App Store. Sandboxed (APPSTORE compile flag).
+# Both ship the DriftMacFilter content-filter system extension for sites.
+name: DriftMac
+options:
+  bundleIdPrefix: com.sanghani.drift
+  deploymentTarget:
+    macOS: "26.0"
+  createIntermediateGroups: true
+configs:
+  Debug: debug
+  Release: release
+  StoreDebug: debug
+  StoreRelease: release
+settings:
+  base:
+    DEVELOPMENT_TEAM: 3YUK3GTP3T
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: minimal
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+    ENABLE_HARDENED_RUNTIME: YES
+  configs:
+    StoreDebug:
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: "DEBUG APPSTORE"
+    StoreRelease:
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: "APPSTORE"
+    Debug:
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: "DEBUG"
+packages:
+  Supabase:
+    url: https://github.com/supabase/supabase-swift
+    from: "2.20.0"
+targets:
+  DriftMac:
+    type: application
+    platform: macOS
+    sources:
+      - DriftMac
+      - Shared
+    configFiles:
+      Debug: Config/Shared.xcconfig
+      Release: Config/Shared.xcconfig
+      StoreDebug: Config/Shared.xcconfig
+      StoreRelease: Config/Shared.xcconfig
+    dependencies:
+      - package: Supabase
+      - target: DriftMacFilter
+        embed: true
+    info:
+      path: DriftMac/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: Drift
+        CFBundlePackageType: $(PRODUCT_BUNDLE_PACKAGE_TYPE)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.productivity
+        CFBundleURLTypes:
+          - CFBundleURLName: com.sanghani.drift.mac
+            CFBundleURLSchemes: [driftmac]
+        LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
+        DriftSupabaseURL: $(DRIFT_SUPABASE_URL)
+        DriftSupabaseAnonKey: $(DRIFT_SUPABASE_ANON_KEY)
+        DriftFilterBundleID: $(PRODUCT_BUNDLE_IDENTIFIER).filter
+        NSAppleEventsUsageDescription: Drift reads the address of your front browser tab to tell whether it is part of your current task. It stays on this Mac.
+        NSScreenCaptureUsageDescription: Drift reads the text of your front window on this Mac, with Apple's on-device model, to tell whether you are working on your task. Nothing is uploaded.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.sanghani.drift.mac
+        PRODUCT_NAME: Drift
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+      configs:
+        # Development profiles only grant plain content-filter-provider; the
+        # -systemextension value exists only in Developer ID profiles.
+        Debug:
+          CODE_SIGN_ENTITLEMENTS: DriftMac/Resources/DriftMac-Dev.entitlements
+        # Developer ID: profiles made by hand in the developer portal (Xcode
+        # can't create Developer ID profiles for this team automatically).
+        Release:
+          CODE_SIGN_ENTITLEMENTS: DriftMac/Resources/DriftMac-Direct.entitlements
+          CODE_SIGN_IDENTITY: "Developer ID Application"
+          CODE_SIGN_STYLE: Manual
+          PROVISIONING_PROFILE_SPECIFIER: "Drift Mac Developer ID"
+        StoreDebug:
+          CODE_SIGN_ENTITLEMENTS: DriftMac/Resources/DriftMac-Store.entitlements
+        StoreRelease:
+          CODE_SIGN_ENTITLEMENTS: DriftMac/Resources/DriftMac-Store.entitlements
+  DriftMacFilter:
+    type: system-extension
+    platform: macOS
+    sources:
+      - DriftMacFilter
+      - Shared
+    info:
+      path: DriftMacFilter/Info.plist
+      properties:
+        CFBundleDisplayName: Drift Site Filter
+        CFBundlePackageType: $(PRODUCT_BUNDLE_PACKAGE_TYPE)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
+        NSSystemExtensionUsageDescription: Drift blocks the websites you picked until you have earned screen time.
+        NetworkExtension:
+          NEMachServiceName: $(TeamIdentifierPrefix)com.sanghani.drift.mac.filter
+          NEProviderClasses:
+            com.apple.networkextension.filter-data: $(PRODUCT_MODULE_NAME).FilterDataProvider
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.sanghani.drift.mac.filter
+        PRODUCT_NAME: com.sanghani.drift.mac.filter
+        SKIP_INSTALL: YES
+      configs:
+        Debug:
+          CODE_SIGN_ENTITLEMENTS: DriftMacFilter/DriftMacFilter-Dev.entitlements
+        # Developer ID: profiles made by hand in the developer portal (Xcode
+        # can't create Developer ID profiles for this team automatically).
+        Release:
+          CODE_SIGN_ENTITLEMENTS: DriftMacFilter/DriftMacFilter-Direct.entitlements
+          CODE_SIGN_IDENTITY: "Developer ID Application"
+          CODE_SIGN_STYLE: Manual
+          PROVISIONING_PROFILE_SPECIFIER: "Drift Mac Filter Developer ID"
+        StoreDebug:
+          CODE_SIGN_ENTITLEMENTS: DriftMacFilter/DriftMacFilter-Store.entitlements
+        StoreRelease:
+          CODE_SIGN_ENTITLEMENTS: DriftMacFilter/DriftMacFilter-Store.entitlements
+schemes:
+  DriftMac:
+    build:
+      targets:
+        DriftMac: all
+    run:
+      config: Debug
+    archive:
+      config: Release
+  DriftMac-AppStore:
+    build:
+      targets:
+        DriftMac: all
+    run:
+      config: StoreDebug
+    archive:
+      config: StoreRelease

@@ -1,0 +1,5 @@
+// Public project values, the same ones supabase.js ships in the iPhone app.
+// The anon key is RLS-bounded and safe to ship. Never put the service role
+// key or any other secret here.
+DRIFT_SUPABASE_URL = https:/$()/kxsikaymdykepcniozlp.supabase.co
+DRIFT_SUPABASE_ANON_KEY = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt4c2lrYXltZHlrZXBjbmlvemxwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA1MzEzMDksImV4cCI6MjA5NjEwNzMwOX0.lORjy6XQNBASj28svb9cdqlh9mkvzxu1dy0f77_QrIs
