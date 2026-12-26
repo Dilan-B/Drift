@@ -46,5 +46,8 @@
  ],
  "{{username}} left the pact.": [
   "supabase/functions/pacts"
+ ],
+ "{{username}} commented": [
+  "supabase/functions/posts"
  ]
 }

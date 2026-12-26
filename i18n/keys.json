@@ -112,12 +112,16 @@
   "Friends.jsx:255"
  ],
  "Account deleted": [
-  "Drift.jsx:2948"
+  "Drift.jsx:2949"
  ],
  "Add": [
   "Drift.jsx:940",
   "Friends.jsx:151",
   "Friends.jsx:271"
+ ],
+ "Add a comment": [
+  "Comments.jsx:124",
+  "Comments.jsx:124"
  ],
  "Add a friend": [
   "Friends.jsx:132"
@@ -173,10 +177,10 @@
  ],
  "Allow photo access in Settings.": [
   "AICheckModal.jsx:213",
-  "ProfileScreen.jsx:151"
+  "ProfileScreen.jsx:173"
  ],
  "Allow the camera for Drift in Settings to record yourself.": [
-  "RecordScreen.jsx:64"
+  "RecordScreen.jsx:84"
  ],
  "Allowed apps": [
   "ParentConsent.jsx:140"
@@ -212,7 +216,7 @@
   "ParentConsent.jsx:141"
  ],
  "Apple Screen Time blocking requires a custom build of Drift.": [
-  "Drift.jsx:2818"
+  "Drift.jsx:2819"
  ],
  "Apple Screen Time blocking requires a custom build of Drift. Update Drift and try again.": [
   "BlockedAppsModal.jsx:58"
@@ -234,8 +238,8 @@
  ],
  "Apps locked": [
   "Drift.jsx:746",
-  "Drift.jsx:2762",
-  "RecordScreen.jsx:183"
+  "Drift.jsx:2763",
+  "RecordScreen.jsx:211"
  ],
  "Apps on {{display_name}}'s phone": [
   "ParentShell.jsx:377"
@@ -244,7 +248,7 @@
   "BlockedAppsModal.jsx:124"
  ],
  "Are you sure?": [
-  "ProfileScreen.jsx:235"
+  "ProfileScreen.jsx:257"
  ],
  "Ask a parent to set you up": [
   "OnboardingScreen.jsx:1092"
@@ -279,14 +283,15 @@
   "Drift.jsx:510"
  ],
  "Before you record": [
-  "RecordScreen.jsx:216"
+  "RecordScreen.jsx:244"
  ],
  "Block": [
   "Friends.jsx:41",
   "Friends.jsx:307"
  ],
  "Block @{{username}}": [
-  "Feed.jsx:112"
+  "Comments.jsx:94",
+  "Feed.jsx:111"
  ],
  "Block @{{username}}?": [
   "Friends.jsx:39"
@@ -297,21 +302,21 @@
  "Blocked apps": [
   "BlockedAppsModal.jsx:103",
   "BlockedAppsModal.jsx:180",
-  "ProfileScreen.jsx:332"
+  "ProfileScreen.jsx:359"
  ],
  "Blocked hours": [
   "Drift.jsx:826",
   "Drift.jsx:844",
-  "ProfileScreen.jsx:334"
+  "ProfileScreen.jsx:361"
  ],
  "Blocked people": [
-  "ProfileScreen.jsx:343"
+  "ProfileScreen.jsx:370"
  ],
  "Blocked.": [
   "ios/DriftShield"
  ],
  "Blocking": [
-  "ProfileScreen.jsx:326"
+  "ProfileScreen.jsx:353"
  ],
  "Breathe.": [
   "ios/DriftShield"
@@ -342,17 +347,17 @@
  ],
  "Cancel": [
   "AICheckModal.jsx:655",
-  "Drift.jsx:259",
-  "Drift.jsx:690"
+  "Comments.jsx:90",
+  "Drift.jsx:259"
  ],
  "Cancel my subscription": [
-  "ProfileScreen.jsx:317"
+  "ProfileScreen.jsx:344"
  ],
  "Change blocked apps": [
   "BlockedAppsModal.jsx:121"
  ],
  "Change photo": [
-  "ProfileScreen.jsx:279"
+  "ProfileScreen.jsx:301"
  ],
  "Check my proof": [
   "AICheckModal.jsx:663"
@@ -404,6 +409,10 @@
   "AICheckModal.jsx:546",
   "Drift.jsx:574"
  ],
+ "Comments": [
+  "Comments.jsx:36",
+  "Comments.jsx:101"
+ ],
  "Complete a task in Drift to unlock.": [
   "ios/DriftShield"
  ],
@@ -432,7 +441,7 @@
   "OnboardingScreen.jsx:690"
  ],
  "Could not delete account": [
-  "Drift.jsx:2950"
+  "Drift.jsx:2951"
  ],
  "Could not resend the email. Try again.": [
   "OnboardingScreen.jsx:648"
@@ -441,10 +450,10 @@
   "UsernameSetupModal.jsx:74"
  ],
  "Could not update profile photo.": [
-  "ProfileScreen.jsx:178"
+  "ProfileScreen.jsx:200"
  ],
  "Could not update username.": [
-  "ProfileScreen.jsx:218"
+  "ProfileScreen.jsx:240"
  ],
  "Could not verify email": [
   "Drift.jsx:1938"
@@ -476,11 +485,15 @@
  "Couldn't join the family. Try again.": [
   "OnboardingScreen.jsx:1232"
  ],
+ "Couldn't load comments. Tap to try again.": [
+  "Comments.jsx:119"
+ ],
  "Couldn't load posts": [
   "Feed.jsx:127"
  ],
  "Couldn't post. Check your connection and try again.": [
-  "Feed.jsx:157"
+  "Comments.jsx:80",
+  "Feed.jsx:159"
  ],
  "Couldn't reach the AI service. If you're on public Wi-Fi (a gym, café or campus network), it may be blocking Drift — turn Wi-Fi off to use cellular and try again.": [
   "AICheckModal.jsx:49"
@@ -519,7 +532,7 @@
   "OnboardingScreen.jsx:161"
  ],
  "DRIFT": [
-  "Drift.jsx:3100",
+  "Drift.jsx:3101",
   "OnboardingScreen.jsx:148"
  ],
  "Dark": [
@@ -532,21 +545,21 @@
   "Drift.jsx:2686"
  ],
  "Delete": [
+  "Comments.jsx:86",
   "Drift.jsx:691",
-  "Drift.jsx:703",
-  "FamilyProfile.jsx:31"
+  "Drift.jsx:703"
  ],
  "Delete account": [
   "FamilyProfile.jsx:85",
-  "ProfileScreen.jsx:242",
-  "ProfileScreen.jsx:358"
+  "ProfileScreen.jsx:264",
+  "ProfileScreen.jsx:385"
  ],
  "Delete account?": [
   "FamilyProfile.jsx:27",
-  "ProfileScreen.jsx:226"
+  "ProfileScreen.jsx:248"
  ],
  "Delete this post?": [
-  "Feed.jsx:102"
+  "Feed.jsx:101"
  ],
  "Delete this timelapse?": [
   "Recordings.jsx:19"
@@ -574,7 +587,7 @@
   "OnboardingScreen.jsx:183"
  ],
  "Do it without recording": [
-  "RecordScreen.jsx:67"
+  "RecordScreen.jsx:87"
  ],
  "Do it, then send a photo, a video or a few words.": [
   "TaskSession.jsx:74"
@@ -591,7 +604,7 @@
   "Drift.jsx:263"
  ],
  "Drift": [
-  "ProfileScreen.jsx:337"
+  "ProfileScreen.jsx:364"
  ],
  "Drift Balance": [
   "ios/DriftWidgets"
@@ -609,7 +622,7 @@
   "Drift.jsx:1550"
  ],
  "Drift can't see your camera": [
-  "RecordScreen.jsx:63"
+  "RecordScreen.jsx:83"
  ],
  "Drift checks when you arrive at places you've saved so it can suggest a task. This needs Always access to work in the background. Your location stays on your device and is never uploaded.": [
   "NSLocationAlwaysAndWhenInUseUsageDescription"
@@ -685,7 +698,7 @@
  ],
  "Enable Drift in Settings > Screen Time so Drift can block apps.": [
   "BlockedAppsModal.jsx:66",
-  "Drift.jsx:2815"
+  "Drift.jsx:2816"
  ],
  "End": [
   "Drift.jsx:903"
@@ -741,7 +754,7 @@
   "OnboardingScreen.jsx:1225"
  ],
  "Everything is free now, but Apple keeps charging you until you cancel.": [
-  "ProfileScreen.jsx:314"
+  "ProfileScreen.jsx:341"
  ],
  "Everything stored for {{name}}'s account. Nothing else is kept.": [
   "ParentConsent.jsx:135"
@@ -768,14 +781,14 @@
   "TutorialOverlay.jsx:127"
  ],
  "Finish unlocks in {{time}}": [
-  "RecordScreen.jsx:201",
+  "RecordScreen.jsx:229",
   "TaskSession.jsx:213"
  ],
  "Finish up. {{name}} will still be there.": [
   "ios/DriftShield"
  ],
  "Flip camera": [
-  "RecordScreen.jsx:187"
+  "RecordScreen.jsx:215"
  ],
  "Focus.": [
   "ios/DriftShield"
@@ -885,7 +898,7 @@
   "OnboardingScreen.jsx:1021"
  ],
  "I'm done": [
-  "RecordScreen.jsx:201",
+  "RecordScreen.jsx:229",
   "TaskSession.jsx:213"
  ],
  "I'm in": [
@@ -938,10 +951,10 @@
   "OnboardingScreen.jsx:1020"
  ],
  "Keep account": [
-  "ProfileScreen.jsx:240"
+  "ProfileScreen.jsx:262"
  ],
  "Keep going": [
-  "RecordScreen.jsx:160",
+  "RecordScreen.jsx:188",
   "TaskSession.jsx:191"
  ],
  "Keep holding": [
@@ -975,11 +988,20 @@
  "Letters, numbers, underscores only.": [
   "UsernameSetupModal.jsx:30"
  ],
+ "Lifetime hours": [
+  "ProfileScreen.jsx:333"
+ ],
  "Light": [
   "FamilyProfile.jsx:59"
  ],
+ "Like": [
+  "Comments.jsx:33"
+ ],
  "Lock in": [
   "Pact.jsx:77"
+ ],
+ "Longest session": [
+  "ProfileScreen.jsx:332"
  ],
  "Mail not set up": [
   "FeedbackModal.jsx:34"
@@ -992,7 +1014,7 @@
   "OnboardingScreen.jsx:92"
  ],
  "Making your timelapse…": [
-  "RecordScreen.jsx:195"
+  "RecordScreen.jsx:223"
  ],
  "Manage app access": [
   "ChildShell.jsx:134"
@@ -1009,7 +1031,7 @@
   "PaywallScreen.jsx:517"
  ],
  "More options": [
-  "Feed.jsx:71"
+  "postBits.jsx:24"
  ],
  "Name": [
   "ParentConsent.jsx:137"
@@ -1051,7 +1073,10 @@
   "Drift.jsx:851"
  ],
  "No camera found": [
-  "RecordScreen.jsx:63"
+  "RecordScreen.jsx:83"
+ ],
+ "No comments yet": [
+  "Comments.jsx:106"
  ],
  "No completed tasks yet.": [
   "FamilyUI.jsx:43"
@@ -1120,9 +1145,9 @@
   "Drift.jsx:1968"
  ],
  "Not now": [
-  "Feed.jsx:179",
+  "Feed.jsx:181",
   "Pact.jsx:78",
-  "RecordScreen.jsx:68"
+  "RecordScreen.jsx:88"
  ],
  "Not now.": [
   "ios/DriftShield"
@@ -1156,8 +1181,8 @@
  ],
  "Off": [
   "Drift.jsx:884",
-  "ProfileScreen.jsx:262",
-  "ProfileScreen.jsx:330"
+  "ProfileScreen.jsx:284",
+  "ProfileScreen.jsx:357"
  ],
  "On": [
   "Drift.jsx:884"
@@ -1175,7 +1200,7 @@
   "ParentConsent.jsx:68"
  ],
  "Only your friends can see it.": [
-  "Feed.jsx:175"
+  "Feed.jsx:177"
  ],
  "Open Drift on {{display_name}}'s phone and tap Manage app access.": [
   "ParentShell.jsx:387"
@@ -1185,7 +1210,7 @@
  ],
  "Open Settings": [
   "Drift.jsx:1553",
-  "RecordScreen.jsx:66"
+  "RecordScreen.jsx:86"
  ],
  "Open my email app": [
   "OnboardingScreen.jsx:841"
@@ -1235,7 +1260,7 @@
   "OnboardingScreen.jsx:1096"
  ],
  "Photo failed": [
-  "ProfileScreen.jsx:177"
+  "ProfileScreen.jsx:199"
  ],
  "Photo too large": [
   "AICheckModal.jsx:200"
@@ -1245,7 +1270,7 @@
   "UsernameSetupModal.jsx:27"
  ],
  "Pick another username.": [
-  "ProfileScreen.jsx:202"
+  "ProfileScreen.jsx:224"
  ],
  "Pick apps to block": [
   "BlockedAppsModal.jsx:103"
@@ -1283,15 +1308,15 @@
   "PaywallScreen.jsx:216"
  ],
  "Please try again later.": [
-  "Drift.jsx:2950"
+  "Drift.jsx:2951"
  ],
  "Please try again.": [
-  "Feed.jsx:23",
-  "Friends.jsx:41",
-  "Friends.jsx:107"
+  "Comments.jsx:83",
+  "Feed.jsx:20",
+  "Friends.jsx:41"
  ],
  "Post to friends": [
-  "Feed.jsx:178",
+  "Feed.jsx:180",
   "Recordings.jsx:34"
  ],
  "Post your timelapse, see theirs, or make a pact: your apps stay locked until you both finish a task.": [
@@ -1311,20 +1336,20 @@
   "OnboardingScreen.jsx:992"
  ],
  "Privacy policy": [
-  "ProfileScreen.jsx:344"
+  "ProfileScreen.jsx:371"
  ],
  "Profile": [
   "Drift.jsx:1077",
   "TutorialOverlay.jsx:273"
  ],
  "Profile photo storage is not set up yet. Run supabase/profile_challenge_updates.sql in Supabase, then try again.": [
-  "ProfileScreen.jsx:178"
+  "ProfileScreen.jsx:200"
  ],
  "Profile photos need the avatar_url database column. Run supabase/profile_challenge_updates.sql, then restart the app.": [
-  "ProfileScreen.jsx:178"
+  "ProfileScreen.jsx:200"
  ],
  "Prop your phone up so it can see you work. Keep Drift open: leaving pauses the clock.": [
-  "RecordScreen.jsx:217"
+  "RecordScreen.jsx:245"
  ],
  "Prove it": [
   "Drift.jsx:713"
@@ -1371,7 +1396,7 @@
   "TaskSession.jsx:87"
  ],
  "Recording": [
-  "RecordScreen.jsx:181"
+  "RecordScreen.jsx:209"
  ],
  "Redeem": [
   "RedeemCodeModal.jsx:216"
@@ -1398,14 +1423,18 @@
   "Drift.jsx:871"
  ],
  "Replay the tour": [
-  "ProfileScreen.jsx:338"
+  "ProfileScreen.jsx:365"
  ],
  "Report": [
-  "Feed.jsx:108",
-  "Feed.jsx:110"
+  "Comments.jsx:89",
+  "Comments.jsx:91",
+  "Feed.jsx:107"
+ ],
+ "Report this comment?": [
+  "Comments.jsx:89"
  ],
  "Report this post?": [
-  "Feed.jsx:108"
+  "Feed.jsx:107"
  ],
  "Request sent": [
   "Drift.jsx:1971"
@@ -1424,7 +1453,7 @@
  ],
  "Run: npx expo install expo-image-picker": [
   "AICheckModal.jsx:185",
-  "ProfileScreen.jsx:146"
+  "ProfileScreen.jsx:168"
  ],
  "Run: npx expo install expo-video-thumbnails, then rebuild the app. Photo and written proof still work.": [
   "AICheckModal.jsx:236"
@@ -1446,7 +1475,7 @@
  ],
  "Save": [
   "Drift.jsx:949",
-  "ProfileScreen.jsx:294"
+  "ProfileScreen.jsx:316"
  ],
  "Save PIN": [
   "ParentShell.jsx:230"
@@ -1455,20 +1484,20 @@
   "PaywallScreen.jsx:511"
  ],
  "Say something (optional)": [
-  "Feed.jsx:169"
+  "Feed.jsx:171"
  ],
  "Screen Time": [
-  "Drift.jsx:3197"
+  "Drift.jsx:3198"
  ],
  "Screen Time access": [
-  "ProfileScreen.jsx:330"
+  "ProfileScreen.jsx:357"
  ],
  "Screen Time access denied": [
   "BlockedAppsModal.jsx:65"
  ],
  "Screen Time access needed": [
   "Drift.jsx:1549",
-  "Drift.jsx:2814"
+  "Drift.jsx:2815"
  ],
  "Screen time": [
   "ParentConsent.jsx:139"
@@ -1486,6 +1515,7 @@
   "ParentShell.jsx:389"
  ],
  "Send": [
+  "Comments.jsx:128",
   "FeedbackModal.jsx:62",
   "Friends.jsx:140"
  ],
@@ -1494,7 +1524,7 @@
  ],
  "Send feedback": [
   "FeedbackModal.jsx:60",
-  "ProfileScreen.jsx:342"
+  "ProfileScreen.jsx:369"
  ],
  "Sent": [
   "Friends.jsx:151"
@@ -1550,10 +1580,10 @@
  "Sign out": [
   "FamilyProfile.jsx:82",
   "PaywallScreen.jsx:576",
-  "ProfileScreen.jsx:351"
+  "ProfileScreen.jsx:378"
  ],
  "Sign out?": [
-  "ProfileScreen.jsx:349"
+  "ProfileScreen.jsx:376"
  ],
  "Sign up with Google": [
   "OnboardingScreen.jsx:517"
@@ -1574,9 +1604,9 @@
   "notifications.js:189"
  ],
  "Something went wrong": [
-  "Feed.jsx:23",
-  "Friends.jsx:41",
-  "Pact.jsx:60"
+  "Comments.jsx:83",
+  "Feed.jsx:20",
+  "Friends.jsx:41"
  ],
  "Something went wrong. Check your connection and try again.": [
   "ParentConsent.jsx:52",
@@ -1589,7 +1619,7 @@
   "TutorialOverlay.jsx:31"
  ],
  "Start recording": [
-  "RecordScreen.jsx:209"
+  "RecordScreen.jsx:237"
  ],
  "Start {{trial}}-day free trial": [
   "PaywallScreen.jsx:538"
@@ -1598,24 +1628,24 @@
   "Drift.jsx:903"
  ],
  "Status: {{next}}. Open Settings -> Screen Time to grant access.": [
-  "Drift.jsx:3197"
+  "Drift.jsx:3198"
  ],
  "Still recording. Tap to wake.": [
-  "RecordScreen.jsx:226"
+  "RecordScreen.jsx:71"
  ],
  "Stillness is productive too.": [
   "ios/DriftShield"
  ],
  "Stop": [
-  "RecordScreen.jsx:161",
+  "RecordScreen.jsx:189",
   "TaskSession.jsx:192"
  ],
  "Stop task": [
-  "RecordScreen.jsx:203",
+  "RecordScreen.jsx:231",
   "TaskSession.jsx:214"
  ],
  "Stop this task?": [
-  "RecordScreen.jsx:159",
+  "RecordScreen.jsx:187",
   "TaskSession.jsx:190"
  ],
  "Stretch": [
@@ -1673,10 +1703,10 @@
   "OnboardingScreen.jsx:988"
  ],
  "Terms of use": [
-  "ProfileScreen.jsx:345"
+  "ProfileScreen.jsx:372"
  ],
  "Thank you for backing Drift": [
-  "ProfileScreen.jsx:312"
+  "ProfileScreen.jsx:339"
  ],
  "Thanks": [
   "FeedbackModal.jsx:48"
@@ -1733,7 +1763,7 @@
   "AICheckModal.jsx:410"
  ],
  "That username is taken.": [
-  "ProfileScreen.jsx:218"
+  "ProfileScreen.jsx:240"
  ],
  "That username is taken. Try another.": [
   "OnboardingScreen.jsx:688",
@@ -1774,13 +1804,14 @@
   "PaywallScreen.jsx:217"
  ],
  "The video stays on your phone unless you post it. Five still pictures are sent to be checked.": [
-  "RecordScreen.jsx:218"
+  "RecordScreen.jsx:246"
  ],
  "They won't be told.": [
   "Friends.jsx:227"
  ],
  "This can't be posted. Drift doesn't allow nudity, violence or hate.": [
-  "Feed.jsx:155"
+  "Comments.jsx:77",
+  "Feed.jsx:157"
  ],
  "This can't be undone.": [
   "Swipeable.jsx:27"
@@ -1789,7 +1820,7 @@
   "RedeemCodeModal.jsx:155"
  ],
  "This deletes your Drift account and signs you out. This cannot be undone.": [
-  "ProfileScreen.jsx:227"
+  "ProfileScreen.jsx:249"
  ],
  "This doesn't count as an attempt — we just need one detail to be sure.": [
   "AICheckModal.jsx:560"
@@ -1818,6 +1849,9 @@
  "This permanently removes your Drift account. This can't be undone.": [
   "FamilyProfile.jsx:28"
  ],
+ "This post isn't available anymore.": [
+  "Comments.jsx:79"
+ ],
  "This sign-in method isn't enabled yet. Contact support.": [
   "OnboardingScreen.jsx:547"
  ],
@@ -1842,7 +1876,7 @@
   "ios/DriftMonitor"
  ],
  "Timing is approximate": [
-  "Drift.jsx:3287"
+  "Drift.jsx:3288"
  ],
  "Today": [
   "Drift.jsx:768",
@@ -1898,7 +1932,7 @@
   "UsernameSetupModal.jsx:101"
  ],
  "Unblock @{{username}}": [
-  "ProfileScreen.jsx:140"
+  "ProfileScreen.jsx:162"
  ],
  "Unexpected response from the AI service.": [
   "AICheckModal.jsx:471"
@@ -1942,22 +1976,22 @@
  ],
  "Username": [
   "OnboardingScreen.jsx:905",
-  "ProfileScreen.jsx:188",
-  "ProfileScreen.jsx:290"
+  "ProfileScreen.jsx:210",
+  "ProfileScreen.jsx:312"
  ],
  "Username can be at most 20 characters.": [
   "OnboardingScreen.jsx:366",
   "ProfileScreen.jsx:36"
  ],
  "Username failed": [
-  "ProfileScreen.jsx:218"
+  "ProfileScreen.jsx:240"
  ],
  "Username must be at least 3 characters.": [
   "OnboardingScreen.jsx:365",
   "ProfileScreen.jsx:35"
  ],
  "Username taken": [
-  "ProfileScreen.jsx:202"
+  "ProfileScreen.jsx:224"
  ],
  "Uses {{minutes}} minutes of work": [
   "TaskSession.jsx:116"
@@ -1999,7 +2033,7 @@
   "Pact.jsx:47"
  ],
  "Wake the screen": [
-  "RecordScreen.jsx:224"
+  "RecordScreen.jsx:68"
  ],
  "Want screen time?": [
   "TaskSession.jsx:129"
@@ -2162,14 +2196,15 @@
   "Friends.jsx:39"
  ],
  "You won't earn anything for the time so far.": [
-  "RecordScreen.jsx:159",
+  "RecordScreen.jsx:187",
   "TaskSession.jsx:190"
  ],
  "You won't see it again, and we'll look at it within a day.": [
-  "Feed.jsx:108"
+  "Comments.jsx:89",
+  "Feed.jsx:107"
  ],
  "You'll need to sign back in to access your data.": [
-  "ProfileScreen.jsx:349"
+  "ProfileScreen.jsx:376"
  ],
  "You're Pro 🎉": [
   "RedeemCodeModal.jsx:128"
@@ -2186,6 +2221,9 @@
  "You've already redeemed this code — your access is unchanged.": [
   "RedeemCodeModal.jsx:135"
  ],
+ "You've commented a lot today. Try again tomorrow.": [
+  "Comments.jsx:78"
+ ],
  "You've done a lot of AI Checks. Try again in a little while.": [
   "AICheckModal.jsx:477"
  ],
@@ -2193,7 +2231,7 @@
   "AICheckModal.jsx:424"
  ],
  "You've posted a lot today. Try again tomorrow.": [
-  "Feed.jsx:156"
+  "Feed.jsx:158"
  ],
  "You, and your child. It's never public, sold or used for ads. It's stored by Supabase (our database host, in the US) and notifications are delivered through Apple. Both are bound to keep it confidential and use it only to run Drift.": [
   "ParentConsent.jsx:69"
@@ -2208,7 +2246,7 @@
   "FamilyProfile.jsx:51"
  ],
  "Your account has been successfully deleted.": [
-  "Drift.jsx:2948"
+  "Drift.jsx:2949"
  ],
  "Your answer…": [
   "AICheckModal.jsx:555"
@@ -2248,7 +2286,7 @@
   "FeedbackModal.jsx:48"
  ],
  "Your friends won't see it anymore.": [
-  "Feed.jsx:102"
+  "Feed.jsx:101"
  ],
  "Your kid": [
   "ParentConsent.jsx:106",
@@ -2277,10 +2315,10 @@
   "PaywallScreen.jsx:518"
  ],
  "Your profile, tasks, history, friends and photo are permanently erased.": [
-  "ProfileScreen.jsx:238"
+  "ProfileScreen.jsx:260"
  ],
  "Your profile, tasks, history, friends and photo are permanently erased. Cancel your Drift Pro subscription separately in iPhone Settings → Apple ID → Subscriptions.": [
-  "ProfileScreen.jsx:237"
+  "ProfileScreen.jsx:259"
  ],
  "Your progress saves across devices.": [
   "OnboardingScreen.jsx:898"
@@ -2308,16 +2346,16 @@
   "Drift.jsx:753"
  ],
  "iOS checks blocked apps about every 15 minutes, so they can lock or unlock a little late. That's normal.": [
-  "Drift.jsx:3288"
+  "Drift.jsx:3289"
  ],
  "locked": [
-  "Drift.jsx:3132"
+  "Drift.jsx:3133"
  ],
  "minutes": [
   "TaskSession.jsx:111"
  ],
  "no time": [
-  "Drift.jsx:3132"
+  "Drift.jsx:3133"
  ],
  "or": [
   "OnboardingScreen.jsx:487"
@@ -2363,7 +2401,7 @@
   "TaskSession.jsx:244"
  ],
  "{{minutes}} minutes": [
-  "Feed.jsx:69",
+  "Feed.jsx:57",
   "Recordings.jsx:65",
   "TutorialOverlay.jsx:106"
  ],
@@ -2416,6 +2454,9 @@
  "{{username}} can't right now.": [
   "Pact.jsx:92",
   "supabase/functions/pacts"
+ ],
+ "{{username}} commented": [
+  "supabase/functions/posts"
  ],
  "{{username}} finished": [
   "supabase/functions/pacts"

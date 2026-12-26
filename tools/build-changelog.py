@@ -582,6 +582,12 @@ ROWS = [
     ("2026-12-25", "—", "Bug Fix", "Friends", "Removing a friend did nothing if you had sent the request",
      "Only the receiver's updates passed the row policy, and the failed one returned no error. Either side can now remove (schema_v31).",
      "2.0.0", "SQL migration"),
+    ("2026-12-25", "—", "Feature", "Friends", "Like and comment on friends' posts",
+     "Heart and comments under each post. Comments are screened before anyone sees them, can be reported, and the author or the owner of the post can delete them. The owner gets a notification. schema_v32.", "2.0.0", "SQL migration"),
+    ("2026-12-25", "—", "Feature", "Profile", "Longest session and lifetime hours",
+     "Counted on the server from finished tasks. The time really worked is now stored (tasks.worked_minutes); tasks finished before this count as planned.", "2.0.0", "SQL migration"),
+    ("2026-12-25", "—", "Feature", "Recording", "Screen goes black 2 seconds into a recording",
+     "Was a dim screen after 15 seconds. Stills come from the camera's own frames, so recording carries on. A tap wakes it for 5 seconds. iOS 27 keeps the clock and battery lit.", "2.0.0", "—"),
 ]
 
 HEADERS = ["Date", "Commit", "Type", "Area", "Change", "Details", "Release", "Needs"]

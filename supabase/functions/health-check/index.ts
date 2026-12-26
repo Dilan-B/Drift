@@ -153,6 +153,22 @@ serve(async (req: Request) => {
     }
   }
 
+  const { count: words, error: wordsErr } = await supabase
+    .from("comment_reports").select("id", { count: "exact", head: true }).is("handled_at", null);
+  if (!wordsErr) {
+    checked.add("comment_reports");
+    if (words) {
+      findings.push({
+        key: "comment_reports", severity: "critical",
+        title: `${words} reported comment${words > 1 ? "s" : ""} to review within 24 hours`,
+        detail:
+          `See them in the SQL editor:\n  select r.id, c.body from comment_reports r join post_comments c on c.id = r.comment_id where r.handled_at is null;\n` +
+          `Then take it down (true) or put it back (false):\n` +
+          `  select moderate_comment('<report id>', true);`,
+      });
+    }
+  }
+
   // ── 2. Canary ─────────────────────────────────────────────
   const openaiKey = Deno.env.get("OPENAI_API_KEY");
   if (body.force || since("canary", "last_run_at") >= CANARY_EVERY_MS) {

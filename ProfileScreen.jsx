@@ -1,6 +1,6 @@
 /**
  * ProfileScreen.jsx
- * The Profile tab: you, your timelapses, what gets blocked, and settings.
+ * The Profile tab: you, your hours, your timelapses, what gets blocked, and settings.
  */
 import React, { useEffect, useState } from "react";
 import steady from "./steady";
@@ -13,7 +13,7 @@ import { cached, invalidateCache, rateLimited } from "./apiGuards";
 import { getBlockedSelectionCount } from "./blockedApps";
 import FeedbackModal from "./FeedbackModal";
 import { Avatar } from "./Friends";
-import { menu } from "./Feed";
+import { menu } from "./postBits";
 import { listBlocked, unblockUser } from "./posts";
 import Recordings from "./Recordings";
 import { CheckIcon, ClockIcon, LockIcon, PhoneIcon, SparkleIcon } from "./Icons";
@@ -76,6 +76,18 @@ function Pencil({ color, size = 15 }) {
   );
 }
 
+const span = (m) => (m < 60 ? `${m}m` : m % 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${Math.floor(m / 60)}h`);
+
+function Stat({ value, label, dark }) {
+  const { ink, paper } = getTheme(dark);
+  return (
+    <View accessible style={{ flex: 1, borderRadius: 30, padding: 18, backgroundColor: paper.card }}>
+      <Text adjustsFontSizeToFit minimumFontScale={0.6} numberOfLines={1} style={{ fontFamily: FF.display, fontSize: 32, letterSpacing: -1, color: ink.deep }}>{value}</Text>
+      <Text style={{ fontFamily: FF.bodyMed, fontSize: 14.5, lineHeight: 19, color: ink.mid, marginTop: 2 }}>{label}</Text>
+    </View>
+  );
+}
+
 function Group({ i, title, children, dark }) {
   const { ink, paper } = getTheme(dark);
   return (
@@ -129,6 +141,16 @@ export default steady(function ProfileScreen({
       }).catch(() => {});
     return () => { cancelled = true; };
   }, [userId]);
+
+  // Server totals, so they survive a new phone. A failed refresh keeps the last ones.
+  const [work, setWork] = useState(null);
+  useEffect(() => { setWork(null); }, [userId]);
+  useEffect(() => {
+    if (!visible || !userId) return;
+    let on = true;
+    supabase.rpc("my_work_stats").maybeSingle().then(({ data }) => { if (on && data) setWork(data); }, () => {});
+    return () => { on = false; };
+  }, [visible, userId]);
 
   // The picker is a system sheet, so nothing tells us the count changed.
   const refreshBlocked = () => getBlockedSelectionCount().then(setBlockedCount).catch(() => {});
@@ -304,6 +326,11 @@ export default steady(function ProfileScreen({
             )}
             <Text style={{ fontFamily: FF.body, fontSize: 14, color: ink.mid, marginTop: 4 }} numberOfLines={1}>{userEmail}</Text>
           </View>
+        </Reanimated.View>
+
+        <Reanimated.View entering={rise(1)} style={{ flexDirection: "row", gap: 12, marginBottom: 12 }}>
+          <Stat value={work ? span(work.longest_minutes) : "–"} label={tr("Longest session")} dark={dark} />
+          <Stat value={work ? span(work.total_minutes) : "–"} label={tr("Lifetime hours")} dark={dark} />
         </Reanimated.View>
 
         {/* The app can't cancel an Apple subscription, and they'd be paying for nothing. */}

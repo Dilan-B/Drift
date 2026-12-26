@@ -6,8 +6,12 @@
 //   Until the row exists nobody else can read the files (schema_v31_friends.sql).
 // POST { action: "delete", id }
 //   Soft-deletes the row and removes the files.
+// POST { action: "comment", id, post, body }
+//   Screens the words, saves them, and tells the owner of the post.
+// POST { action: "uncomment", id }
+//   Takes a comment down: your own, or anyone's on your post.
 //
-// The only way a post is ever created: clients have no write access to `posts`.
+// The only way a post or comment is ever created: clients can't write either.
 //
 // Screening is OpenAI's moderation endpoint (free). It can't watch video, so we
 // send the uploaded still plus two stills the app took from the same session. A
@@ -17,9 +21,11 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { encode } from "https://deno.land/std@0.168.0/encoding/base64.ts";
 import { MODERATION_MODEL } from "../_shared/openai.ts";
+import { tell } from "../_shared/push.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const POSTS_A_DAY = 20;
+const COMMENTS_A_DAY = 100;
 const MAX_FRAMES = 2;
 const FRAME_MAX_CHARS = 440_000;
 
@@ -60,10 +66,11 @@ serve(async (req: Request) => {
   try {
     const auth = req.headers.get("Authorization");
     if (!auth) return json({ error: "Unauthorized" }, 401);
-    const { data: { user } } = await createClient(
+    const mine = createClient(
       Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!,
       { global: { headers: { Authorization: auth } } },
-    ).auth.getUser();
+    );
+    const { data: { user } } = await mine.auth.getUser();
     if (!user) return json({ error: "Unauthorized" }, 401);
     if (!user.email_confirmed_at) return json({ error: "email_not_verified" }, 403);
 
@@ -84,6 +91,32 @@ serve(async (req: Request) => {
         if (gone) console.error("posts: files not removed");
       }
       return json({ ok: true });
+    }
+    if (body.action === "uncomment") {
+      const { data: it } = await admin.from("post_comments").select("user_id, posts(user_id)").eq("id", id).maybeSingle();
+      const owner = (it?.posts as unknown as { user_id: string } | null)?.user_id;
+      if (!it || (it.user_id !== user.id && owner !== user.id)) return no("gone");
+      const { error } = await admin.from("post_comments").update({ deleted_at: new Date().toISOString() }).eq("id", id).is("deleted_at", null);
+      return error ? no("save_failed") : json({ ok: true });
+    }
+    if (body.action === "comment") {
+      const postId = String(body.post ?? "").toLowerCase(), said = text(body.body, 300);
+      if (!UUID.test(postId) || !said) return json({ error: "bad_request" }, 400);
+      // Read AS the caller: the posts policy decides who may comment.
+      const { data: post } = await mine.from("posts").select("id, user_id").eq("id", postId).maybeSingle();
+      if (!post) return no("gone");
+      const { data: before } = await admin.from("post_comments").select("user_id").eq("id", id).maybeSingle();
+      if (before) return before.user_id === user.id ? json({ ok: true, id }) : json({ error: "bad_request" }, 400);
+      const { count } = await admin.from("post_comments").select("id", { count: "exact", head: true })
+        .eq("user_id", user.id).gte("created_at", new Date(Date.now() - 86_400_000).toISOString());
+      if ((count ?? 0) >= COMMENTS_A_DAY) return no("limit");
+      const fine = await allowed([{ type: "text", text: said }]);
+      if (fine === false) return no("flagged");
+      if (fine === null) return no("busy");
+      const { error } = await admin.from("post_comments").insert({ id, post_id: postId, user_id: user.id, body: said });
+      if (error) return no("save_failed");
+      if (post.user_id !== user.id) await tell(admin, post.user_id, user.id, "{{username}} commented", "", said);
+      return json({ ok: true, id });
     }
     if (body.action !== "publish") return json({ error: "bad_request" }, 400);
 

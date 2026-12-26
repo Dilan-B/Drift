@@ -42,7 +42,7 @@ export function confirmBlock({ id, username }, onDone) {
   ]);
 }
 
-function Sheet({ visible, onClose, dark, children }) {
+export function Sheet({ visible, onClose, dark, children }) {
   const { paper } = getTheme(dark);
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>

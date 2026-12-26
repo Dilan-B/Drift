@@ -2,7 +2,8 @@
  * RecordScreen.jsx
  * Film yourself working. The camera takes a silent still every few seconds
  * (recordings.js turns them into a ten-second timelapse) and the clock only
- * runs while Drift is open. The screen goes dark after a while to save battery.
+ * runs while Drift is open. The screen goes black two seconds in to save
+ * battery; stills come from the camera's own frames, so they carry on.
  */
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, AppState, Linking, Pressable, StatusBar, StyleSheet, Text, View } from "react-native";
@@ -20,7 +21,9 @@ import { addFrame, dropRecording, finishRecording, frameEvery, recordedMs, start
 import Tip, { useTip } from "./Tip";
 import { tr } from "./i18n";
 
-const DIM_AFTER_MS = 15_000;
+const DIM_AFTER_MS = 2_000;
+const AWAKE_MS = 5_000; // after a tap: long enough to read the clock and press a button
+const HINT_MS = 3_000;
 
 function Scrim({ up, height }) {
   return (
@@ -54,6 +57,23 @@ function RecDot() {
   useEffect(() => { o.value = withRepeat(withTiming(0.25, { duration: 900 }), -1, true); }, [o]);
   const a = useAnimatedStyle(() => ({ opacity: o.value }));
   return <Animated.View style={[{ width: 10, height: 10, borderRadius: 5, backgroundColor: "#FF4B4B" }, a]} />;
+}
+
+/** Black over everything. Says so for a moment, then nothing on it is lit or moving. */
+function Dark({ onWake }) {
+  const [hint, setHint] = useState(true);
+  useEffect(() => { const id = setTimeout(() => setHint(false), HINT_MS); return () => clearTimeout(id); }, []);
+  return (
+    <Animated.View entering={FadeIn.duration(500)} exiting={FadeOut.duration(200)} style={[StyleSheet.absoluteFill, { backgroundColor: "#000000" }]}>
+      <Pressable onPress={onWake} accessibilityRole="button" accessibilityLabel={tr("Wake the screen")} style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
+        {hint && (
+          <Animated.View exiting={FadeOut.duration(600)}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8, opacity: 0.5 }}><RecDot /><Text style={st.hint}>{tr("Still recording. Tap to wake.")}</Text></View>
+          </Animated.View>
+        )}
+      </Pressable>
+    </Animated.View>
+  );
 }
 
 /** Can't film: say why, and offer the way out. */
@@ -92,7 +112,9 @@ function Recorder({ session, userId, onRunning, onFinish, onCancel, onFallback }
   const [saving, setSaving] = useState(false);
   const [dim, setDim] = useState(false);
   const clock = useRef({ base: 0, since: 0, frameAt: 0, busy: false });
-  const touched = useRef(Date.now());
+  const dimAt = useRef(0);
+  const dark = useRef(false);
+  dark.current = dim;
 
   useEffect(() => { if (!hasPermission) requestPermission().finally(() => setAsked(true)); }, [hasPermission, requestPermission]);
 
@@ -118,11 +140,12 @@ function Recorder({ session, userId, onRunning, onFinish, onCancel, onFallback }
     if (!live) return;
     const c = clock.current, every = frameEvery(task.minutes);
     c.since = Date.now();
-    touched.current = Date.now();
+    dimAt.current = Date.now() + DIM_AFTER_MS;
+    setDim(false);
     const tick = async () => {
       const ms = Math.min(total, c.base + Date.now() - c.since);
-      setElapsed(ms);
-      if (Date.now() - touched.current > DIM_AFTER_MS) setDim(true);
+      if (!dark.current || ms >= total) setElapsed(ms); // nothing to redraw under the black
+      if (ms < total && Date.now() >= dimAt.current) setDim(true);
       if (c.busy || ms < c.frameAt || !cam.current) return;
       c.busy = true;
       try {
@@ -137,7 +160,7 @@ function Recorder({ session, userId, onRunning, onFinish, onCancel, onFallback }
   }, [live, task.id, task.minutes, total]);
 
   const complete = elapsed >= total;
-  useEffect(() => { if (complete) { impact("Heavy"); setDim(false); touched.current = Infinity; } }, [complete]);
+  useEffect(() => { if (complete) { impact("Heavy"); setDim(false); } }, [complete]);
 
   const start = async () => {
     await startRecording(task.id);
@@ -145,7 +168,12 @@ function Recorder({ session, userId, onRunning, onFinish, onCancel, onFallback }
     setRunning(true);
     onRunning();
   };
-  const wake = () => { touched.current = complete ? Infinity : Date.now(); setDim(false); };
+  const stayAwake = () => { dimAt.current = Date.now() + AWAKE_MS; };
+  const wake = () => {
+    stayAwake();
+    if (live) setElapsed(Math.min(total, clock.current.base + Date.now() - clock.current.since));
+    setDim(false);
+  };
 
   const finish = useCallback(async () => {
     setSaving(true);
@@ -168,7 +196,8 @@ function Recorder({ session, userId, onRunning, onFinish, onCancel, onFallback }
   const wait = msUntilFinishable({ startedAt: 0, plannedMinutes: task.minutes, now: elapsed });
   const ready = wait <= 0;
   return (
-    <View style={[st.fill, { backgroundColor: "#070B2A" }]} onTouchStart={() => { if (touched.current !== Infinity) touched.current = Date.now(); }}>
+    <View style={[st.fill, { backgroundColor: "#070B2A" }]} onTouchStart={stayAwake}>
+      {/* iOS 27 ignores `hidden`: the clock and battery stay lit there. */}
       <StatusBar barStyle="light-content" hidden={dim} />
       <camera.Camera ref={cam} style={StyleSheet.absoluteFill} device={device} format={format} isActive={front && !saving} video audio={false} />
       <Scrim height={270} /><Scrim up height={340} />
@@ -178,7 +207,7 @@ function Recorder({ session, userId, onRunning, onFinish, onCancel, onFallback }
           <Text style={st.title} numberOfLines={2}>{task.title}</Text>
           {running && (
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 8 }}>
-              <RecDot /><Text style={st.hint}>{tr("Recording")}</Text>
+              {!dim && <RecDot />}<Text style={st.hint}>{tr("Recording")}</Text>
               <View style={{ width: 6 }} />
               <LockIcon size={14} color="#FFFFFF" strokeWidth={2.3} /><Text style={st.hint}>{tr("Apps locked")}</Text>
             </View>
@@ -219,14 +248,7 @@ function Recorder({ session, userId, onRunning, onFinish, onCancel, onFallback }
         ]} />
       )}
 
-      {dim && running && !saving && (
-        <Animated.View entering={FadeIn.duration(900)} exiting={FadeOut.duration(200)} style={[StyleSheet.absoluteFill, { backgroundColor: "#000000" }]}>
-          <Pressable onPress={wake} accessibilityLabel={tr("Wake the screen")} style={{ flex: 1, alignItems: "center", justifyContent: "center", gap: 12 }}>
-            <Text allowFontScaling={false} style={{ fontFamily: FF.num, fontSize: 40, color: "rgba(255,255,255,0.34)" }}>{clockText((total - elapsed) / 1000)}</Text>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 8, opacity: 0.45 }}><RecDot /><Text style={st.hint}>{tr("Still recording. Tap to wake.")}</Text></View>
-          </Pressable>
-        </Animated.View>
-      )}
+      {dim && running && !saving && <Dark onWake={wake} />}
     </View>
   );
 }

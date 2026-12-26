@@ -10,7 +10,7 @@
 // A push that fails is not an error: the app also listens for changes.
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { pushText } from "../_shared/push_i18n.ts";
+import { tell } from "../_shared/push.ts";
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const REASONS = ["not_friends", "busy", "limit", "gone"];
@@ -25,28 +25,6 @@ const cors = {
 };
 const json = (b: unknown, status = 200) =>
   new Response(JSON.stringify(b), { status, headers: { ...cors, "Content-Type": "application/json" } });
-
-// deno-lint-ignore no-explicit-any
-async function tell(admin: any, to: string, from: string, title: string, body: string) {
-  try {
-    const [{ data: me }, { data: phones }] = await Promise.all([
-      admin.from("profiles").select("username").eq("id", from).maybeSingle(),
-      admin.from("push_tokens").select("expo_push_token, locale").eq("user_id", to),
-    ]);
-    if (!phones?.length) return;
-    const who = { username: me?.username || "Drift" };
-    const r = await fetch("https://exp.host/--/api/v2/push/send", {
-      method: "POST",
-      headers: { Accept: "application/json", "Content-Type": "application/json" },
-      body: JSON.stringify(phones.map((p: { expo_push_token: string; locale: string | null }) => ({
-        to: p.expo_push_token, sound: "default",
-        title: pushText(p.locale || "en", title, who), body: pushText(p.locale || "en", body, who),
-      }))),
-      signal: AbortSignal.timeout(8000),
-    });
-    if (!r.ok) console.error(`pacts: push HTTP ${r.status}`);
-  } catch (e) { console.error(`pacts: push ${(e as Error)?.name}`); }
-}
 
 serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });

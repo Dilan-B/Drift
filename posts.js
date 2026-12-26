@@ -25,16 +25,51 @@ async function headers() {
   return { apikey: SUPABASE_ANON, Authorization: `Bearer ${data?.session?.access_token || ""}` };
 }
 
-/** Newest first, yours and your friends'. Throws if it can't be reached. */
-export async function loadFeed() {
+/** Newest first, yours and your friends', with likes and comment counts. Throws if it can't be reached. */
+export async function loadFeed(uid) {
   const { data, error } = await supabase.from("posts")
-    .select("id, user_id, title, note, minutes, has_clip, created_at, profiles!posts_user_id_fkey(username, avatar_url)")
+    .select("id, user_id, title, note, minutes, has_clip, created_at, profiles!posts_user_id_fkey(username, avatar_url), post_likes(user_id), post_comments(id)")
+    .is("post_likes.removed_at", null)
     .order("created_at", { ascending: false }).limit(30);
   if (error) throw error;
   const keep = new Set(data.map((p) => p.id));
   FS.readDirectoryAsync(cacheDir()).then((names) => names.filter((n) => !keep.has(n.slice(0, 36)))
     .forEach((n) => FS.deleteAsync(cacheDir() + n, { idempotent: true }))).catch(() => {});
-  return data;
+  return data.map(({ post_likes: likes, post_comments: comments, ...p }) => ({
+    ...p, likes: likes.length, liked: likes.some((l) => l.user_id === uid), comments: comments.length,
+  }));
+}
+
+export async function likePost(uid, id, on) {
+  const { error } = await supabase.from("post_likes")
+    .upsert({ post_id: id, user_id: uid, removed_at: on ? null : new Date().toISOString() }, { onConflict: "post_id,user_id" });
+  return !error;
+}
+
+/** Oldest first. Throws if it can't be reached. */
+export async function loadComments(postId) {
+  const { data, error } = await supabase.from("post_comments")
+    .select("id, user_id, body, created_at, profiles!post_comments_user_id_fkey(username, avatar_url)")
+    .eq("post_id", postId).order("created_at", { ascending: false }).limit(200);
+  if (error) throw error;
+  return data.reverse();
+}
+
+/** Resolves to null once it's up, or why not: "flagged" | "limit" | "gone" | "failed". */
+export async function addComment(postId, body) {
+  const { data } = await supabase.functions.invoke("posts", { body: { action: "comment", id: randomUUID(), post: postId, body } }).catch(() => ({}));
+  if (data?.ok) return null;
+  return ["flagged", "limit", "gone"].includes(data?.reason) ? data.reason : "failed";
+}
+
+export async function deleteComment(id) {
+  const { data } = await supabase.functions.invoke("posts", { body: { action: "uncomment", id } }).catch(() => ({}));
+  return !!data?.ok;
+}
+
+export async function reportComment(uid, id) {
+  const { error } = await supabase.from("comment_reports").insert({ comment_id: id, reporter_id: uid });
+  return !error || error.code === "23505";
 }
 
 const loading = new Map();

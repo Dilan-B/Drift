@@ -188,6 +188,10 @@ extensions never hit this because their Info.plists don't declare these keys.
 - `posts.js`, `Feed.jsx`, `Timelapse.jsx`, `functions/posts` — timelapses posted to friends. Only the
   edge function writes `posts` (it screens first). Reports arrive by health-check email; close one with
   `select moderate_report('<id>', <take it down?>)`, within 24 hours.
+- `Comments.jsx` — likes and comments on posts (`schema_v32`). Likes are written by the client under RLS;
+  comments only by `functions/posts`, which screens the words. Reports: `moderate_comment('<id>', <take it down?>)`.
+- Profile totals (longest session, lifetime hours) come from `my_work_stats()`. `tasks.minutes` is the plan;
+  `tasks.worked_minutes` is what was really worked, set once by `log_work()` after proof.
 - `usePact.js`, `Pact.jsx`, `functions/pacts` — pacts: two friends stay locked until both prove a task.
   `held` feeds `useDailyLoop`, the only thing that decides whether apps are locked. A side is done when
   verify-task stamps `tasks.verified_at` (trigger in `schema_v31`), so nothing a client sends counts.

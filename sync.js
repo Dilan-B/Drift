@@ -147,6 +147,12 @@ export async function completeTaskRow(userId, taskId) {
   invalidateCache(`tasks_${userId}`);
 }
 
+/** The time really worked, for the Profile totals. Missing it, the planned time counts. */
+export async function logWork(taskId, minutes) {
+  const { error } = await supabase.rpc("log_work", { p_task: taskId, p_minutes: Math.round(minutes) });
+  if (error) console.warn("logWork:", error.message);
+}
+
 // SOFT delete — never .delete()
 export async function softDeleteTask(userId, taskId) {
   if (!userId || !taskId) return;

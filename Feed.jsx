@@ -4,32 +4,20 @@
  * sheet that posts one of yours. Data: posts.js.
  */
 import React, { memo, useCallback, useEffect, useRef, useState } from "react";
-import { ActionSheetIOS, ActivityIndicator, Alert, FlatList, Image, Keyboard, Platform, RefreshControl, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Alert, FlatList, Image, Keyboard, RefreshControl, StyleSheet, Text, TextInput, View } from "react-native";
 import Animated, { Easing, FadeIn, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
-import Svg, { Circle, Defs, LinearGradient, Rect, Stop } from "react-native-svg";
+import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import steady from "./steady";
 import Friends, { Avatar, confirmBlock } from "./Friends";
 import Timelapse from "./Timelapse";
 import { Button, Sheet, useTip } from "./Tip";
-import { Press } from "./Motion";
 import { FF, FIRE, getTheme } from "./theme";
-import { deletePost, loadFeed, onPosted, postFile, publish, reportPost } from "./posts";
-import { getLanguage, tr } from "./i18n";
+import CommentsSheet, { PostActions } from "./Comments";
+import { deletePost, likePost, loadFeed, onPosted, postFile, publish, reportPost } from "./posts";
+import { Dots, menu, when } from "./postBits";
+import { tr } from "./i18n";
 
-const when = (iso) => {
-  const d = new Date(iso), today = d.toDateString() === new Date().toDateString();
-  return d.toLocaleString(getLanguage(), today ? { hour: "numeric", minute: "2-digit" } : { month: "short", day: "numeric" });
-};
 const oops = () => Alert.alert(tr("Something went wrong"), tr("Please try again."));
-
-/** A system menu; `items` are [label, onPress, destructive]. */
-export function menu(items) {
-  if (Platform.OS !== "ios") return Alert.alert("", "", [...items.map(([text, onPress]) => ({ text, onPress })), { text: tr("Cancel"), style: "cancel" }]);
-  ActionSheetIOS.showActionSheetWithOptions({
-    options: [...items.map((i) => i[0]), tr("Cancel")], cancelButtonIndex: items.length,
-    destructiveButtonIndex: items.flatMap((i, n) => (i[2] ? [n] : [])),
-  }, (n) => items[n]?.[1]());
-}
 
 /** Keeps the name readable over a bright room. */
 const Shade = memo(() => (
@@ -39,7 +27,7 @@ const Shade = memo(() => (
   </Svg>
 ));
 
-const Card = memo(function Card({ post, playing, onMenu, dark }) {
+const Card = memo(function Card({ post, playing, onMenu, onLike, onComments, dark }) {
   const { ink } = getTheme(dark);
   const [still, setStill] = useState(null);
   const [clip, setClip] = useState(null);
@@ -68,12 +56,11 @@ const Card = memo(function Card({ post, playing, onMenu, dark }) {
             <Text style={{ fontFamily: FF.bodyBold, fontSize: 16.5, color: "#FFFFFF" }} numberOfLines={1}>{name}</Text>
             <Text style={{ fontFamily: FF.bodyMed, fontSize: 13.5, color: "#FFFFFF" }} numberOfLines={1}>{tr("{{minutes}} minutes", { minutes: post.minutes })} · {when(post.created_at)}</Text>
           </View>
-          <Press onPress={() => onMenu(post)} accessibilityLabel={tr("More options")} hitSlop={6} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
-            <Svg width={22} height={22} viewBox="0 0 24 24">{[5, 12, 19].map((x) => <Circle key={x} cx={x} cy={12} r={2.1} fill="#FFFFFF" />)}</Svg>
-          </Press>
+          <Dots color="#FFFFFF" onPress={() => onMenu(post)} />
         </View>
       </View>
       {!!post.note && <Text style={{ fontFamily: FF.body, fontSize: 16, lineHeight: 22, color: ink.deep, marginTop: 12, paddingHorizontal: 8 }}>{post.note}</Text>}
+      <PostActions post={post} onLike={onLike} onComments={onComments} dark={dark} />
     </View>
   );
 });
@@ -85,17 +72,29 @@ export default steady(function FriendsScreen({ userId, username, visible, onSwip
   const [pulling, setPulling] = useState(false);
   const [onScreen, setOnScreen] = useState(null);
   const [blocks, setBlocks] = useState(0); // people blocked from here: refreshes the strip
+  const [talk, setTalk] = useState(null); // the post whose comments are open
   const at = useRef(0);
 
   const load = useCallback(async () => {
     at.current = Date.now();
-    try { setPosts(await loadFeed()); setFailed(false); } catch { at.current = 0; setFailed(true); }
-  }, []);
-  useEffect(() => { setPosts(null); at.current = 0; }, [userId]);
+    try { setPosts(await loadFeed(userId)); setFailed(false); } catch { at.current = 0; setFailed(true); }
+  }, [userId]);
+  useEffect(() => { setPosts(null); setTalk(null); at.current = 0; }, [userId]);
   useEffect(() => { if (visible && userId && Date.now() - at.current > 30_000) load(); }, [visible, userId, load]);
   useEffect(() => onPosted(load), [load]);
 
   const drop = useCallback((id) => setPosts((l) => l?.filter((p) => p.id !== id)), []);
+  const patch = useCallback((id, change) => setPosts((l) => l?.map((p) => (p.id === id ? { ...p, ...change(p) } : p))), []);
+  const onCount = useCallback((id, comments) => patch(id, () => ({ comments })), [patch]);
+  const liking = useRef(new Set()).current;
+  const onLike = useCallback(async (p) => {
+    if (liking.has(p.id)) return;
+    liking.add(p.id);
+    const flip = (q) => ({ liked: !q.liked, likes: q.likes + (q.liked ? -1 : 1) });
+    patch(p.id, flip);
+    if (!(await likePost(userId, p.id, !p.liked))) { patch(p.id, flip); oops(); }
+    liking.delete(p.id);
+  }, [userId, patch, liking]);
   const onMenu = useCallback((p) => {
     const who = { id: p.user_id, username: p.profiles?.username };
     if (p.user_id === userId) {
@@ -116,10 +115,11 @@ export default steady(function FriendsScreen({ userId, username, visible, onSwip
   const viewed = useRef(({ viewableItems }) => setOnScreen(viewableItems[0]?.item.id ?? null)).current;
   const viewing = useRef({ itemVisiblePercentThreshold: 55 }).current;
   return (
+    <>
     <FlatList
       style={{ flex: 1, backgroundColor: paper.warm }} contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 22, paddingBottom: 40 }}
       showsVerticalScrollIndicator={false} data={posts || []} keyExtractor={(p) => p.id} extraData={`${onScreen}${visible}${dark}`}
-      renderItem={({ item }) => <Card post={item} playing={visible && item.id === onScreen} onMenu={onMenu} dark={dark} />}
+      renderItem={({ item }) => <Card post={item} playing={visible && item.id === onScreen} onMenu={onMenu} onLike={onLike} onComments={setTalk} dark={dark} />}
       onViewableItemsChanged={viewed} viewabilityConfig={viewing} initialNumToRender={2} windowSize={5}
       refreshControl={<RefreshControl refreshing={pulling} tintColor={ink.mid} onRefresh={async () => { setPulling(true); await load(); setPulling(false); }} />}
       ListHeaderComponent={<Friends userId={userId} username={username} visible={visible} onSwipeLockChange={onSwipeLockChange} onChanged={load} onPact={onPact} refresh={blocks} dark={dark} />}
@@ -127,6 +127,8 @@ export default steady(function FriendsScreen({ userId, username, visible, onSwip
         ? <Text style={{ fontFamily: FF.bodyMed, fontSize: 16, color: ink.mid, textAlign: "center", marginTop: 60 }}>{failed ? tr("Couldn't load posts") : tr("No posts yet")}</Text>
         : <ActivityIndicator color={ink.mid} style={{ marginTop: 60 }} />}
     />
+    <CommentsSheet post={talk} userId={userId} onCount={onCount} onBlocked={() => { setBlocks((n) => n + 1); load(); }} onClose={() => setTalk(null)} dark={dark} />
+    </>
   );
 });
 

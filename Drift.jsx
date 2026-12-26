@@ -14,7 +14,7 @@ import BlockedAppsModal from "./BlockedAppsModal";
 import UsernameSetupModal from "./UsernameSetupModal";
 import Swipeable from "./Swipeable";
 import {
-  fetchTasks, insertTask, updateTaskCredits, completeTaskRow, softDeleteTask,
+  fetchTasks, insertTask, updateTaskCredits, completeTaskRow, logWork, softDeleteTask,
   appendLedgerEntry, syncProfileStats, fetchProfileStats, flushPendingStats,
   clearPendingBalance, cache,
 } from "./sync";
@@ -2716,6 +2716,7 @@ export default function App() {
     const minutes = loop.day.proofs[task.id]?.minutes || task.minutes;
     setProofTask(null);
     completeTask(task.id, task);
+    logWork(task.id, minutes).catch(() => {});
     loop.proven(task.id);
     pact.proven();
     // Filmed it? Offer to post it, then the reward. One sheet at a time.
